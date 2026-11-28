@@ -299,14 +299,13 @@ export function lignesExercice(element, enSeries = true) {
 // EMOM : minutes réussies « sur {durée} » ; AMRAP : tours complets et reps en plus ; TABATA, HIIT : tours faits « sur {tours} ».
 export function champsResultat(bloc) {
   const f = bloc?.format
-  if (f === 'emom') return [{ cle: 'resultat', label: 'Minutes réussies', aide: rempli(bloc.duree) ? `sur ${String(bloc.duree).trim()}` : '' }]
+  // EMOM, TABATA, HIIT : le chrono fait tout, rien à noter à part les charges (Marie, 28 novembre 2026)
+  if (f === 'emom') return []
   // AMRAP : seulement les tours complets, obligatoires (Marie, 25 novembre 2026 : plus de « reps en plus »)
   if (f === 'amrap') return [{ cle: 'resultat', label: 'Tours complets', aide: '' }]
   // Fractionné : le chrono compte les tours, rien à noter (Marie, 27 novembre 2026 : « ce n'est pas un AMRAP »)
   if (f === 'fractionne') return []
-  if (enIntervalles(f)) {
-    return [{ cle: 'resultat', label: 'Tours faits', aide: rempli(bloc.tours) ? `sur ${String(bloc.tours).trim()}` : '' }]
-  }
+  if (enIntervalles(f)) return []
   // Continu et Intervalles (Marie, 23 novembre 2026) : le coaché note le bloc entier, une seule fois
   if (f === 'continu' || f === 'intervalles') {
     return [
