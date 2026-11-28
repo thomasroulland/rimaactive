@@ -363,3 +363,16 @@ describe('chrono du Fractionné', () => {
     expect(e).toHaveLength(7)
   })
 })
+
+describe('chronos EMOM et TABATA', () => {
+  it('EMOM : une étape d’une minute par minute, exercice après exercice', async () => {
+    const { etapesChrono } = await import('../../src/espace/donnees/seances.js')
+    const e = etapesChrono({ format: 'emom', duree: '4', elements: [{ id: 'a' }, { id: 'b' }] })
+    expect(e.map((x) => `${x.tour}-${x.exo}-${x.secondes}`)).toEqual(['1-0-60', '2-1-60', '3-0-60', '4-1-60'])
+  })
+  it('TABATA : effort puis repos, un exercice par intervalle, rien après le dernier', async () => {
+    const { etapesChrono } = await import('../../src/espace/donnees/seances.js')
+    const e = etapesChrono({ format: 'tabata', travail: '20', repos: '10', tours: '3', elements: [{ id: 'a' }, { id: 'b' }] })
+    expect(e.map((x) => `${x.type}${x.tour}-${x.exo}`)).toEqual(['effort1-0', 'repos2-1', 'effort2-1', 'repos3-0', 'effort3-0'])
+  })
+})

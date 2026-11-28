@@ -438,6 +438,31 @@ export function minutesSecondes(s) {
 // Étapes du chrono d'un bloc Fractionné (Marie, 27 novembre 2026) : pour chaque tour, chaque exercice en effort puis en repos ;
 // à la fin d'un tour, le repos entre les tours (s'il est prévu) remplace le repos ; rien après le dernier exercice du dernier tour.
 // [{ type: 'effort' | 'repos' | 'tour', secondes, tour (1…), exo (indice) }]
+// EMOM (Marie, 28 novembre 2026) : une étape par minute, exercice après exercice ; TABATA / HIIT : un exercice par intervalle,
+// effort puis repos, sur le nombre de tours prévu. `tour` : la minute (EMOM) ou l'intervalle (TABATA).
+export function etapesChrono(bloc) {
+  const n = (bloc?.elements ?? []).length
+  if (!n) return []
+  if (bloc?.format === 'fractionne') return etapesFractionne(bloc)
+  if (bloc?.format === 'emom') {
+    const minutes = Math.min(120, Math.round(parseFloat(String(bloc.duree ?? '').replace(',', '.')) || 0))
+    return Array.from({ length: minutes }, (_, m) => ({ type: 'effort', secondes: 60, tour: m + 1, exo: m % n }))
+  }
+  if (bloc?.format === 'tabata' || bloc?.format === 'hiit') {
+    const travail = parseInt(bloc.travail, 10) || 0
+    const repos = parseInt(bloc.repos, 10) || 0
+    const tours = Math.min(100, parseInt(bloc.tours, 10) || 0)
+    const etapes = []
+    if (travail <= 0) return etapes
+    for (let t = 1; t <= tours; t++) {
+      etapes.push({ type: 'effort', secondes: travail, tour: t, exo: (t - 1) % n })
+      if (t < tours && repos > 0) etapes.push({ type: 'repos', secondes: repos, tour: t + 1, exo: t % n })
+    }
+    return etapes
+  }
+  return []
+}
+
 export function etapesFractionne(bloc) {
   const n = (bloc?.elements ?? []).length
   const travail = parseInt(bloc?.travail, 10) || 0

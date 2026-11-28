@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import PhotoStockee from '../coach/PhotoStockee.jsx'
 import { nomBloc } from '../donnees/programme.js'
-import { avecChargeSeule, champsResultat, etapesFractionne, enDuree, nomMesure, estEnSeries, estFourchette, fr, lignesExercice, resumeFormat, allureVitesse, secondesRepos, texteDuree, texteRepos, texteReps } from '../donnees/seances.js'
+import { avecChargeSeule, champsResultat, etapesChrono, enDuree, nomMesure, estEnSeries, estFourchette, fr, lignesExercice, resumeFormat, allureVitesse, secondesRepos, texteDuree, texteRepos, texteReps } from '../donnees/seances.js'
 import { chargeParMainEl, libelleMateriel } from '../donnees/banque.js'
 import { installee } from '../../components/installation.js'
 
@@ -446,7 +446,8 @@ function bip() {
 }
 
 function MinuteurFractionne({ bloc, surEtape, fini }) {
-  const etapes = etapesFractionne(bloc)
+  const etapes = etapesChrono(bloc)
+  const emom = bloc.format === 'emom'
   const els = bloc.elements ?? []
   const tours = etapes.length ? etapes[etapes.length - 1].tour : 0
   const [indice, setIndice] = useState(-1) // -1 : pas encore lancé
@@ -478,11 +479,13 @@ function MinuteurFractionne({ bloc, surEtape, fini }) {
     ? `M${C} ${C - R} A${R} ${R} 0 1 1 ${C - 0.01} ${C - R}`
     : `M${C} ${C - R} A${R} ${R} 0 ${frac > 0.5 ? 1 : 0} 1 ${px.toFixed(1)} ${py.toFixed(1)}`
   const nom = (i) => els[i]?.nom ?? ''
-  const libelle = !etape ? 'Effort' : effort ? 'Effort' : etape.type === 'tour' ? 'Repos entre les tours' : 'Repos'
+  const libelle = emom ? (etape ? 'Minute en cours' : 'Par minute') : !etape ? 'Effort' : effort ? 'Effort' : etape.type === 'tour' ? 'Repos entre les tours' : 'Repos'
   const titre = !etape ? `Prêt ? ${nom(0)} pour commencer` : effort ? nom(etape.exo) : `Ensuite : ${nom(etape.exo)}`
   return (
     <div className={`ec-st-repos ec-st-minuteur ec-st-fract${effort ? ' est-effort' : etape ? ' est-repos' : ''}`}>
-      <p className="ec-st-fract__tour">{etape ? `Tour ${etape.tour} sur ${tours}` : `${tours} tour${tours > 1 ? 's' : ''} · ${els.length} exercice${els.length > 1 ? 's' : ''}`}</p>
+      <p className="ec-st-fract__tour">{emom
+        ? (etape ? `Minute ${etape.tour} sur ${tours}` : `${tours} minute${tours > 1 ? 's' : ''} · ${els.length} exercice${els.length > 1 ? 's' : ''}`)
+        : (etape ? `Tour ${etape.tour} sur ${tours}` : `${tours} tour${tours > 1 ? 's' : ''} · ${els.length} exercice${els.length > 1 ? 's' : ''}`)}</p>
       {/* pas de phrase sous « Tour 1 sur 3 » (Marie, 27 novembre 2026) : l'exercice en cours est surligné dans la liste */}
       <p className="sr-only" aria-live="polite">{titre}</p>
       <div className="ec-st-repos__cadran">
@@ -529,20 +532,22 @@ const PHRASES = { emom: 'Au début de chaque minute :', amrap: 'Un maximum de to
 function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lecture, alerte, effacerAlerte, blocFait }) {
   const els = bloc.elements ?? []
   const r = resultat ?? {}
-  const [fractFini, setFractFini] = useState(false)
+  const [fractFini, setFractFini] = useState(false) // fin du chrono (Fractionné, EMOM, TABATA)
   const avecCharges = els.some((el) => avecChargeSeule(bloc, el))
   const [actif, setActif] = useState(null) // Fractionné : exercice en cours dans le chrono
   const minutes = parseFloat(String(bloc.duree ?? '').replace(',', '.'))
   const [amrapFini, setAmrapFini] = useState(false)
   const fract = bloc.format === 'fractionne'
+  // EMOM, TABATA, HIIT, Fractionné : le même chrono, qui enchaîne tout seul (Marie, 28 novembre 2026)
+  const enChrono = ['fractionne', 'emom', 'tabata', 'hiit'].includes(bloc.format) && etapesChrono(bloc).length > 0
   // Fractionné : en gris sous le titre, le repos entre les tours, comme « Un maximum de tours : » de l'AMRAP (Marie, 27 novembre 2026)
   const titre = fract ? resumeFormat({ ...bloc, reposTour: '' }) : resumeFormat(bloc)
   const phrase = fract ? (texteRepos(bloc.reposTour) && `${texteRepos(bloc.reposTour)} de repos entre chaque tour`) : PHRASES[bloc.format]
   // AMRAP avec un minuteur : « Tours complets » se note à la fin du chrono, pas pendant (Marie, 27 novembre 2026)
   const avecMinuteur = !lecture && bloc.format === 'amrap' && minutes > 0 && !r.fait
-  const voirResultat = !avecMinuteur || amrapFini || alerte || !vide(r.resultat)
+  const voirResultat = enChrono && !lecture && !r.fait ? fractFini || !vide(r.resultat) : !avecMinuteur || amrapFini || alerte || !vide(r.resultat)
   // la charge de chaque exercice : à la fin du chrono (AMRAP, Fractionné), tout de suite sans chrono (EMOM, TABATA)
-  const voirCharges = lecture || r.fait || (bloc.format === 'amrap' ? voirResultat : fract ? fractFini : true)
+  const voirCharges = lecture || r.fait || (bloc.format === 'amrap' || enChrono ? voirResultat : true)
   return (
     <section className={`ec-st-carte${bloc.format === 'continu' || bloc.format === 'intervalles' ? ' ec-st-carte--activite' : ''}`} aria-label={resumeFormat(bloc)}>
       <div className="ec-st-noir">
@@ -576,7 +581,7 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
       {/* le minuteur en bas, en cercle comme le chrono de repos (Marie, 25 novembre 2026) */}
       {avecMinuteur && <MinuteurBloc secondes={Math.round(minutes * 60)} surFin={() => setAmrapFini(true)} />}
       {/* Fractionné : le chrono enchaîne effort et repos, exercice par exercice, tour par tour (Marie, 27 novembre 2026) */}
-      {!lecture && bloc.format === 'fractionne' && !r.fait && !fractFini && <MinuteurFractionne bloc={bloc} surEtape={setActif} fini={() => { setActif(null); if (avecCharges) setFractFini(true); else blocFait() }} />}
+      {!lecture && enChrono && !r.fait && !fractFini && <MinuteurFractionne bloc={bloc} surEtape={setActif} fini={() => { setActif(null); if (avecCharges || champsResultat(bloc).length) setFractFini(true); else blocFait() }} />}
       <div className="ec-st-resultat">
         {voirResultat && champsResultat(bloc).map((c) => (
           <label key={c.cle}>
@@ -588,7 +593,7 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
         ))}
       </div>
       {alerte && <p className="ec-st-alerte" role="alert">Notez le nombre de tours complets.</p>}
-      {fractFini && avecCharges && !r.fait && <p className="ec-st-minuteur__fini" role="status"><b>Terminé !</b> Notez vos charges.</p>}
+      {fractFini && !r.fait && (avecCharges || champsResultat(bloc).length > 0) && <p className="ec-st-minuteur__fini" role="status"><b>Terminé !</b> {[champsResultat(bloc)[0]?.label.toLowerCase(), avecCharges && 'charges'].filter(Boolean).length ? `Notez vos ${[champsResultat(bloc)[0]?.label.toLowerCase(), avecCharges && 'charges'].filter(Boolean).join(' et vos ')}.` : ''}</p>}
       {lecture && (r.rpe || r.note) && <p className="ec-st-relu">{r.rpe && <span>RPE {texteRpe(r.rpe)}</span>}{r.note && <span>{r.note}</span>}</p>}
       {!lecture && r.fait && (
         <div className="ec-st-pastilles">
