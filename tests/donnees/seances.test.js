@@ -342,13 +342,11 @@ describe('exercice mesuré en distance (25 novembre 2026)', () => {
   })
 })
 
-describe('durée de la séance (26 novembre 2026)', () => {
-  it('est gardée en minutes si elle est raisonnable', async () => {
+describe('durée de la séance : retirée (Marie, 29 novembre 2026)', () => {
+  it('n’est plus enregistrée en fin de séance', async () => {
     const { contenuFin: cf } = await import('../../src/espace/donnees/seances.js')
     const base = { client: 'c', programme: 'p', seance: 's', date: '2026-11-26', majLe: 1 }
-    expect(cf(base, { effort: 7, duree: 52 }).duree).toBe(52)
-    expect(cf(base, { effort: 7 })).not.toHaveProperty('duree')
-    expect(cf(base, { effort: 7, duree: 9999 })).not.toHaveProperty('duree')
+    expect(cf(base, { effort: 7, duree: 52 })).not.toHaveProperty('duree')
   })
 })
 

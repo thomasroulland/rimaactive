@@ -5,7 +5,7 @@ import { avancement } from '../donnees/progression.js'
 import { nomBloc } from '../donnees/programme.js'
 import { allureVitesse, estEnSeries, exercicesDe, premierBlocAFaire, progressionBlocs, resumeFormat, saisirSerie, serieTerminee } from '../donnees/seances.js'
 import { nouveauxRecords } from '../donnees/records.js'
-import { corrigerSeance, effacerMaSeance, noterDuree, noterSeance, terminerSeance } from '../depots.js'
+import { corrigerSeance, effacerMaSeance, noterSeance, terminerSeance } from '../depots.js'
 import Picto from '../../components/Picto.jsx'
 import { Cadenas } from './Statut.jsx'
 import BlocSeries, { TableauSeries } from './BlocSeries.jsx'
@@ -66,7 +66,6 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
   const minuterie = useRef(null)
   const enAttente = useRef(carteVide())
   const termine = useRef(false) // « Enregistrer ma séance » déjà envoyé depuis cet écran
-  const dureeFinie = useRef(null) // durée de la séance, montrée sur « Séance enregistrée »
   // séance guidée (15 novembre 2026) : bloc ouvert (le dernier + 1 = fin de séance)
   const [etape, setEtape] = useState(() => {
     const p = programmes.find((x) => x.id === programmeId)
@@ -86,14 +85,6 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
   // avant la date de début : séance visible, mais on ne peut pas la commencer (Marie, 22 novembre 2026)
   const avantDebut = pasCommence(programme, aujourdhuiIso()) && !fait
   const verrou = (dejaFaite && !edition) || avantDebut
-  // Durée de la séance, vue par Marie dans le bilan (26 novembre 2026) : elle part à la première chose notée
-  // (pas à l'ouverture : regarder une séance sans la commencer ne compte pas), et se garde sur l'appareil.
-  // Plus de chronomètre affiché pendant la séance (Marie, 27 novembre 2026) ; le minuteur de repos reste.
-  const cleDebut = `rima-debut-${programmeId}_${seanceId}`
-  const lireDebut = () => { try { const v = Number(localStorage.getItem(cleDebut)); return v > 0 && Date.now() - v < 6 * 3600 * 1000 ? v : null } catch { return null } }
-  const marquerDebut = () => { if (dejaFaite || lireDebut()) return; try { localStorage.setItem(cleDebut, String(Date.now())) } catch { /* rien */ } }
-  const oublierDebut = () => { try { localStorage.removeItem(cleDebut) } catch { /* rien */ } }
-
   const erreurEnvoi = (e) => {
     // refus tardif d'une écriture partie avant ou pendant l'enregistrement : la séance est bien enregistrée
     if (e?.code === 'permission-denied' && termine.current) return
@@ -147,7 +138,6 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
   const remettre = async () => {
     clearTimeout(minuterie.current)
     enAttente.current = carteVide()
-    oublierDebut()
     setRefus('')
     const effacement = effacerMaSeance(programmeId, seanceId)
     effacement.catch(() => {})
@@ -197,7 +187,6 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
     setRefus('')
     setModifs((m) => ({ ...m, [cle]: { ...m[cle], [id]: valeur } }))
     enAttente.current[cle][id] = valeur
-    marquerDebut()
     clearTimeout(minuterie.current)
     minuterie.current = setTimeout(envoyer, DELAI)
   }
@@ -231,7 +220,6 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
     setRefus('')
     setModifs((m) => ({ ...m, course: { ...m.course, [cle]: v } }))
     enAttente.current[cle] = v
-    marquerDebut()
     clearTimeout(minuterie.current)
     minuterie.current = setTimeout(envoyer, DELAI)
   }
@@ -252,11 +240,8 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
         }
       }
     }
-    const debut = lireDebut()
-    if (debut) { dureeFinie.current = Date.now() - debut; oublierDebut() }
-    const duree = dureeFinie.current ? Math.max(1, Math.round(dureeFinie.current / 60000)) : null
-    // la durée part dans un second envoi, après la séance : si la règle n'est pas encore en ligne, seule la durée est perdue
-    terminerSeance(programmeId, seanceId, { ...fin, ...(course ? sortie : {}), series: toutes, notes, blocs }).then(() => { if (duree) noterDuree(programmeId, seanceId, duree).catch(() => {}) }).catch(erreurEnvoi)
+    // plus de durée de séance (Marie, 29 novembre 2026)
+    terminerSeance(programmeId, seanceId, { ...fin, ...(course ? sortie : {}), series: toutes, notes, blocs }).catch(erreurEnvoi)
   }
 
   const infos = [
@@ -330,7 +315,7 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
                 {avantDebut ? null : edition
                   ? <div className="ec-correction-fin"><h2 className="ec-h2">Correction terminée ?</h2><p className="ec-texte">Vos changements sont déjà enregistrés. Marie voit la séance corrigée.</p><button type="button" className="ec-s2-gros" onClick={finirCorrection}>J’ai fini ✓</button></div>
                   : <FinDeSeance key={verrou ? 'terminee' : 'saisie'} course={false} fait={fait} etat={etatEnvoi(fait, enLigne)} envoyer={terminer}
-                      suite={suiteDe(programme, seances)} vientDeFinir={termine.current} duree={dureeFinie.current} records={recordsDe(fait, programmes, seances)} />}
+                      suite={suiteDe(programme, seances)} vientDeFinir={termine.current} records={recordsDe(fait, programmes, seances)} />}
                 {nb > 0 && (
                   // retour au dernier bloc : un bouton pilule avec une flèche, comme « Plan » (Marie, 25 novembre 2026)
                   <button type="button" className="ec-retour-bloc" onClick={() => aller(nb - 1)} aria-label={`Revenir au bloc ${nomBloc(listeBlocs[nb - 1])}`}>
@@ -443,7 +428,7 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
 {avantDebut ? null : edition
           ? <div className="ec-correction-fin"><h2 className="ec-h2">Correction terminée ?</h2><p className="ec-texte">Vos changements sont déjà enregistrés. Marie voit la séance corrigée.</p><button type="button" className="ec-s2-gros" onClick={finirCorrection}>J’ai fini ✓</button></div>
           :         <FinDeSeance key={verrou ? 'terminee' : 'saisie'} course={course} fait={fait} etat={etatEnvoi(fait, enLigne)} envoyer={terminer}
-          suite={suiteDe(programme, seances)} vientDeFinir={termine.current} duree={dureeFinie.current} records={recordsDe(fait, programmes, seances)} />}
+          suite={suiteDe(programme, seances)} vientDeFinir={termine.current} records={recordsDe(fait, programmes, seances)} />}
       </div>
 
       <Consignes element={fiche} fermer={() => setFiche(null)} />

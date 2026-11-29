@@ -28,11 +28,10 @@ describe('chiffres de « Ma progression »', () => {
     expect(valeurChiffre('taille', ctx)).toMatchObject({ valeur: '−3', unite: 'cm', libelle: 'de tour de taille' })
     expect(valeurChiffre('semaines', ctx)).toMatchObject({ valeur: '1', unite: '/ 2' })
     expect(valeurChiffre('distance', ctx)).toMatchObject({ valeur: '8,2', unite: 'km' })
-    expect(valeurChiffre('temps', ctx)).toMatchObject({ valeur: '2 h 25' })
     expect(valeurChiffre('effort', ctx)).toMatchObject({ valeur: '7,5', unite: '/ 10' })
   })
   it('sans données : un tiret et une phrase d’attente', () => {
     const rien = { programme: null, programmes: [], faites: new Set(), seances: [], mesures: [] }
-    for (const c of ['progres', 'poids', 'taille', 'distance', 'temps', 'effort', 'semaines']) expect(valeurChiffre(c, rien).valeur).toBe('—')
+    for (const c of ['progres', 'poids', 'taille', 'distance', 'effort', 'semaines']) expect(valeurChiffre(c, rien).valeur).toBe('—')
   })
 })

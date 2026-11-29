@@ -1,10 +1,10 @@
 // Les 3 chiffres en haut de « Ma progression », choisis par Marie pour chaque coaché (26 novembre 2026).
 // Rangés sur la fiche du coaché : `chiffresProgression` = 3 clés, la première en grand.
 // Clés : 'seances', 'progres' (meilleur progrès) ou 'progres:<exoId>' (un exercice choisi), 'poids', 'taille',
-// 'semaines', 'distance', 'temps', 'effort'.
+// 'semaines', 'distance', 'effort' (« temps » retiré avec la durée des séances, 29 novembre 2026).
 import { meilleuresCharges, regularite } from './calculs.js'
 import { avancement } from './progression.js'
-import { exercicesDe, secondes } from './seances.js'
+import { exercicesDe } from './seances.js'
 import { effortMoyen, frNombre, meilleurProgres } from './resume.js'
 
 export const CHIFFRES = [
@@ -14,7 +14,6 @@ export const CHIFFRES = [
   ['taille', 'Tour de taille'],
   ['semaines', 'Semaines complètes'],
   ['distance', 'Distance parcourue'],
-  ['temps', 'Temps d’entraînement'],
   ['effort', 'Effort moyen'],
 ]
 export const CHIFFRES_PAR_DEFAUT = ['seances', 'progres', 'poids']
@@ -36,7 +35,6 @@ function ecartMesure(mesures, champ) {
   return vals.length < 2 ? null : arrondi(vals[vals.length - 1][champ] - vals[0][champ])
 }
 
-const heures = (min) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${String(min % 60).padStart(2, '0')}` : ''}`)
 
 // Valeur d'un chiffre : { valeur, unite, libelle, barre? } ; valeur '—' et un libellé d'attente s'il manque des données.
 // ctx : { programme, programmes, faites (Set), seances, mesures }
@@ -74,10 +72,6 @@ export function valeurChiffre(cle, { programme, programmes, faites, seances, mes
   if (cle === 'distance') {
     const km = arrondi(terminees.reduce((t, s) => t + (nombre(s.distance) > 0 ? nombre(s.distance) : 0), 0))
     return km > 0 ? { valeur: frNombre(km), unite: 'km', libelle: 'parcourus' } : vide('km parcourus')
-  }
-  if (cle === 'temps') {
-    const min = terminees.reduce((t, s) => t + (Number.isInteger(s.duree) ? s.duree : Math.round((secondes(s.temps) ?? 0) / 60)), 0)
-    return min > 0 ? { valeur: heures(min), unite: '', libelle: 'd’entraînement' } : vide('temps d’entraînement')
   }
   if (cle === 'effort') {
     const e = effortMoyen(seances, 5)
