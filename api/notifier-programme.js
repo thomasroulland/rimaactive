@@ -33,11 +33,9 @@ export function creerGestionnaire(envoyer = (a, message) => a.messaging().sendEa
       const appareils = await a.db.collection(`utilisateurs/${p.client}/appareils`).get()
       const jetons = appareils.docs.map((d) => d.data().jeton).filter((j) => typeof j === 'string' && j)
       if (!jetons.length) return res.status(200).json({ envoyees: 0 })
-      const nom = p.nom || 'votre programme'
-      const titre = type === 'nouveau' ? 'Votre nouveau programme est prêt' : 'Votre programme a été mis à jour'
-      const texte = type === 'nouveau'
-        ? `Marie a publié « ${nom} ». Ouvrez l'application pour le découvrir.`
-        : `Marie a modifié « ${nom} ». Ouvrez l'application pour voir les changements.`
+      // textes choisis par Marie (29 novembre 2026)
+      const titre = type === 'nouveau' ? 'Votre programme est prêt !' : 'Votre programme a été mis à jour !'
+      const texte = type === 'nouveau' ? 'Vos séances vous attendent ⚡' : 'Jetez un œil avant la prochaine séance 👀'
       const r = await envoyer(a, {
         tokens: jetons,
         notification: { title: titre, body: texte },

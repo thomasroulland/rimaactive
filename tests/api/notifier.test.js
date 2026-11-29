@@ -29,7 +29,8 @@ describe('POST /api/notifier-programme', () => {
     expect(envoyer).toHaveBeenCalledTimes(1)
     const m = envoyer.mock.calls[0][1]
     expect(m.tokens.sort()).toEqual(['bon', 'perime'])
-    expect(m.webpush.notification.body).toContain('Silhouette')
+    expect(m.webpush.notification.title).toBe('Votre programme est prêt !')
+    expect(m.webpush.notification.body).toBe('Vos séances vous attendent ⚡')
     const restants = await app().firestore().collection(`utilisateurs/${client.uid}/appareils`).get()
     expect(restants.docs.map((d) => d.id)).toEqual(['bon'])
     const encore = await appeler(handler, { jeton: coach.jeton, body: { programme: 'P1' } })
@@ -48,7 +49,7 @@ describe('POST /api/notifier-programme, programme modifié', () => {
   it('prévient le coaché, au plus une fois par heure', async () => {
     const r = await appeler(handler, { jeton: coach.jeton, body: { programme: 'P1', type: 'modifie' } })
     expect(r.code).toBe(200)
-    expect(envoyer.mock.calls[0][1].webpush.notification.title).toBe('Votre programme a été mis à jour')
+    expect(envoyer.mock.calls[0][1].webpush.notification.title).toBe('Votre programme a été mis à jour !')
     const encore = await appeler(handler, { jeton: coach.jeton, body: { programme: 'P1', type: 'modifie' } })
     expect(encore.corps).toMatchObject({ deja: true })
     expect(envoyer).toHaveBeenCalledTimes(1)
