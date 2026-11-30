@@ -2528,3 +2528,6 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .cal3--points .cal3__legende .cal3__evt::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--encre); }
 .cal3--points .cal3__legende .cal3__evt--bilan::before { background: var(--jaune); }
 .cal3--points .cal3__legende .cal3__evt--mesure::before { background: #fff; box-shadow: inset 0 0 0 1.5px var(--jaune); }
+/* Échauffement : la case « Objectif » sur toute la largeur, quelques lignes (30 novembre 2026) */
+.es2__seance .espace-params--seance .espace-param--objectif { grid-column: 1 / -1; }
+.es2__seance .espace-params--seance .espace-param--objectif textarea.champ { min-height: 96px; resize: vertical; }

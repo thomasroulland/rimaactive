@@ -17,7 +17,7 @@ const Coche = ({ taille = 20 }) => (
 const vide = (v) => !String(v ?? '').trim()
 const texteRpe = (v) => fr(String(v ?? '').replace('.', ','))
 
-export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes, resultats, actions, voirConsignes, aller, finir, retour, lecture = false }) {
+export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes, resultats, actions, voirConsignes, aller, finir, retour, lecture = false, objectif = '' }) {
   const [plan, setPlan] = useState(false)
   const [feuille, setFeuille] = useState(null) // { type: 'serie' | 'tour' | 'bloc' | 'note', ... }
   const nb = blocs.length
@@ -59,6 +59,13 @@ export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes,
           ))}
           <li><button type="button" onClick={finir}><span>Fin de séance</span></button></li>
         </ul>
+      )}
+      {/* l'objectif de la séance écrit par Marie, sur le premier bloc (30 novembre 2026) */}
+      {String(objectif ?? '').trim() && (
+        <section className="ec-fiche__carte ec-fiche__carte--mot ec-st-objectif" aria-label="Objectif de la séance">
+          <h2 className="ec-fiche__lab">Objectif</h2>
+          <p>{String(objectif).trim()}</p>
+        </section>
       )}
       {/* seulement le nom du bloc de Marie, sans « Biset », « Séries »… (23 novembre 2026) */}
       <div className="ec-st__ligne">

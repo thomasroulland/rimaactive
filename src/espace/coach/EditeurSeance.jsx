@@ -46,9 +46,9 @@ function ChoixZone({ id, valeur, changer }) {
   )
 }
 
-function Champ({ id, label, valeur, changer, large, mode, multiligne, indice, aide }) {
+function Champ({ id, label, valeur, changer, large, mode, multiligne, indice, aide, classe = '' }) {
   return (
-    <div className={`champ-groupe espace-param${large ? ' espace-param--large' : ''}`}>
+    <div className={`champ-groupe espace-param${large ? ' espace-param--large' : ''}${classe ? ` ${classe}` : ''}`}>
       <label htmlFor={id}>{label}</label>
       {multiligne
         ? <textarea id={id} className="champ" rows={3} value={valeur ?? ''} onChange={(e) => changer(e.target.value)} />
@@ -143,7 +143,10 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
               </select>
             </div>
             <Champ id={ids('lieu')} label="Lieu" valeur={seance.lieu} changer={(v) => majSeance('lieu', v)} />
-            {/* plus de durée (18 novembre 2026) ni d'objectif (23 novembre 2026, Marie ne l'écrivait pas) */}
+            {/* plus de durée (18 novembre 2026) ; l'objectif revient sur quelques lignes, pour toutes les séances (Marie, 30 novembre 2026) */}
+            {seance.type !== 'course' && (
+              <Champ id={ids('objectif')} label="Objectif" large multiligne classe="espace-param--objectif" valeur={seance.objectif} changer={(v) => majSeance('objectif', v)} />
+            )}
             {seance.type !== 'course' && (
               <p className="es2__resume" aria-live="polite">
                 {nbExos} exercice{nbExos > 1 ? 's' : ''} · {nbSeries} série{nbSeries > 1 ? 's' : ''}{blocs.length > 0 && <> · {blocs.length} bloc{blocs.length > 1 ? 's' : ''}</>}

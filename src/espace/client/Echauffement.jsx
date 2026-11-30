@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import PhotoStockee from '../coach/PhotoStockee.jsx'
 import { echauffementDe } from '../donnees/calculs.js'
 import { nomBloc } from '../donnees/programme.js'
-import { estEnSeries, lignesExercice } from '../donnees/seances.js'
+import { estEnSeries, lignesExercice, texteRepos } from '../donnees/seances.js'
 import Consignes from './Consignes.jsx'
 
 // Échauffement du coaché (Marie, 22 novembre 2026) : une séance de type « Échauffement » dans le programme,
@@ -57,6 +57,13 @@ export default function Echauffement({ programme }) {
         </button>
       </div>
       <p className="ec-echauf-page__intro">À faire avant chaque séance</p>
+      {/* l'objectif écrit par Marie, avant les exercices (30 novembre 2026) */}
+      {String(seance.objectif ?? '').trim() && (
+        <section className="ec-fiche__carte ec-fiche__carte--mot ec-echauf-objectif" aria-label="Objectif">
+          <h2 className="ec-fiche__lab">Objectif</h2>
+          <p>{seance.objectif.trim()}</p>
+        </section>
+      )}
       {exos.length === 0
         ? <p className="ec-texte">Marie n’a pas encore ajouté d’exercice.</p>
         : (seance.blocs ?? []).filter((b) => (b.elements ?? []).length > 0).map((b) => {
@@ -69,11 +76,14 @@ export default function Echauffement({ programme }) {
                 {(b.elements ?? []).map((el, k) => {
                   const photo = (el.photos ?? []).filter(Boolean)[0]
                   const dose = lignesExercice(el, enSeries).prescription.replace(' · charge libre', '')
+                  // repos (et tempo) prévus par Marie, sans RPE : l'échauffement ne se note pas (30 novembre 2026)
+                  const repos = [String(el.repos ?? '').trim() && `Repos ${texteRepos(el.repos)}`, String(el.tempo ?? '').trim() && `Tempo ${String(el.tempo).trim()}`].filter(Boolean).join(' · ')
+                  const mot = String(el.commentaire ?? '').trim()
                   return (
                     <li key={el.id}>
                       <button type="button" className="ec-echauf-exo" onClick={() => setFiche(el)} aria-label={`${el.nom} : voir les photos et consignes`}>
                         <span className="ec-echauf-exo__photo">{photo ? <PhotoStockee chemin={photo} alt="" /> : <Flamme taille={20} />}</span>
-                        <span className="ec-echauf-exo__txt"><b><span className="ec-echauf-exo__code">{b.lettre}{k + 1}</span>{el.nom}</b>{dose && <span>{dose}</span>}</span>
+                        <span className="ec-echauf-exo__txt"><b><span className="ec-echauf-exo__code">{b.lettre}{k + 1}</span>{el.nom}</b>{dose && <span>{dose}</span>}{repos && <span>{repos}</span>}{mot && <i className="ec-echauf-exo__mot">{mot}</i>}</span>
                       </button>
                     </li>
                   )
