@@ -1,6 +1,6 @@
 // « Mes coachés » et Vue d'ensemble, refonte du 30 novembre 2026 (Marie) : tout tourne autour de la semaine en cours.
 // Calculs purs ; dates 'AAAA-MM-JJ'.
-import { ecartJours, lundiDe, seancesComptees } from './calculs.js'
+import { ajoutJours, ecartJours, lundiDe, seancesComptees } from './calculs.js'
 
 // En ligne ou présentiel : choisi par Marie dans la fiche ; en ligne tant qu'elle n'a rien choisi
 export const formuleDe = (client) => (client?.formule === 'presentiel' ? 'presentiel' : 'en-ligne')
@@ -47,6 +47,26 @@ export function semaineCoache({ programme, seances, aujourdhui, suite = false, a
   const jeudiPasse = ecartJours(lundiDe(aujourdhui), aujourdhui) >= 3 && ecart % 7 >= 3
   if (faites === 0 && liste.length > 0 && jeudiPasse) return { ...r, alerte: 'Aucune séance enregistrée cette semaine' }
   return r
+}
+
+// RPE noté au-dessus de la borne haute du RPE visé (rien de lisible : jamais)
+export function rpeTropHaut(effort, rpeVise) {
+  const vise = borneHaute(rpeVise)
+  return Number.isInteger(effort) && vise !== null && effort > vise
+}
+
+// Cartes « Cette semaine » / « Semaine passée » (option A, 30 novembre 2026) : les séances comptées de la semaine n du
+// programme, chacune avec sa dernière réalisation terminée (date, RPE, identifiant) ou rien.
+export function seancesDeSemaine(programme, seances, n) {
+  const sem = programme?.semaines?.[n - 1]
+  if (!programme?.debut || !sem || n < 1) return null
+  const lundi = ajoutJours(programme.debut, 7 * (n - 1))
+  const terminees = (seances ?? []).filter((s) => s.statut === 'terminée' && s.programme === programme.id)
+  const liste = seancesComptees(sem).map((x) => {
+    const sf = terminees.filter((s) => s.seance === x.id).reduce((m, s) => (!m || (s.date ?? '') > (m.date ?? '') ? s : m), null)
+    return { id: x.id, titre: x.titre || 'Séance', date: sf?.date ?? null, effort: Number.isInteger(sf?.effort) ? sf.effort : null, sfId: sf?.id ?? null }
+  })
+  return { n, lundi, dimanche: ajoutJours(lundi, 6), rpeVise: String(sem.rpe ?? '').trim(), liste }
 }
 
 // Point jaune : une mesure ou une photo ajoutée depuis la dernière visite de la fiche (dates en millisecondes, 0 = aucune)

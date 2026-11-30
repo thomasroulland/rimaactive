@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formuleDe, semaineCoache, nouveauDepuis } from '../../src/espace/donnees/semaineCoache.js'
+import { formuleDe, semaineCoache, nouveauDepuis, seancesDeSemaine, rpeTropHaut } from '../../src/espace/donnees/semaineCoache.js'
 
 // programme qui commence le lundi 16 novembre 2026, 2 semaines de 3 séances
 const prog = {
@@ -70,5 +70,32 @@ describe('point jaune', () => {
     expect(nouveauDepuis([Date.parse('2026-11-19T08:00:00Z'), 0], vu)).toBe(false)
     expect(nouveauDepuis([Date.parse('2026-11-19T08:00:00Z')], null)).toBe(true)
     expect(nouveauDepuis([0, 0], null)).toBe(false)
+  })
+})
+
+describe('séances d’une semaine du programme (cartes)', () => {
+  it('semaine 1 : faite avec RPE, non faite', () => {
+    const r = seancesDeSemaine(prog, [{ ...faite('a', '2026-11-16', 8), id: 'x1' }], 1)
+    expect(r).toMatchObject({ n: 1, lundi: '2026-11-16', dimanche: '2026-11-22', rpeVise: '7' })
+    expect(r.liste).toEqual([
+      { id: 'a', titre: 'A', date: '2026-11-16', effort: 8, sfId: 'x1' },
+      { id: 'b', titre: 'B', date: null, effort: null, sfId: null },
+      { id: 'c', titre: 'C', date: null, effort: null, sfId: null },
+    ])
+  })
+  it('faite deux fois : la plus récente ; sans RPE : effort null ; l’échauffement ne compte pas', () => {
+    const r = seancesDeSemaine(prog, [{ ...faite('d', '2026-11-23', 7), id: 'y1' }, { ...faite('d', '2026-11-25'), id: 'y2' }], 2)
+    expect(r.liste[0]).toEqual({ id: 'd', titre: 'D', date: '2026-11-25', effort: null, sfId: 'y2' })
+    expect(r.liste).toHaveLength(3)
+  })
+  it('hors limites : null', () => {
+    expect(seancesDeSemaine(prog, [], 0)).toBeNull()
+    expect(seancesDeSemaine(prog, [], 3)).toBeNull()
+    expect(seancesDeSemaine(null, [], 1)).toBeNull()
+  })
+  it('RPE au-dessus du visé', () => {
+    expect(rpeTropHaut(8, '7')).toBe(true)
+    expect(rpeTropHaut(8, '7-8')).toBe(false)
+    expect(rpeTropHaut(9, '')).toBe(false)
   })
 })
