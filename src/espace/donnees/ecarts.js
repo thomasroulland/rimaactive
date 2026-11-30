@@ -144,13 +144,13 @@ export function detailSeries(el, lignes) {
   const prevuTexte = duree ? prevu.join(' · ') : (prevu.length === 2 ? `${prevu[0]} × ${prevu[1]}` : prevu[0] ?? '')
   return Array.from({ length: total }, (_, i) => {
     const l = lignes?.[i]
-    if (!l || l.fait === false) return { n: i + 1, prevu: prevuTexte, fait: '', etat: 'non-faite' }
+    if (!l || l.fait === false) return { n: i + 1, prevu: prevuTexte, fait: '', etat: 'non-faite', rpe: '' }
     const m = duree ? texteDuree(l.duree, el) : String(l.reps ?? '').trim()
     const c = String(l.charge ?? '').trim()
     const fait = duree ? [m, c && `${fr(c)} kg`].filter(Boolean).join(' · ') : (m && c ? `${m} × ${fr(c)} kg` : c ? `${fr(c)} kg` : m ? `${m} rép.` : '')
     const e = [duree ? 'ok' : comparer(m, el?.reps), comparer(c, el?.charge)]
     const etat = e.includes('moins') ? 'moins' : e.includes('plus') ? 'plus' : 'ok'
-    return { n: i + 1, prevu: prevuTexte, fait, etat }
+    return { n: i + 1, prevu: prevuTexte, fait, etat, rpe: String(l.rpe ?? '').trim() }
   })
 }
 

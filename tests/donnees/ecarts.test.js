@@ -96,3 +96,12 @@ describe('séance faite : cases, détail et bilan', () => {
     expect(bilanSeance(s, {})).toEqual({ faites: 0, total: 4, rpeMoyen: null })
   })
 })
+
+describe('bilan d’une séance : RPE de chaque série (30 novembre 2026)', () => {
+  it('detailSeries donne le RPE de chaque série', () => {
+    const el = { id: 'e', series: '2', reps: '8', charge: '60' }
+    const d = detailSeries(el, [{ reps: '8', charge: '60', rpe: '7', fait: true }, { reps: '8', charge: '60', rpe: '', fait: true }])
+    expect(d[0].rpe).toBe('7')
+    expect(d[1].rpe).toBe('')
+  })
+})

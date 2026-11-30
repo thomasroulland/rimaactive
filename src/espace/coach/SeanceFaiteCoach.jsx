@@ -20,8 +20,8 @@ function Pastille({ statut }) {
   return <span className={`sf-verdict sf-verdict--${cl}`}><i aria-hidden="true" />{texte}</span>
 }
 
-function LigneSerie({ el, code, lignes, verdict, photo, mode }) {
-  const [ouvert, setOuvert] = useState(false)
+// Détail des séries toujours visible (30 novembre 2026, Marie) : reps × charge et RPE de chaque série, puis le commentaire de l'exercice
+function LigneSerie({ el, code, lignes, verdict, photo, mode, note = '' }) {
   const cases = casesExercice(el, lignes)
   const detail = detailSeries(el, lignes)
   const id = `sf-${el.id}`
@@ -43,19 +43,18 @@ function LigneSerie({ el, code, lignes, verdict, photo, mode }) {
           )
         })}
         <Pastille statut={verdict} />
-        <button type="button" className="sf-chevron" aria-expanded={ouvert} aria-controls={id} aria-label={`Détail des séries : ${el.nom}`} onClick={() => setOuvert((o) => !o)}>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-        </button>
       </div>
-      {ouvert && (
-        <div className="sf-detail" id={id}>
+      {mode !== 'prevu' && detail.length > 0 && (
+        <div className="sf-detail" id={id} aria-label={`Séries de ${el.nom}`}>
           {detail.map((d) => (
             <div key={d.n} className={`sf-detail__ligne sf-detail__ligne--${d.etat}`}>
               <span className="sf-detail__n">Série {d.n}</span>
-              <span className="sf-detail__prevu">Prévu : {d.prevu || '—'}</span>
               <span className="sf-detail__fait">{d.etat === 'non-faite' ? 'non faite' : d.fait || 'fait'}</span>
+              <span className="sf-detail__rpe">{d.rpe ? `RPE ${d.rpe}` : ''}</span>
+              <span className="sf-detail__prevu">{d.etat !== 'non-faite' && d.prevu && d.prevu !== d.fait ? `prévu ${d.prevu}` : ''}</span>
             </div>
           ))}
+          {note && <p className="sf-detail__note">« {note} »</p>}
         </div>
       )}
     </li>
@@ -94,16 +93,18 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
     <div className="espace-seance es2 sf">
       <aside className="sf-bilan" aria-label="Bilan de la séance">
         <h2>Bilan de la séance</h2>
-        <p className="sf-bilan__gros"><b>{bilan.faites} / {bilan.total}</b> <span>séries faites</span></p>
-        <div className="sf-barre" aria-hidden="true">{segments.map((l) => <i key={l.cle} className={`sf-barre__${l.statut}`} />)}</div>
-        {cmp.verdict && <p className="sf-bilan__verdict">{cmp.verdict}</p>}
+        {/* en haut, bien visibles : RPE et commentaire de la séance (30 novembre 2026, Marie) */}
         <dl className="sf-bilan__liste">
-          {bilan.rpeMoyen !== null && (
-            <div className={bilan.rpeMoyen > Number(String(rpeVise ?? '').replace(',', '.')) ? 'est-haut' : ''}>
-              <dt>Effort (RPE)</dt><dd>{fr(bilan.rpeMoyen)}{rpeVise ? <small> prévu {fr(rpeVise)}</small> : null}</dd>
+          {Number.isInteger(sf?.effort) && (
+            <div className={sf.effort > Number(String(rpeVise ?? '').replace(',', '.')) ? 'est-haut' : ''}>
+              <dt>RPE de la séance</dt><dd>{sf.effort}<small>{rpeVise ? ` / prévu ${fr(rpeVise)}` : ' / 10'}</small></dd>
             </div>
           )}
-          {Number.isInteger(sf?.effort) && <div><dt>Effort ressenti</dt><dd>{sf.effort}<small> / 10</small></dd></div>}
+          {bilan.rpeMoyen !== null && (
+            <div className={bilan.rpeMoyen > Number(String(rpeVise ?? '').replace(',', '.')) ? 'est-haut' : ''}>
+              <dt>RPE moyen des séries</dt><dd>{fr(bilan.rpeMoyen)}</dd>
+            </div>
+          )}
         </dl>
         {(sf?.ressenti || sf?.commentaire) && (
           <div className="sf-bilan__mot">
@@ -111,6 +112,9 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
             {sf.commentaire && <p>« {sf.commentaire} »</p>}
           </div>
         )}
+        <p className="sf-bilan__gros"><b>{bilan.faites} / {bilan.total}</b> <span>séries faites</span></p>
+        <div className="sf-barre" aria-hidden="true">{segments.map((l) => <i key={l.cle} className={`sf-barre__${l.statut}`} />)}</div>
+        {cmp.verdict && <p className="sf-bilan__verdict">{cmp.verdict}</p>}
         <div className="sf-bilan__reponse">
           <label htmlFor="sf-commentaire">Votre commentaire pour {prenom || 'le coaché'}</label>
           <textarea id="sf-commentaire" className="champ" rows={3} value={texte} onChange={(e) => { setTexte(e.target.value); setEnvoye(false) }} />
@@ -141,7 +145,7 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
               <ol className="es2-lignes">
                 {serie
                   ? (b.elements ?? []).map((el, i) => (
-                    <LigneSerie key={el.id} el={el} code={`${b.lettre}${i + 1}`} lignes={sf?.series?.[el.id] ?? []} verdict={parCle.get(el.id)?.statut ?? 'pas-fait'} photo={photoDe(el)} mode={mode} />
+                    <LigneSerie key={el.id} el={el} code={`${b.lettre}${i + 1}`} lignes={sf?.series?.[el.id] ?? []} verdict={parCle.get(el.id)?.statut ?? 'pas-fait'} photo={photoDe(el)} mode={mode} note={String(sf?.notes?.[el.id] ?? '').trim()} />
                   ))
                   : parCle.get(b.id) && <LigneAutre bloc={b} ligne={parCle.get(b.id)} series={sf?.series} />}
               </ol>
