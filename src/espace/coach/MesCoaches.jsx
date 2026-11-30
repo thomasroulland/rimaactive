@@ -1,148 +1,78 @@
 import PhotoCoache from './PhotoCoache.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { inviterClient, renvoyerInvitation } from '../depots.js'
-import { ajoutJours, aujourdhuiIso, ecartJours, lundiDe } from '../donnees/calculs.js'
+import { derniersAjouts, inviterClient, renvoyerInvitation } from '../depots.js'
+import { aujourdhuiIso } from '../donnees/calculs.js'
 import { dateSeance } from '../donnees/progression.js'
-import { suiviCoache } from '../donnees/alertes.js'
+import { formuleDe, nouveauDepuis, semaineCoache } from '../donnees/semaineCoache.js'
 import { aUneSuite } from '../donnees/programme.js'
-import { useDonneesCoach } from './donneesCoach.js'
+import { useDonneesCoach, useVisites } from './donneesCoach.js'
+import { derniereVisite } from './vus.js'
 import { messageErreur } from '../erreurs.js'
 import Picto from '../../components/Picto.jsx'
-import RangeeDefilante from './RangeeDefilante.jsx'
 
 const STATUTS = { 'invité': 'Invité', actif: 'Actif', 'en pause': 'En pause' }
 const VIDE = { prenom: '', nom: '', email: '' }
-// Filtres (remis le 14 novembre 2026) : « Programme à faire » = pas de programme, ou programme fini ou qui finit dans 14 jours
-const FILTRES = [
-  ['tous', 'Tous'],
-  ['regarder', 'À regarder'],
-  ['programme', 'Programme à faire'],
-  ['invites', 'Invités'],
-  ['pause', 'En pause'],
-]
-const BIENTOT = 14
+const PARTIES = [['en-ligne', 'En ligne'], ['presentiel', 'Présentiel']]
+const simple = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-// « Mes coachés », d'après la maquette PDF de Marie (13 novembre 2026) : en-tête, bandeau de chiffres, filtres (l'encadré
-// « À regarder » a été retiré le 14 novembre : les alertes restent sur chaque carte et dans le filtre « À regarder »), puis une carte par coaché : semaine, programme, avancement, semaines, dernière visio, alertes.
+// « Mes coachés », refonte du 30 novembre 2026 (maquette validée par Marie) : une recherche, puis les coachés en ligne et
+// en présentiel. Chaque carte : la semaine en cours (séances faites cette semaine), au plus une alerte, et un point jaune
+// quand une pesée, des mensurations ou des photos sont arrivées depuis la dernière visite de sa fiche.
 export default function MesCoaches() {
   const { clients, programmes, seances, erreur: erreurDonnees } = useDonneesCoach()
+  useVisites()
   const [dialogue, setDialogue] = useState(false)
   const [message, setMessage] = useState('')
-  const [filtre, setFiltre] = useState('tous')
+  const [recherche, setRecherche] = useState('')
+  const ajouts = useDerniersAjouts(clients)
   const aujourdhui = aujourdhuiIso()
 
   const fiches = (clients ?? []).map((c) => {
     const programme = c.programme ? (programmes ?? []).find((p) => p.id === c.programme.id) ?? null : null
     const siennes = (seances ?? []).filter((s) => s.client === c.uid)
-    const { resume, alertes } = suiviCoache({ programme, seances: siennes, visio: c.derniereVisio ?? null, aujourdhui, actif: c.statut === 'actif' })
-    const fin = programme?.debut ? ajoutJours(programme.debut, (programme.semaines?.length ?? 0) * 7 - 1) : null
-    // pas de rappel de fin quand un programme suivant est déjà prévu
-    const resteJours = fin && !aUneSuite(programme, programmes) ? ecartJours(aujourdhui, fin) : null
-    const aFaire = c.statut === 'actif' && (!programme || (resteJours !== null && resteJours <= BIENTOT))
-    return { ...c, programmeComplet: programme, resume, alertes, resteJours, aFaire }
-  })
-  // ordre : d'abord ceux qui ont des points à regarder, puis ceux qui ont un programme, puis par nom
-  fiches.sort((a, b) => (b.alertes.length > 0) - (a.alertes.length > 0) || !!b.programmeComplet - !!a.programmeComplet
-    || `${a.prenom} ${a.nom}`.localeCompare(`${b.prenom} ${b.nom}`, 'fr'))
-  const aRegarder = fiches.filter((f) => f.alertes.length > 0)
-  const points = aRegarder.reduce((t, f) => t + f.alertes.length, 0)
+    const semaine = semaineCoache({ programme, seances: siennes, aujourdhui, suite: aUneSuite(programme, programmes) })
+    const a = ajouts[c.uid]
+    return { ...c, programmeComplet: programme, semaine, formule: formuleDe(c), nouveau: a ? nouveauDepuis([a.mesure, a.photo], derniereVisite(c.uid)) : false }
+  }).sort((a, b) => `${a.prenom} ${a.nom}`.localeCompare(`${b.prenom} ${b.nom}`, 'fr'))
+  const q = simple(recherche.trim())
+  const visibles = fiches.filter((f) => !q || simple(`${f.prenom} ${f.nom}`).includes(q))
   const nb = fiches.length
-  const garde = {
-    tous: () => true,
-    regarder: (f) => f.alertes.length > 0,
-    programme: (f) => f.aFaire,
-    invites: (f) => f.statut === 'invité',
-    pause: (f) => f.statut === 'en pause',
-  }
-  const compte = Object.fromEntries(FILTRES.map(([id]) => [id, fiches.filter(garde[id]).length]))
-  const visibles = fiches.filter(garde[filtre])
-  // chiffres du bandeau (14 novembre 2026) : coachés actifs, séances faites cette semaine, points à regarder, programmes à préparer
-  const lundi = lundiDe(aujourdhui)
-  const cetteSemaine = (seances ?? []).filter((s) => s.statut === 'terminée' && s.date >= lundi && s.date <= aujourdhui).length
-  const actifs = fiches.filter((f) => f.statut === 'actif').length
-  // état de chaque carte, pour sa couleur : en cours, bientôt fini / à préparer, invité, en pause
-  const etatCarte = (c) => (c.statut === 'en pause' ? 'pause' : c.statut === 'invité' ? 'invite' : c.aFaire ? 'preparer' : c.alertes.length ? 'regarder' : 'encours')
-  const resumeTete = clients === null ? ' '
-    : `${nb} coaché${nb > 1 ? 's' : ''} · ${points === 0 ? 'rien à regarder' : `${points} point${points > 1 ? 's' : ''} à regarder`}`
 
   return (
     <section className="section">
-      <div className="conteneur espace-coach mes-coaches">
+      <div className="conteneur espace-coach mes-coaches mc">
         <header className="espace-coach__entete mes-coaches__tete">
-          <div>
-            <p className="surtitre">Espace coach · {dateSeance(aujourdhui)}</p>
-            <h1 className="titre titre--section">Mes coachés</h1>
-            <p className="espace-texte">{resumeTete}</p>
-          </div>
-          <button type="button" className="bouton bouton--secondaire bouton--compact espace-coach__action" onClick={() => { setMessage(''); setDialogue(true) }}>
-            <Picto nom="users" taille={18} /> Inviter<span className="mes-coaches__suite"> un client</span>
+          <h1 className="titre titre--section">Mes coachés</h1>
+          <button type="button" className="bouton bouton--principal bouton--compact espace-coach__action" onClick={() => { setMessage(''); setDialogue(true) }}>
+            <Picto nom="users" taille={18} /> Inviter<span className="mes-coaches__suite"> un coaché</span>
           </button>
         </header>
 
         <p className="espace-message" role="status">{message}</p>
         <p className="espace-message espace-message--erreur" role="alert">{erreurDonnees}</p>
 
+        {clients && nb === 0 && <p className="espace-texte">Aucun coaché pour l’instant. Invitez votre premier coaché.</p>}
         {clients && nb > 0 && (
-          <dl className="bandeau-coach">
-            <div><dt>Coachés actifs</dt><dd>{actifs}</dd></div>
-            <div><dt>Séances faites cette semaine</dt><dd className="bandeau-coach__jaune">{cetteSemaine}</dd></div>
-            <div><dt>Points à regarder</dt><dd className={points ? 'bandeau-coach__vermillon' : ''}>{points}</dd></div>
-            <div><dt>Programmes à préparer</dt><dd>{compte.programme}</dd></div>
-          </dl>
+          <div className="mc__recherche">
+            <label htmlFor="mc-recherche" className="sr-only">Rechercher un coaché</label>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+            <input id="mc-recherche" className="champ" type="search" autoComplete="off" placeholder="Rechercher un coaché…" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+          </div>
         )}
-
-        {clients && nb === 0 && <p className="espace-texte">Aucun coaché pour l’instant. Invitez votre premier client.</p>}
-        {clients && nb > 0 && (
-          <RangeeDefilante className="filtres-coaches mes-coaches__filtres filtres-ligne" role="group" aria-label="Afficher">
-            {FILTRES.map(([id, nom]) => (
-              <button key={id} type="button" className="filtre-coaches" aria-pressed={filtre === id} onClick={() => setFiltre(id)}>
-                {nom} <span className="filtre-coaches__nb">{compte[id]}</span>
-              </button>
-            ))}
-          </RangeeDefilante>
-        )}
-        {clients && nb > 0 && visibles.length === 0 && <p className="espace-texte">Aucun coaché dans cette catégorie.</p>}
-        {clients && nb > 0 && (
-          <ul className="cartes-coaches" key={filtre}>
-            {visibles.map((c) => {
-              const r = c.resume
-              const p = c.programmeComplet
-              const visio = c.derniereVisio?.date
-              return (
-                <li key={c.uid} className={`carte-coache carte-coache--${etatCarte(c)}`}>
-                  <div className="carte-coache__tete">
-                    <PhotoCoache client={c} taille={40} />
-                    <h2 className="carte-coache__nom"><Link to={`/espace/coach/clients/${c.uid}`} className="carte-coache__lien">{c.prenom} {c.nom}</Link></h2>
-                    {r ? <span className="carte-coache__semaine">{r.semaine === 0 ? 'Commence bientôt' : `Semaine ${r.semaine} sur ${r.nbSemaines}`}</span>
-                      : <span className={`espace-statut espace-statut--${c.statut === 'actif' ? 'actif' : 'autre'}`}>{STATUTS[c.statut] ?? c.statut}</span>}
-                    {c.statut === 'invité' && <BoutonRelancer client={c} fait={setMessage} />}
-                  </div>
-                  <p className="carte-coache__programme">{p ? `${p.nom || 'Programme sans nom'} · ${r.nbSemaines} semaine${r.nbSemaines > 1 ? 's' : ''}` : 'Pas de programme en cours'}</p>
-                  {r && (
-                    <>
-                      <span className="carte-coache__barre" aria-hidden="true"><span style={{ width: `${r.prevues ? Math.round((r.faites / r.prevues) * 100) : 0}%` }} /></span>
-                      <div className="carte-coache__ligne">
-                        <span className="carte-coache__faites">{r.faites} séance{r.faites > 1 ? 's' : ''} faite{r.faites > 1 ? 's' : ''} sur {r.prevues}</span>
-                        <span className="carte-coache__semaines" role="img" aria-label={r.semaines.map((e, i) => `semaine ${i + 1} ${e === 'faite' ? 'faite' : e === 'passee' ? 'en cours ou incomplète' : 'à venir'}`).join(', ')}>
-                          {r.semaines.map((e, i) => <span key={i} className={`case-semaine case-semaine--${e}`} />)}
-                        </span>
-                      </div>
-                    </>
-                  )}
-                  {p && c.resteJours !== null && c.resteJours <= BIENTOT && (
-                    <p className="carte-coache__fin">{c.resteJours < 0 ? 'Programme terminé : prévoyez la suite' : c.resteJours === 0 ? 'Dernier jour du programme : prévoyez la suite' : `Se termine dans ${c.resteJours} jour${c.resteJours > 1 ? 's' : ''} : prévoyez la suite`}</p>
-                  )}
-                  <p className="carte-coache__visio">{visio ? `Dernier bilan : ${c.derniereVisio.semaine ? `S${c.derniereVisio.semaine} · ` : ''}${dateSeance(visio)}` : 'Aucun bilan noté'}</p>
-                  {c.alertes.length
-                    ? <ul className="alertes">{c.alertes.map((a) => <li key={a}>{a}</li>)}</ul>
-                    : <p className="carte-coache__calme">{p ? 'Aucune alerte' : c.statut === 'invité' ? `${c.prenom} n’a pas encore activé son compte.` : 'Pensez à lui créer un programme.'}</p>}
-                  {!p && <Link to={`/espace/coach/clients/${c.uid}/programme`} className="lien-souligne carte-coache__action">Créer un programme<span className="sr-only"> pour {c.prenom} {c.nom}</span></Link>}
-                </li>
-              )
-            })}
-          </ul>
-        )}
+        {clients && nb > 0 && visibles.length === 0 && <p className="espace-texte">Aucun coaché ne correspond à « {recherche.trim()} ».</p>}
+        {clients && PARTIES.map(([id, titre]) => {
+          const liste = visibles.filter((f) => f.formule === id)
+          if (!liste.length) return null
+          return (
+            <section key={id} className="mc__partie" aria-labelledby={`mc-${id}`}>
+              <h2 id={`mc-${id}`} className="mc__titre">{titre} · {liste.length}</h2>
+              <ul className="mc__grille">
+                {liste.map((c) => <CarteCoache key={c.uid} c={c} relancer={setMessage} />)}
+              </ul>
+            </section>
+          )
+        })}
       </div>
       {dialogue && (
         <DialogueInvitation
@@ -152,6 +82,60 @@ export default function MesCoaches() {
       )}
     </section>
   )
+}
+
+// Une carte : toujours nom + pastille, programme + semaine, barre, séances de la semaine ; au plus une alerte
+function CarteCoache({ c, relancer }) {
+  const s = c.semaine
+  const p = c.programmeComplet
+  const part = s && s.nbSemaines ? Math.round(((s.fini ? s.nbSemaines : Math.max(0, s.semaine - 1) + (s.prevues ? s.faites / s.prevues : 0)) / s.nbSemaines) * 100) : 0
+  const alerteJaune = s?.alerte && /prévoyez/.test(s.alerte)
+  return (
+    <li className={`mc__carte${s?.alerte ? ' a-une-alerte' : ''}`}>
+      <div className="mc__l1">
+        <PhotoCoache client={c} taille={40} />
+        <h3 className="mc__nom">
+          <Link to={`/espace/coach/clients/${c.uid}`} className="mc__lien">{c.prenom} {c.nom}</Link>
+          {c.nouveau && <span className="mc__point" title="Nouvelles mesures ou photos"><span className="sr-only">, nouvelles mesures ou photos</span></span>}
+        </h3>
+        {c.statut === 'invité' && <BoutonRelancer client={c} fait={relancer} />}
+        <span className={`mc__formule mc__formule--${c.formule}`}>{c.formule === 'presentiel' ? 'Présentiel' : 'En ligne'}</span>
+      </div>
+      {p && s ? (
+        <>
+          <p className="mc__prog"><span>{p.nom || 'Programme sans nom'}</span><b>{s.semaine === 0 ? `Commence le ${dateSeance(p.debut)}` : s.fini ? 'Terminé' : `Semaine ${s.semaine} sur ${s.nbSemaines}`}</b></p>
+          <span className="mc__barre" aria-hidden="true"><span style={{ width: `${part}%` }} /></span>
+          {s.semaine > 0 && !s.fini && (
+            <p className="mc__sem">
+              <span>{s.faites} séance{s.faites > 1 ? 's' : ''} sur {s.prevues} cette semaine</span>
+              <span className="mc__cases" role="img" aria-label={`${s.faites} sur ${s.prevues}`}>{s.cases.map((f, i) => <i key={i} className={f ? 'est-faite' : ''} />)}</span>
+            </p>
+          )}
+          {s.alerte && <p className={`mc__alerte${alerteJaune ? ' est-jaune' : ''}`}>{s.alerte}</p>}
+        </>
+      ) : (
+        <>
+          <p className="mc__vide">{c.statut === 'invité' ? 'Invitation envoyée, compte pas encore activé' : 'Pas encore de programme'}</p>
+          {c.statut !== 'invité' && <Link to={`/espace/coach/clients/${c.uid}/programme`} className="mc__creer">Créer son programme ›<span className="sr-only"> pour {c.prenom} {c.nom}</span></Link>}
+        </>
+      )}
+      {c.statut === 'en pause' && <p className="mc__vide">En pause</p>}
+    </li>
+  )
+}
+
+// Dernières mesures et photos de chaque coaché, lues une fois à l'arrivée (point jaune)
+function useDerniersAjouts(clients) {
+  const [ajouts, setAjouts] = useState({})
+  const cle = (clients ?? []).map((c) => c.uid).join(',')
+  useEffect(() => {
+    let actif = true
+    for (const c of clients ?? []) {
+      derniersAjouts(c.uid).then((a) => { if (actif) setAjouts((x) => ({ ...x, [c.uid]: a })) }).catch(() => {})
+    }
+    return () => { actif = false }
+  }, [cle]) // eslint-disable-line react-hooks/exhaustive-deps
+  return ajouts
 }
 
 function DialogueInvitation({ fermer, invite }) {
