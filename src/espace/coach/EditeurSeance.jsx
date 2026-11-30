@@ -143,9 +143,8 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
               </select>
             </div>
             <Champ id={ids('lieu')} label="Lieu" valeur={seance.lieu} changer={(v) => majSeance('lieu', v)} />
-            {/* plus de durée (18 novembre 2026) ni d'objectif (23 novembre 2026, Marie ne l'écrivait pas) ;
-                l'objectif revient pour l'échauffement, sur quelques lignes (Marie, 30 novembre 2026) */}
-            {seance.type === 'echauffement' && (
+            {/* plus de durée (18 novembre 2026) ; l'objectif revient sur quelques lignes, pour toutes les séances (Marie, 30 novembre 2026) */}
+            {seance.type !== 'course' && (
               <Champ id={ids('objectif')} label="Objectif" large multiligne classe="espace-param--objectif" valeur={seance.objectif} changer={(v) => majSeance('objectif', v)} />
             )}
             {seance.type !== 'course' && (

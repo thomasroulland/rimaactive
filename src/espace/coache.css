@@ -2251,3 +2251,6 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 
 /* Échauffement : l'objectif de Marie sous « À faire avant chaque séance » (30 novembre 2026) */
 .ec-echauf-objectif { margin: 0; }
+/* Échauffement : le commentaire de Marie sous chaque exercice ; séance : l'objectif au-dessus du premier bloc (30 novembre 2026) */
+.ec-echauf-exo__txt .ec-echauf-exo__mot { font: 500 13px/1.4 var(--font-sans); font-style: normal; color: var(--ec-encre); opacity: .85; white-space: pre-line; }
+.ec-st-objectif { margin: 0 0 12px; }
