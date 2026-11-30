@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   ecouterProgrammes, ecouterExercices, enregistrerProgramme, publierProgramme, notifierModification, ecouterVerrous,
+  ecouterBrouillon, enregistrerBrouillon, supprimerBrouillon,
   ecouterModele, ecouterModelesSeance, ecouterModelesProgramme, enregistrerModele, nouvelIdModele, nouvelIdProgramme, ecouterSeancesClient, commenterSeance,
 } from '../depots.js'
 import {
@@ -23,6 +24,7 @@ import PhotoStockee from './PhotoStockee.jsx'
 import Confirmation from './Confirmation.jsx'
 import GestionProgramme, { lundisAutour } from './GestionProgramme.jsx'
 import useGardeSortie from './useGardeSortie.js'
+import { nbChangements } from '../donnees/brouillon.js'
 
 const MAX_SEMAINES = 12
 const Fleche = () => (
@@ -61,6 +63,9 @@ export default function EditeurProgramme() {
   const [confirmation, setConfirmation] = useState(null)
   const [gestion, setGestion] = useState(false) // fenêtre « Gérer le programme »
   const [renommer, setRenommer] = useState(false) // nom du programme en cours de modification
+  // brouillon d'un programme déjà envoyé (30 novembre 2026) : undefined = pas encore lu, null = aucun
+  const [brouillon, setBrouillon] = useState(undefined)
+  const brouillonApplique = useRef(null)
   const reglages = useReglages()
   const [aOuvrir, setAOuvrir] = useState(null) // copie créée : ouverte dès qu'elle arrive du serveur
   const supprime = useRef(null) // programme supprimé : ne pas le rouvrir avant que la liste se mette à jour
@@ -130,13 +135,30 @@ export default function EditeurProgramme() {
     if (serveur) setProg((p) => (p && p.id === serveur.id && p.statut !== serveur.statut ? { ...p, statut: serveur.statut } : p))
   }, [programmes, progId])
 
-  // Enregistrement automatique (15 novembre 2026) : seulement tant que le programme est un brouillon, que le coaché ne voit pas.
-  // Un programme publié est vu en direct : il garde son bouton « Enregistrer les modifications ».
+  // Programme déjà envoyé (30 novembre 2026) : les retouches vont dans un brouillon que seule Marie voit,
+  // jusqu'à « Envoyer à … » (une seule notification). À l'ouverture, un brouillon existant remplace la version envoyée.
+  const publieServeur = !modele && programmes?.find((p) => p.id === progId)?.statut === 'publié'
   useEffect(() => {
-    if (!modifie || modele || !prog || prog.statut === 'publié' || envoi || erreur || verrous === null || !prog.nom.trim()) return undefined
-    const t = setTimeout(() => enregistrer(false, true), 1500)
+    setBrouillon(undefined)
+    brouillonApplique.current = null // rouvrir ce programme plus tard réapplique son brouillon
+    if (!progId || !publieServeur) return undefined
+    return ecouterBrouillon(progId, setBrouillon, () => setBrouillon(null))
+  }, [progId, publieServeur])
+  useEffect(() => {
+    if (!brouillon || !prog || brouillon.programme !== prog.id || brouillonApplique.current === prog.id) return
+    brouillonApplique.current = prog.id
+    setProg((p) => copieLocale({ ...p, nom: brouillon.nom || p.nom, debut: brouillon.debut || p.debut, semaines: brouillon.semaines ?? p.semaines }))
+  }, [brouillon, prog])
+
+  // Enregistrement automatique (15 novembre 2026) : un programme jamais envoyé s'enregistre tel quel (le coaché ne le voit pas) ;
+  // un programme déjà envoyé s'enregistre dans son brouillon (30 novembre 2026).
+  useEffect(() => {
+    if (!modifie || modele || !prog || envoi || erreur || verrous === null || !prog.nom.trim()) return undefined
+    // un brouillon existant doit d'abord être relu et appliqué : sinon on l'écraserait avec la version envoyée
+    if (prog.statut === 'publié' && (brouillon === undefined || (brouillon && brouillonApplique.current !== prog.id))) return undefined
+    const t = setTimeout(() => (prog.statut === 'publié' ? garderBrouillon() : enregistrer(false, true)), 1500)
     return () => clearTimeout(t)
-  }, [prog, modifie, envoi, erreur, verrous]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [prog, modifie, envoi, erreur, verrous, brouillon]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Avertit avant de quitter la page avec des modifications non enregistrées
   useEffect(() => {
@@ -239,6 +261,43 @@ export default function EditeurProgramme() {
     } catch (e) {
       setErreur(messageErreur(e.code))
     }
+    setEnvoi(false)
+  }
+
+  // ---------- Brouillon d'un programme déjà envoyé ----------
+  async function garderBrouillon() {
+    const v = version.current
+    try {
+      await enregistrerBrouillon(prog)
+      brouillonApplique.current = prog.id
+      if (version.current === v) setModifie(false)
+    } catch (e) { setErreur(messageErreur(e.code)) }
+  }
+  async function envoyerModifications() {
+    if (verrous === null) { setErreur('Vérification des séances déjà faites en cours : réessayez dans un instant.'); return }
+    setEnvoi(true); setErreur(''); setMessage('')
+    try {
+      const serveur = programmes?.find((p) => p.id === prog.id)
+      // les séances faites gardent leur version du serveur ; toutes reprennent les photos / consignes actuelles de la banque
+      const aEcrire = rafraichirExercices(garderSeancesFaites(prog, serveur, verrous), exercices)
+      await enregistrerProgramme(sansBlocsVides(aEcrire))
+      await supprimerBrouillon(prog.id)
+      notifierModification(prog.id)
+      if (aEcrire !== prog) setProg(aEcrire)
+      setModifie(false)
+      setMessage(`Envoyé : ${client?.prenom ?? 'votre coaché'} voit la nouvelle version.`)
+    } catch (e) { setErreur(messageErreur(e.code)) }
+    setEnvoi(false)
+  }
+  async function annulerModifications() {
+    const serveur = programmes?.find((p) => p.id === prog.id)
+    if (!serveur) return
+    setEnvoi(true); setErreur('')
+    try {
+      await supprimerBrouillon(prog.id)
+      ouvrir(serveur)
+      setMessage('Changements annulés : vous retrouvez la version envoyée.')
+    } catch (e) { setErreur(messageErreur(e.code)) }
     setEnvoi(false)
   }
 
@@ -424,13 +483,18 @@ export default function EditeurProgramme() {
   const seIdx = seanceId ? semaine.seances.findIndex((s) => s.id === seanceId) : -1
   const seance = seIdx >= 0 ? semaine.seances[seIdx] : null
   const publie = prog.statut === 'publié'
+  const changements = publie && !modele ? nbChangements(prog, programmes?.find((p) => p.id === prog.id)) : 0
 
   const barre = (
     <div className="espace-barre" role="region" aria-label="Enregistrement">
       <div className="conteneur espace-barre__ligne">
         <p className="espace-barre__etat">
           <span className={`espace-statut espace-statut--${publie && !modele ? 'actif' : 'autre'}`}>{modele ? 'Modèle' : publie ? 'Publié' : 'Brouillon'}</span>
-          {modifie
+          {publie && !modele
+            ? (changements > 0
+              ? <span className="espace-barre__modifie">{changements} changement{changements > 1 ? 's' : ''} pas encore envoyé{changements > 1 ? 's' : ''}</span>
+              : <span>{client?.prenom || 'Votre coaché'} voit ce programme.</span>)
+            : modifie
             ? <><span className="espace-barre__modifie">Modifications non enregistrées</span>{banqueMaj && <span className="espace-barre__banque">Banque mise à jour : photos et consignes à enregistrer</span>}</>
             : <span>{modele ? 'Aucun coaché ne le voit : dans le programme d’un coaché, choisissez « Modèles ▾ » puis ce modèle.' : publie ? 'Votre coaché voit ce programme.' : 'Votre coaché ne le voit pas encore.'}</span>}
         </p>
@@ -440,9 +504,14 @@ export default function EditeurProgramme() {
               {envoi ? 'Enregistrement…' : 'Enregistrer le modèle'}
             </button>
           ) : publie ? (
-            <button type="button" className="bouton bouton--principal" disabled={envoi || !modifie} onClick={() => enregistrer(false)}>
-              {envoi ? 'Enregistrement…' : 'Enregistrer les modifications'}
-            </button>
+            <>
+              {changements > 0 && (
+                <button type="button" className="bouton bouton--secondaire" disabled={envoi} onClick={annulerModifications}>Annuler mes changements</button>
+              )}
+              <button type="button" className="bouton bouton--principal" disabled={envoi || changements === 0} onClick={envoyerModifications}>
+                {envoi ? 'Envoi…' : `Envoyer à ${client?.prenom || 'votre coaché'}`}
+              </button>
+            </>
           ) : (
             <>
               <button type="button" className="bouton bouton--secondaire" disabled={envoi} onClick={() => enregistrer(false)}>
@@ -632,6 +701,7 @@ export default function EditeurProgramme() {
           fait={(action, d) => {
             setGestion(false) // fermée ici : l'éditeur peut se redessiner avant que la fenêtre ait signalé sa fermeture
             if (action === 'decale') { ouvrir({ ...prog, debut: d.debut }); setMessage(`Dates décalées : le programme commence le ${dateLongue(d.debut)}.`) }
+            if (action === 'depublie' || action === 'supprime') supprimerBrouillon(prog.id).catch(() => {})
             if (action === 'depublie') { ouvrir({ ...prog, statut: 'brouillon' }); setMessage(`Programme repassé en brouillon : ${client.prenom} ne le voit plus.`) }
             if (action === 'duplique') { setAOuvrir(d.id); setMessage('Copie créée en brouillon.') }
             if (action === 'supprime') { supprime.current = prog.id; setProg(null); setModifie(false); setMessage('Programme supprimé.'); aller({ semaine: 1 }, true) }
