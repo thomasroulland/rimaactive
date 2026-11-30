@@ -2248,3 +2248,5 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-st-kg { position: relative; display: block; }
 .ec-st-kg .ec-st-champ { width: 100%; padding-right: 28px; }
 .ec-st-kg span { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font: 800 12px/1 var(--font-sans); color: var(--ec-gris, #6b665f); pointer-events: none; }
+/* Mon programme : les encarts aussi espacés que sur l'accueil (Marie, 30 novembre 2026) */
+.ec-page.ec-prog.ec-prog2 { gap: 32px; }
