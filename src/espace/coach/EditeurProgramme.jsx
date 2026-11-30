@@ -142,7 +142,8 @@ export default function EditeurProgramme() {
     setBrouillon(undefined)
     brouillonApplique.current = null // rouvrir ce programme plus tard réapplique son brouillon
     if (!progId || !publieServeur) return undefined
-    return ecouterBrouillon(progId, setBrouillon, () => setBrouillon(null))
+    // lecture impossible : surtout pas « aucun brouillon » (l'enregistrement automatique écraserait celui du serveur)
+    return ecouterBrouillon(progId, setBrouillon, () => setErreur('Impossible de relire vos changements en cours : rechargez la page avant de modifier ce programme.'))
   }, [progId, publieServeur])
   useEffect(() => {
     if (!brouillon || !prog || brouillon.programme !== prog.id || brouillonApplique.current === prog.id) return
@@ -274,6 +275,8 @@ export default function EditeurProgramme() {
     } catch (e) { setErreur(messageErreur(e.code)) }
   }
   async function envoyerModifications() {
+    if (!prog.nom.trim()) { setErreur('Donnez un nom au programme avant d’envoyer.'); return }
+    const v = version.current
     if (verrous === null) { setErreur('Vérification des séances déjà faites en cours : réessayez dans un instant.'); return }
     setEnvoi(true); setErreur(''); setMessage('')
     try {
@@ -283,8 +286,8 @@ export default function EditeurProgramme() {
       await enregistrerProgramme(sansBlocsVides(aEcrire))
       await supprimerBrouillon(prog.id)
       notifierModification(prog.id)
-      if (aEcrire !== prog) setProg(aEcrire)
-      setModifie(false)
+      const envoyeLocal = sansBlocsVides(aEcrire)
+      if (version.current === v) { setProg(envoyeLocal); setModifie(false) }
       setMessage(`Envoyé : ${client?.prenom ?? 'votre coaché'} voit la nouvelle version.`)
     } catch (e) { setErreur(messageErreur(e.code)) }
     setEnvoi(false)
@@ -697,7 +700,7 @@ export default function EditeurProgramme() {
       {!(seance && !modele && estVerrou(seance.id)) && barre}
       {dialogue}
       {gestion && (
-        <GestionProgramme prog={prog} prenom={client.prenom} aDesModifs={modifie} fermer={() => setGestion(false)}
+        <GestionProgramme prog={prog} prenom={client.prenom} aDesModifs={modifie || changements > 0} /* décaler, dupliquer, repasser en brouillon : seulement sans changements en cours */ fermer={() => setGestion(false)}
           fait={(action, d) => {
             setGestion(false) // fermée ici : l'éditeur peut se redessiner avant que la fenêtre ait signalé sa fermeture
             if (action === 'decale') { ouvrir({ ...prog, debut: d.debut }); setMessage(`Dates décalées : le programme commence le ${dateLongue(d.debut)}.`) }

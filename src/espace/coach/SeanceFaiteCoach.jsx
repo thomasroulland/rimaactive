@@ -45,7 +45,7 @@ function LigneSerie({ el, code, lignes, verdict, photo, mode, note = '' }) {
         <Pastille statut={verdict} />
       </div>
       {mode !== 'prevu' && detail.length > 0 && (
-        <div className="sf-detail" id={id} aria-label={`Séries de ${el.nom}`}>
+        <div className="sf-detail" id={id} role="group" aria-label={`Séries de ${el.nom}`}>
           {detail.map((d) => (
             <div key={d.n} className={`sf-detail__ligne sf-detail__ligne--${d.etat}`}>
               <span className="sf-detail__n">Série {d.n}</span>
@@ -86,6 +86,9 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
   const blocs = seance.blocs ?? []
   const segments = cmp.lignes.filter((l) => l.statut !== 'retire')
   const date = sf?.date ? new Date(`${sf.date}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : ''
+  // en rouge seulement au-dessus d'un RPE prévu noté (« 7-8 » : la borne haute)
+  const vise = Math.max(...String(rpeVise ?? '').replace(',', '.').split('-').map(Number).filter((x) => !Number.isNaN(x) && x > 0), 0)
+  const rpeHaut = (v) => vise > 0 && v > vise
   const photoDe = (e) => e.photos?.[0] || (banque ?? []).find((x) => x.id === e.exoId)?.photos?.[0]
   const envoyer = () => { commenter(texte); setEnvoye(true) }
 
@@ -96,12 +99,12 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
         {/* en haut, bien visibles : RPE et commentaire de la séance (30 novembre 2026, Marie) */}
         <dl className="sf-bilan__liste">
           {Number.isInteger(sf?.effort) && (
-            <div className={sf.effort > Number(String(rpeVise ?? '').replace(',', '.')) ? 'est-haut' : ''}>
+            <div className={rpeHaut(sf.effort) ? 'est-haut' : ''}>
               <dt>RPE de la séance</dt><dd>{sf.effort}<small>{rpeVise ? ` / prévu ${fr(rpeVise)}` : ' / 10'}</small></dd>
             </div>
           )}
           {bilan.rpeMoyen !== null && (
-            <div className={bilan.rpeMoyen > Number(String(rpeVise ?? '').replace(',', '.')) ? 'est-haut' : ''}>
+            <div className={rpeHaut(bilan.rpeMoyen) ? 'est-haut' : ''}>
               <dt>RPE moyen des séries</dt><dd>{fr(bilan.rpeMoyen)}</dd>
             </div>
           )}

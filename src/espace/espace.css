@@ -2413,3 +2413,7 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .sf-detail__rpe { font-size: 13px; font-weight: 800; }
 .sf-detail__prevu { font-size: 12.5px; }
 .sf-detail__note { margin: 4px 0 0; padding: 8px 11px; border-radius: 10px; background: rgba(242, 194, 48, .22); font-weight: 600; font-size: 14px; line-height: 1.4; color: var(--encre); }
+@media (max-width: 640px) {
+  .sf-detail__ligne { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 4px 8px; }
+  .sf-detail__prevu { grid-column: 2 / -1; }
+}

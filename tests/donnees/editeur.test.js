@@ -101,3 +101,14 @@ describe('garderSeancesFaites', () => {
     expect(garderSeancesFaites(local, serveur, new Set())).toBe(local)
   })
 })
+
+describe('garderSeancesFaites : séance retirée du brouillon mais faite entre-temps (30 novembre 2026)', () => {
+  it('la séance faite revient dans sa semaine', async () => {
+    const { garderSeancesFaites } = await import('../../src/espace/donnees/programme.js')
+    const serveur = { semaines: [{ id: 'w1', seances: [{ id: 'a' }, { id: 'b' }] }, { id: 'w2', seances: [{ id: 'c' }] }] }
+    const local = { semaines: [{ id: 'w1', seances: [{ id: 'a' }] }] }
+    const r = garderSeancesFaites(local, serveur, new Set(['b', 'c']))
+    expect(r.semaines[0].seances.map((s) => s.id)).toEqual(['a', 'b'])
+    expect(r.semaines[1].seances.map((s) => s.id)).toEqual(['c'])
+  })
+})

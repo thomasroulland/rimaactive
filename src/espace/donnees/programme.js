@@ -274,6 +274,15 @@ export function garderSeancesFaites(local, serveur, faites) {
   for (const w of p.semaines) {
     w.seances = w.seances.map((s) => (faites.has(s.id) && versions.has(s.id) ? structuredClone(versions.get(s.id)) : s))
   }
+  // séance faite retirée localement (brouillon gardé plusieurs jours, 30 novembre 2026) : elle revient dans sa semaine,
+  // une semaine retirée est recréée pour elle ; rien de ce que le coaché a fait ne disparaît
+  const presentes = new Set(p.semaines.flatMap((w) => w.seances.map((s) => s.id)))
+  ;(serveur.semaines ?? []).forEach((w, i) => {
+    const manquantes = (w.seances ?? []).filter((s) => faites.has(s.id) && !presentes.has(s.id))
+    if (!manquantes.length) return
+    while (p.semaines.length <= i) p.semaines.push({ ...structuredClone(serveur.semaines[p.semaines.length]), seances: [] })
+    p.semaines[i].seances.push(...manquantes.map((s) => structuredClone(s)))
+  })
   return p
 }
 

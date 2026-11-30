@@ -25,3 +25,16 @@ describe('brouillon d’un programme publié', () => {
       .toEqual({ genre: 'brouillon', programme: 'P1', nom: 'X', debut: '2026-11-23', semaines: [] })
   })
 })
+
+describe('brouillon : corrections de la relecture', () => {
+  it('un changement de nom ou de date compte', () => {
+    expect(nbChangements({ ...prog, nom: 'Y' }, prog)).toBe(1)
+    expect(nbChangements({ ...prog, debut: '2026-11-30' }, prog)).toBe(1)
+  })
+  it('l’ordre des clés ne compte pas comme un changement', () => {
+    const inverse = structuredClone(prog)
+    const s = inverse.semaines[0].seances[0]
+    inverse.semaines[0].seances[0] = Object.fromEntries(Object.entries(s).reverse())
+    expect(nbChangements(inverse, prog)).toBe(0)
+  })
+})

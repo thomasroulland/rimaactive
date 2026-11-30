@@ -50,7 +50,7 @@ export default function GestionProgramme({ prog, prenom, aDesModifs, fermer, fai
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
-      {aDesModifs && <p className="espace-message espace-message--erreur">Enregistrez d’abord vos modifications en cours.</p>}
+      {aDesModifs && <p className="espace-message espace-message--erreur">Envoyez ou annulez d’abord vos changements en cours.</p>}
       <p className="espace-message espace-message--erreur" role="alert">{erreur}</p>
 
       <section className="gestion__partie" aria-labelledby="g-decaler">
