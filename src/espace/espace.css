@@ -2438,3 +2438,7 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
   .sf-duo { grid-template-columns: 1fr; margin-left: 14px; }
   .sf-ligne > .sf-detail__note { margin-left: 14px; }
 }
+
+/* Échauffement : la case « Objectif » sur toute la largeur, quelques lignes (30 novembre 2026) */
+.es2__seance .espace-params--seance .espace-param--objectif { grid-column: 1 / -1; }
+.es2__seance .espace-params--seance .espace-param--objectif textarea.champ { min-height: 96px; resize: vertical; }

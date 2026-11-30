@@ -57,6 +57,13 @@ export default function Echauffement({ programme }) {
         </button>
       </div>
       <p className="ec-echauf-page__intro">À faire avant chaque séance</p>
+      {/* l'objectif écrit par Marie, avant les exercices (30 novembre 2026) */}
+      {String(seance.objectif ?? '').trim() && (
+        <section className="ec-fiche__carte ec-fiche__carte--mot ec-echauf-objectif" aria-label="Objectif">
+          <h2 className="ec-fiche__lab">Objectif</h2>
+          <p>{seance.objectif.trim()}</p>
+        </section>
+      )}
       {exos.length === 0
         ? <p className="ec-texte">Marie n’a pas encore ajouté d’exercice.</p>
         : (seance.blocs ?? []).filter((b) => (b.elements ?? []).length > 0).map((b) => {
