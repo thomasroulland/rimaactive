@@ -1,5 +1,6 @@
 import PhotoCoache from './PhotoCoache.jsx'
-import { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { derniereVisite, noterVisite } from './vus.js'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router-dom'
 import { changerFormule, ecouterProgrammes, ecouterSeancesClient, lireProfil, programmeEnCours } from '../depots.js'
@@ -26,6 +27,9 @@ export function PageCoache() {
   const [programmes, setProgrammes] = useState(null)
   const [seances, setSeances] = useState(null)
   const [erreur, setErreur] = useState('')
+  // dernière visite lue à l'arrivée sur la fiche (photos « nouvelles »), puis remplacée : le point jaune de « Mes coachés » s'éteint, quel que soit l'onglet
+  const vuAvant = useMemo(() => derniereVisite(uid), [uid])
+  useEffect(() => { noterVisite(uid) }, [uid])
   useEffect(() => ecouterProgrammes(uid, setProgrammes, () => setErreur('Impossible de charger les programmes. Vérifiez votre connexion.')), [uid])
   useEffect(() => ecouterSeancesClient(uid, setSeances, () => setErreur('Impossible de charger les séances. Vérifiez votre connexion.')), [uid])
   const enCours = programmes ? programmeEnCours(programmes, aujourdhuiIso()) : null
@@ -50,7 +54,7 @@ export function PageCoache() {
     )
   }
   return (
-    <Contexte.Provider value={{ client, uid, setEntete, emplacement, programmes, seances, enCours, progEnCours, erreur, majClient: (maj) => setClient((c) => ({ ...c, ...maj })) }}>
+    <Contexte.Provider value={{ client, uid, setEntete, emplacement, programmes, seances, enCours, progEnCours, erreur, vuAvant, majClient: (maj) => setClient((c) => ({ ...c, ...maj })) }}>
       <section className="section">
         <div className="conteneur espace-coach">
           <Tete client={client} uid={uid} {...entete} onglet={onglet} enCours={enCours} emplacement={setEmplacement} majClient={(maj) => setClient((c) => ({ ...c, ...maj }))} />
@@ -69,10 +73,15 @@ export const ONGLETS = [['', 'Vue d’ensemble'], ['programme', 'Programme'], ['
 function Tete({ client, uid, onglet, enCours, emplacement, majClient }) {
   const formule = formuleDe(client)
   // En ligne / Présentiel (30 novembre 2026) : un clic sur la pastille change la formule (rangement de « Mes coachés »)
+  const [envoi, setEnvoi] = useState(false)
+  const [erreurFormule, setErreurFormule] = useState('')
   const basculer = () => {
     const autre = formule === 'presentiel' ? 'en-ligne' : 'presentiel'
+    setEnvoi(true); setErreurFormule('')
     majClient({ formule: autre })
-    changerFormule(uid, autre).catch(() => majClient({ formule }))
+    changerFormule(uid, autre)
+      .catch(() => { majClient({ formule }); setErreurFormule('Changement non enregistré. Vérifiez votre connexion.') })
+      .finally(() => setEnvoi(false))
   }
   const nom = `${client.prenom ?? ''} ${client.nom ?? ''}`.trim()
   const base = `/espace/coach/clients/${uid}`
@@ -86,8 +95,9 @@ function Tete({ client, uid, onglet, enCours, emplacement, majClient }) {
         </Link>
         <PhotoCoache client={client} taille={44} classe="coache-tete__photo" />
         <h1 className="coache-tete2__nom">{nom}</h1>
-        <button type="button" className={`mc__formule mc__formule--${formule} coache-formule`} onClick={basculer} title="Changer : en ligne ou présentiel"
+        <button type="button" className={`mc__formule mc__formule--${formule} coache-formule`} onClick={basculer} disabled={envoi} title="Changer : en ligne ou présentiel"
           aria-label={`${formule === 'presentiel' ? 'Présentiel' : 'En ligne'} : changer`}>{formule === 'presentiel' ? 'Présentiel' : 'En ligne'}</button>
+        {erreurFormule && <span className="espace-message espace-message--erreur" role="alert">{erreurFormule}</span>}
         <span className="coache-pastille">
           {enCours && <i aria-hidden="true" />}
           {enCours

@@ -47,6 +47,22 @@ describe('semaine en cours d’un coaché', () => {
   })
 })
 
+describe('cas particuliers (relecture)', () => {
+  it('coaché en pause ou invité : pas d’alerte d’absence', () => {
+    expect(semaineCoache({ programme: prog, seances: [], aujourdhui: '2026-11-19', suite: true, actif: false }).alerte).toBeNull()
+  })
+  it('programme commencé un vendredi : pas d’alerte le lundi', () => {
+    const p = { ...prog, debut: '2026-11-13' } // vendredi
+    expect(semaineCoache({ programme: p, seances: [], aujourdhui: '2026-11-16', suite: true }).alerte).toBeNull() // lundi, 4e jour
+    expect(semaineCoache({ programme: p, seances: [], aujourdhui: '2026-11-20', suite: true }).alerte).toBeNull() // vendredi, début de la 2e semaine
+    expect(semaineCoache({ programme: p, seances: [], aujourdhui: '2026-11-19', suite: true }).alerte).toBe('Aucune séance enregistrée cette semaine') // jeudi, 7e jour
+  })
+  it('RPE visé « 7 à 8 » : borne haute 8', () => {
+    const p = { ...prog, semaines: [{ ...prog.semaines[0], rpe: '7 à 8' }, prog.semaines[1]] }
+    expect(semaineCoache({ programme: p, seances: [faite('a', '2026-11-16', 8), faite('b', '2026-11-17', 7)], aujourdhui: '2026-11-18', suite: true }).alerte).toBeNull()
+  })
+})
+
 describe('point jaune', () => {
   it('nouveau depuis la dernière visite', () => {
     const vu = '2026-11-20T10:00:00.000Z'

@@ -31,7 +31,7 @@ export default function MesCoaches() {
   const fiches = (clients ?? []).map((c) => {
     const programme = c.programme ? (programmes ?? []).find((p) => p.id === c.programme.id) ?? null : null
     const siennes = (seances ?? []).filter((s) => s.client === c.uid)
-    const semaine = semaineCoache({ programme, seances: siennes, aujourdhui, suite: aUneSuite(programme, programmes) })
+    const semaine = semaineCoache({ programme, seances: siennes, aujourdhui, suite: aUneSuite(programme, programmes), actif: c.statut === 'actif' })
     const a = ajouts[c.uid]
     return { ...c, programmeComplet: programme, semaine, formule: formuleDe(c), nouveau: a ? nouveauDepuis([a.mesure, a.photo], derniereVisite(c.uid)) : false }
   }).sort((a, b) => `${a.prenom} ${a.nom}`.localeCompare(`${b.prenom} ${b.nom}`, 'fr'))
@@ -103,6 +103,7 @@ function CarteCoache({ c, relancer }) {
       </div>
       {p && s ? (
         <>
+          {c.statut === 'invité' && <p className="mc__vide">Invitation envoyée, compte pas encore activé</p>}
           <p className="mc__prog"><span>{p.nom || 'Programme sans nom'}</span><b>{s.semaine === 0 ? `Commence le ${dateSeance(p.debut)}` : s.fini ? 'Terminé' : `Semaine ${s.semaine} sur ${s.nbSemaines}`}</b></p>
           <span className="mc__barre" aria-hidden="true"><span style={{ width: `${part}%` }} /></span>
           {s.semaine > 0 && !s.fini && (

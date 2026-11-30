@@ -11,7 +11,6 @@ import { exercicesDe } from '../donnees/seances.js'
 import { effortParSemaine } from '../donnees/alertes.js'
 import { nouveauDepuis, semaineCoache } from '../donnees/semaineCoache.js'
 import { aUneSuite } from '../donnees/programme.js'
-import { derniereVisite as derniereVisiteAvant, noterVisite } from './vus.js'
 import { frNombre } from '../donnees/resume.js'
 import { records } from '../donnees/records.js'
 import { RM_SUIVIS } from '../donnees/banque.js'
@@ -37,18 +36,15 @@ const Carte = ({ titre, id, children, classe = '' }) => (
 // Refonte du 30 novembre 2026 (maquette validée par Marie) : le calendrier avec la semaine en cours encadrée (séances faites,
 // restantes, alerte) ; à côté l'objectif, les mesures et « Ma progression ». Tient sur un écran d'ordinateur.
 export function Ensemble() {
-  const { client, uid, programmes, seances, progEnCours, erreur, majClient } = useCoache()
+  const { client, uid, programmes, seances, progEnCours, erreur, majClient, vuAvant } = useCoache()
   const navigate = useNavigate()
   const [suppression, setSuppression] = useState(false)
   const [mesures, setMesures] = useState([])
   const [photos, setPhotos] = useState([])
   useEffect(() => ecouterMesMesures(uid, setMesures, () => setMesures([])), [uid])
   useEffect(() => ecouterMesPhotos(uid, setPhotos, () => setPhotos([])), [uid])
-  // dernière visite lue à l'arrivée (photos « nouvelles »), puis remplacée par maintenant : le point jaune de « Mes coachés » s'éteint
-  const [vuAvant] = useState(() => derniereVisiteAvant(uid))
-  useEffect(() => { noterVisite(uid) }, [uid])
   const aujourdhui = aujourdhuiIso()
-  const semaine = semaineCoache({ programme: progEnCours, seances, aujourdhui, suite: aUneSuite(progEnCours, programmes) })
+  const semaine = semaineCoache({ programme: progEnCours, seances, aujourdhui, suite: aUneSuite(progEnCours, programmes), actif: client.statut === 'actif' })
 
   return (
     <div className="onglet-pile ens">
@@ -291,13 +287,13 @@ function Calendrier3Semaines({ semaine = null, mesures = [], photos = [] }) {
           // la semaine en cours, encadrée : séances faites / prévues, séances restantes, alerte (30 novembre 2026)
           if (w.rel !== 0 || !semaine || semaine.semaine === 0) return rangee
           return (
-            <div key={w.lundi} className="cal3__cette">
-              <p className="cal3__cette-tete">
+            <div key={w.lundi} className="cal3__cette" role="rowgroup">
+              <p className="cal3__cette-tete" role="row">
                 <b>Cette semaine{semaine.fini ? '' : ` · ${semaine.faites} séance${semaine.faites > 1 ? 's' : ''} sur ${semaine.prevues}`}</b>
                 {semaine.rpeVise && !semaine.fini && <span>RPE visé {semaine.rpeVise}</span>}
                 {semaine.restantes.length > 0 && <span>Reste : {semaine.restantes.map((x) => x.titre).join(', ')}</span>}
               </p>
-              {semaine.alerte && <p className={`cal3__cette-alerte${/prévoyez/.test(semaine.alerte) ? ' est-jaune' : ''}`}>{semaine.alerte}</p>}
+              {semaine.alerte && <p role="row" className={`cal3__cette-alerte${/prévoyez/.test(semaine.alerte) ? ' est-jaune' : ''}`}>{semaine.alerte}</p>}
               {rangee}
             </div>
           )
@@ -305,6 +301,7 @@ function Calendrier3Semaines({ semaine = null, mesures = [], photos = [] }) {
       </div>
       <p className="cal3__legende" aria-hidden="true">
         <span className="cal3__evt cal3__evt--seance">Séance faite</span>
+        <span className="cal3__evt cal3__evt--bilan">Bilan</span>
         <span className="cal3__evt cal3__evt--mesure">Mesures, photos</span>
         <span className="cal3__legende-auj">Aujourd’hui</span>
       </p>
