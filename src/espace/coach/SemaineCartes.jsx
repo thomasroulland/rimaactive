@@ -14,13 +14,19 @@ function Cases({ semaine, passee, ouvrir }) {
     <ul className="sc__cases">
       {semaine.liste.map((s) => (
         <li key={s.id}>
+          {/* même case pour tous les états (« uniformise », Marie, 30 novembre 2026) : une pastille et une ligne d'état */}
           {s.date ? (
             <button type="button" className="sc__case est-faite" onClick={() => ouvrir(s.date)}>
+              <i className="sc__etat" aria-hidden="true">✓</i>
               <b>{s.titre}</b>
-              <span>{jourCourt(s.date)}{s.effort !== null && <> · <i className={`sc__rpe${rpeTropHaut(s.effort, semaine.rpeVise) ? ' est-haut' : ''}`}>RPE {s.effort}</i></>}</span>
+              <span>{jourCourt(s.date)}{s.effort !== null && <> · <em className={rpeTropHaut(s.effort, semaine.rpeVise) ? 'est-haut' : ''}>RPE {s.effort}</em></>}</span>
             </button>
           ) : (
-            <span className="sc__case"><b>{s.titre}</b><span>{passee ? 'Pas faite' : 'À faire'}</span></span>
+            <span className={`sc__case${passee ? ' est-manquee' : ''}`}>
+              <i className="sc__etat" aria-hidden="true" />
+              <b>{s.titre}</b>
+              <span>{passee ? 'Pas faite' : 'À faire'}</span>
+            </span>
           )}
         </li>
       ))}
@@ -33,7 +39,7 @@ function Carte({ titre, semaine, children }) {
     <section className="sc">
       <div className="sc__tete">
         <h2 className="sc__titre">{titre}</h2>
-        {semaine && <p className="sc__info">du {jourMois(semaine.lundi)} au {jourMois(semaine.dimanche)}{semaine.rpeVise && ` · RPE visé ${semaine.rpeVise}`}</p>}
+        {semaine && <p className="sc__info">{jourMois(semaine.lundi)} – {jourMois(semaine.dimanche)}{semaine.rpeVise && ` · RPE visé ${semaine.rpeVise}`}</p>}
       </div>
       {children}
     </section>
