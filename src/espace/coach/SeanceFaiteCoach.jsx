@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { comparerSeance, detailSeries, bilanSeance } from '../donnees/ecarts.js'
 import { nomBloc } from '../donnees/programme.js'
 import { enDuree, estEnSeries, resumeFormat, fr, texteDuree, texteRepos } from '../donnees/seances.js'
@@ -72,8 +71,6 @@ function LigneAutre({ bloc, ligne, series }) {
 }
 
 export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, semaine, numero, commenter }) {
-  const [texte, setTexte] = useState(sf?.commentaireCoach ?? '')
-  const [envoye, setEnvoye] = useState(false)
   const cmp = comparerSeance(seance, sf)
   const parCle = new Map(cmp.lignes.map((l) => [l.cle, l]))
   const bilan = bilanSeance(seance, sf)
@@ -83,7 +80,6 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
   const vise = Math.max(...String(rpeVise ?? '').replace(',', '.').split('-').map(Number).filter((x) => !Number.isNaN(x) && x > 0), 0)
   const rpeHaut = (v) => vise > 0 && v > vise
   const photoDe = (e) => e.photos?.[0] || (banque ?? []).find((x) => x.id === e.exoId)?.photos?.[0]
-  const envoyer = () => { commenter(texte); setEnvoye(true) }
 
   return (
     <div className="espace-seance es2 sf">
@@ -103,13 +99,7 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
             {sf.commentaire && <p>« {sf.commentaire} »</p>}
           </div>
         )}
-        <div className="sf-bilan__reponse">
-          <label htmlFor="sf-commentaire">Votre commentaire pour {prenom || 'le coaché'}</label>
-          <textarea id="sf-commentaire" className="champ" rows={3} value={texte} onChange={(e) => { setTexte(e.target.value); setEnvoye(false) }} />
-          <button type="button" className="bouton bouton--principal bouton--compact" onClick={envoyer} disabled={texte.trim() === (sf?.commentaireCoach ?? '').trim()}>
-            {envoye ? 'Envoyé ✓' : 'Envoyer'}
-          </button>
-        </div>
+        {/* plus de « Votre commentaire pour … » : Marie écrit par WhatsApp ou message (30 novembre 2026) */}
       </aside>
 
       <section className="es2__seance" aria-label="Ce qui était prévu et ce qui a été fait">

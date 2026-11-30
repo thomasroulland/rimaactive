@@ -41,7 +41,8 @@ export const SECTIONS_MENTIONS = [
           <dd>CQP Instructeur Fitness, option Musculation et Personal Training (certification de branche, RNCP 40595)</dd>
           <dt>Carte professionnelle</dt>
           <dd>En cours de délivrance par le SDJES des Yvelines</dd>
-          {/* « Assurance » retirée pour l'instant (Marie, 27 novembre 2026) */}
+          <dt>Assurance</dt>
+          <dd>Hiscox, responsabilité civile professionnelle, activité de coach sportif, France</dd>
         </dl>
       </>
     ),
