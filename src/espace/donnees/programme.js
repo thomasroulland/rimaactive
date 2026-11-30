@@ -354,3 +354,43 @@ export function aUneSuite(programme, programmes) {
   if (!programme?.debut) return false
   return (programmes ?? []).some((p) => p.id !== programme.id && p.client === programme.client && p.debut && p.debut > programme.debut)
 }
+
+// ---------- Étape 3 de la refonte (30 novembre 2026, Marie) ----------
+
+// Remplacer un exercice par un autre de la banque, dans une séance (`ou` = { s, se }) ou dans toutes les semaines (`ou` = null).
+// Les réglages (séries, reps, charge, RPE, tempo, repos, commentaire) sont gardés ; les séances déjà faites (`verrous`) ne changent pas.
+export function remplacerExercice(programme, ancien, exo, ou, verrous) {
+  const p = structuredClone(programme)
+  let n = 0
+  p.semaines.forEach((w, s) => (w.seances ?? []).forEach((x, se) => {
+    if ((ou && (ou.s !== s || ou.se !== se)) || verrous?.has(x.id)) return
+    for (const b of x.blocs ?? []) {
+      for (const e of b.elements ?? []) {
+        if (!(ancien.exoId ? e.exoId === ancien.exoId : e.nom === ancien.nom)) continue
+        Object.assign(e, {
+          exoId: exo.id, nom: exo.nom, consignes: exo.consignes ?? '', materiel: exo.materiel ?? '', halteres: exo.halteres ?? '',
+          muscles: [...(exo.muscles ?? [])], musclesSecondaires: [...(exo.musclesSecondaires ?? [])], photos: [...(exo.photos ?? [])],
+          lateralites: [...(exo.lateralites ?? [])], lateralite: '',
+        })
+        n += 1
+      }
+    }
+  }))
+  return { programme: p, n }
+}
+
+// « Préparer le bloc suivant » : nom (« Bloc 1 » → « Bloc 2 ») et début (le lundi après la fin du bloc)
+export function proposerBlocSuivant(programme) {
+  const nom = String(programme.nom ?? '').trim()
+  const m = /^(.*\bbloc\s*)(\d+)\s*$/i.exec(nom)
+  const d = new Date(`${programme.debut}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + (programme.semaines?.length ?? 0) * 7)
+  return { nom: m ? `${m[1]}${Number(m[2]) + 1}` : `${nom || 'Programme'} - suite`, debut: d.toISOString().slice(0, 10) }
+}
+
+// Le nouveau bloc, en brouillon, commence avec une seule semaine : la dernière du bloc, recopiée (Marie ajuste puis duplique)
+export function creerBlocSuivant(programme, { nom, debut }) {
+  const { id, majLe, publieLe, ...reste } = structuredClone(programme) // eslint-disable-line no-unused-vars
+  const derniere = reste.semaines?.[reste.semaines.length - 1]
+  return { ...reste, nom, debut, statut: 'brouillon', semaines: derniere ? [copierSemaine(derniere)] : [] }
+}
