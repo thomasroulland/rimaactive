@@ -1,0 +1,58 @@
+import { describe, it, expect } from 'vitest'
+import { formuleDe, semaineCoache, nouveauDepuis } from '../../src/espace/donnees/semaineCoache.js'
+
+// programme qui commence le lundi 16 novembre 2026, 2 semaines de 3 séances
+const prog = {
+  id: 'P', debut: '2026-11-16',
+  semaines: [
+    { rpe: '7', seances: [{ id: 'a', titre: 'A' }, { id: 'b', titre: 'B' }, { id: 'c', titre: 'C' }] },
+    { rpe: '7-8', seances: [{ id: 'd', titre: 'D' }, { id: 'e', titre: 'E' }, { id: 'f', titre: 'F' }, { id: 'w', titre: 'Échauffement', type: 'echauffement' }] },
+  ],
+}
+const faite = (seance, date, effort) => ({ programme: 'P', seance, date, statut: 'terminée', effort })
+
+describe('formule', () => {
+  it('en ligne par défaut', () => {
+    expect(formuleDe({})).toBe('en-ligne')
+    expect(formuleDe({ formule: 'presentiel' })).toBe('presentiel')
+  })
+})
+
+describe('semaine en cours d’un coaché', () => {
+  it('séances de la semaine, cases et séances restantes', () => {
+    const r = semaineCoache({ programme: prog, seances: [faite('a', '2026-11-16', 7), faite('c', '2026-11-18', 7)], aujourdhui: '2026-11-19', suite: false })
+    expect(r).toMatchObject({ semaine: 1, nbSemaines: 2, prevues: 3, faites: 2, cases: [true, false, true], rpeVise: '7', alerte: null })
+    expect(r.restantes.map((s) => s.titre)).toEqual(['B'])
+  })
+  it('aucune séance : alerte seulement à partir du jeudi', () => {
+    expect(semaineCoache({ programme: prog, seances: [], aujourdhui: '2026-11-18', suite: true }).alerte).toBeNull()
+    expect(semaineCoache({ programme: prog, seances: [], aujourdhui: '2026-11-19', suite: true }).alerte).toBe('Aucune séance enregistrée cette semaine')
+  })
+  it('effort au-dessus de la borne haute du RPE visé', () => {
+    const r = semaineCoache({ programme: prog, seances: [faite('d', '2026-11-23', 9), faite('e', '2026-11-24', 8)], aujourdhui: '2026-11-25', suite: true })
+    expect(r.alerte).toBe('Effort de la semaine : 8,5 pour 7-8 prévu')
+    const ok = semaineCoache({ programme: prog, seances: [faite('d', '2026-11-23', 8)], aujourdhui: '2026-11-25', suite: true })
+    expect(ok.alerte).toBeNull()
+  })
+  it('dernière semaine sans suite, en priorité', () => {
+    const r = semaineCoache({ programme: prog, seances: [faite('d', '2026-11-23', 9)], aujourdhui: '2026-11-24', suite: false })
+    expect(r.alerte).toBe('Dernière semaine : prévoyez le bloc suivant')
+    expect(r.prevues).toBe(3) // l'échauffement ne compte pas
+  })
+  it('programme terminé ou pas commencé', () => {
+    expect(semaineCoache({ programme: prog, seances: [], aujourdhui: '2026-12-02', suite: false })).toMatchObject({ fini: true, alerte: 'Programme terminé : prévoyez la suite' })
+    expect(semaineCoache({ programme: prog, seances: [], aujourdhui: '2026-12-02', suite: true }).alerte).toBeNull()
+    expect(semaineCoache({ programme: prog, seances: [], aujourdhui: '2026-11-10', suite: false })).toMatchObject({ semaine: 0, alerte: null })
+    expect(semaineCoache({ programme: null, seances: [], aujourdhui: '2026-11-10' })).toBeNull()
+  })
+})
+
+describe('point jaune', () => {
+  it('nouveau depuis la dernière visite', () => {
+    const vu = '2026-11-20T10:00:00.000Z'
+    expect(nouveauDepuis([Date.parse('2026-11-21T08:00:00Z')], vu)).toBe(true)
+    expect(nouveauDepuis([Date.parse('2026-11-19T08:00:00Z'), 0], vu)).toBe(false)
+    expect(nouveauDepuis([Date.parse('2026-11-19T08:00:00Z')], null)).toBe(true)
+    expect(nouveauDepuis([0, 0], null)).toBe(false)
+  })
+})

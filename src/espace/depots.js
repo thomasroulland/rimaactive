@@ -1,5 +1,5 @@
 // Lectures et écritures Firestore / API de l'espace. Parties utilisateurs (tâche 6).
-import { addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, where, updateDoc, setDoc, getDoc, getDocs, serverTimestamp, writeBatch } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, limit, onSnapshot, orderBy, query, where, updateDoc, setDoc, getDoc, getDocs, serverTimestamp, writeBatch } from 'firebase/firestore'
 import { ref, uploadBytes, deleteObject, getDownloadURL } from 'firebase/storage'
 import { sendPasswordResetEmail } from 'firebase/auth'
 import { auth, db, stockage } from './firebase.js'
@@ -627,6 +627,19 @@ export function ajouterNoteCoach(uid, texte, date) {
 export function supprimerNoteCoach(uid, id) { return deleteDoc(doc(db, 'utilisateurs', uid, 'notesCoach', id)) }
 // Objectif et 1RM du coaché, renseignés par le coach sur son profil
 export function majProfilSportif(uid, champs) { return updateDoc(doc(db, 'utilisateurs', uid), champs) }
+
+// En ligne ou présentiel (30 novembre 2026) : choisi par Marie dans la fiche du coaché
+export function changerFormule(uid, formule) { return majProfilSportif(uid, { formule }) }
+
+// Dernière mesure et dernière photo ajoutées (millisecondes, 0 si aucune) : le point jaune de « Mes coachés »
+export async function derniersAjouts(uid) {
+  const dernier = async (sous) => {
+    const s = await getDocs(query(collection(db, 'utilisateurs', uid, sous), orderBy('creeLe', 'desc'), limit(1)))
+    return s.docs[0]?.data().creeLe?.toMillis?.() ?? 0
+  }
+  const [mesure, photo] = await Promise.all([dernier('mesures'), dernier('photos')])
+  return { mesure, photo }
+}
 
 // ---------- Modèles de programmes (page « Programmes », maquette coach) ----------
 export function ecouterModeles(rappel, erreur) {
