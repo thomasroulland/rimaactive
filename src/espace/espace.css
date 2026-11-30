@@ -2474,3 +2474,27 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .mc__vide { margin: 0; color: var(--gris-chaud); font: 600 14px/1.4 var(--font-sans); }
 .mc__creer { align-self: flex-start; padding: 9px 14px; border-radius: 999px; background: #f4f3ef; color: var(--encre); font: 800 14px/1 var(--font-sans); text-decoration: none; }
 .mc__creer:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+
+/* ---------- Vue d'ensemble, refonte du 30 novembre 2026 ---------- */
+.coache-formule { cursor: pointer; font-family: var(--font-sans); }
+.coache-formule:hover { border-color: var(--encre); }
+.coache-formule:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+.cal3__cette { margin: 2px -8px; padding: 8px 8px 8px; border-radius: 14px; background: #fff7f4; border: 1.5px solid #ffc9b8; }
+.cal3__cette-tete { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin: 0 2px 6px; font-size: 13px; color: var(--gris-chaud); font-weight: 600; }
+.cal3__cette-tete b { color: #a3290a; font-weight: 800; }
+.cal3__cette-alerte { margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; background: #ffe4db; color: #a3290a; font-size: 13px; font-weight: 700; }
+.cal3__cette-alerte.est-jaune { background: #fcefc4; color: var(--encre); }
+.cal3__evt-bloc { display: grid; gap: 1px; min-width: 0; }
+.cal3__rpe { padding-left: 2px; font-size: 10.5px; font-weight: 800; color: #2f8a4c; }
+.cal3__evt--mesure { background: var(--jaune); color: var(--encre); }
+.ens-mes { display: grid; gap: 6px; }
+.ens-mes__ligne { display: flex; align-items: baseline; gap: 10px; padding: 8px 11px; border-radius: 10px; background: #f7f5f1; font-size: 14px; font-weight: 600; }
+.ens-mes__ligne b { margin-left: auto; font-weight: 800; }
+.ens-mes__ligne small { font-size: 12px; font-weight: 700; color: #2f8a4c; }
+.ens-mes__aide { margin: 2px 0 0; font-size: 12px; color: var(--gris-chaud); }
+@media (max-width: 640px) { .cal3__rpe { display: none; } .cal3__cette { margin-inline: -4px; padding: 6px 4px; } }
+.choix-chiffres__reglages { display: grid; gap: 10px; }
+.choix-chiffres__reglages > summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--encre); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.choix-chiffres__reglages > summary::-webkit-details-marker { display: none; }
+.choix-chiffres__reglages[open] > summary { margin-bottom: 4px; }
+.choix-chiffres__reglages > .bouton { justify-self: start; }

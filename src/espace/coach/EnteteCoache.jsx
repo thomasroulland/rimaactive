@@ -2,7 +2,8 @@ import PhotoCoache from './PhotoCoache.jsx'
 import { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router-dom'
-import { ecouterProgrammes, ecouterSeancesClient, lireProfil, programmeEnCours } from '../depots.js'
+import { changerFormule, ecouterProgrammes, ecouterSeancesClient, lireProfil, programmeEnCours } from '../depots.js'
+import { formuleDe } from '../donnees/semaineCoache.js'
 import { aujourdhuiIso } from '../donnees/calculs.js'
 import useGlissiere from '../coque/useGlissiere.js'
 
@@ -52,7 +53,7 @@ export function PageCoache() {
     <Contexte.Provider value={{ client, uid, setEntete, emplacement, programmes, seances, enCours, progEnCours, erreur, majClient: (maj) => setClient((c) => ({ ...c, ...maj })) }}>
       <section className="section">
         <div className="conteneur espace-coach">
-          <Tete client={client} uid={uid} {...entete} onglet={onglet} enCours={enCours} emplacement={setEmplacement} />
+          <Tete client={client} uid={uid} {...entete} onglet={onglet} enCours={enCours} emplacement={setEmplacement} majClient={(maj) => setClient((c) => ({ ...c, ...maj }))} />
           <div key={onglet} className="onglet-contenu">
             <Outlet />
           </div>
@@ -65,7 +66,14 @@ export function PageCoache() {
 // Onglets de la fiche (maquette coach) : [segment d'adresse, nom]
 export const ONGLETS = [['', 'Vue d’ensemble'], ['programme', 'Programme'], ['bilans', 'Bilans'], ['stats', 'Statistiques'], ['photos', 'Photos'], ['notes', 'Notes privées']]
 
-function Tete({ client, uid, onglet, enCours, emplacement }) {
+function Tete({ client, uid, onglet, enCours, emplacement, majClient }) {
+  const formule = formuleDe(client)
+  // En ligne / Présentiel (30 novembre 2026) : un clic sur la pastille change la formule (rangement de « Mes coachés »)
+  const basculer = () => {
+    const autre = formule === 'presentiel' ? 'en-ligne' : 'presentiel'
+    majClient({ formule: autre })
+    changerFormule(uid, autre).catch(() => majClient({ formule }))
+  }
   const nom = `${client.prenom ?? ''} ${client.nom ?? ''}`.trim()
   const base = `/espace/coach/clients/${uid}`
   const glisse = useGlissiere(onglet)
@@ -78,6 +86,8 @@ function Tete({ client, uid, onglet, enCours, emplacement }) {
         </Link>
         <PhotoCoache client={client} taille={44} classe="coache-tete__photo" />
         <h1 className="coache-tete2__nom">{nom}</h1>
+        <button type="button" className={`mc__formule mc__formule--${formule} coache-formule`} onClick={basculer} title="Changer : en ligne ou présentiel"
+          aria-label={`${formule === 'presentiel' ? 'Présentiel' : 'En ligne'} : changer`}>{formule === 'presentiel' ? 'Présentiel' : 'En ligne'}</button>
         <span className="coache-pastille">
           {enCours && <i aria-hidden="true" />}
           {enCours

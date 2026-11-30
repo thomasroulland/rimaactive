@@ -37,7 +37,13 @@ export default function ChoixChiffres({ uid, client, majClient, programme, progr
   return (
     <section className="espace-carte fiche-carte choix-chiffres" aria-labelledby="fiche-chiffres">
       <h2 id="fiche-chiffres" className="fiche-carte__titre">Ce que voit {client.prenom} dans « Ma progression »</h2>
+      {/* Vue d'ensemble sur un écran (30 novembre 2026) : l'aperçu d'abord, les réglages repliés */}
       <form className="choix-chiffres__form" onSubmit={enregistrer}>
+        <div className="choix-chiffres__apercu">
+          <CarteChiffres cles={cles} ctx={{ programme, programmes, faites, seances, mesures }} etiquette="Mon programme" />
+        </div>
+        <details className="choix-chiffres__reglages">
+          <summary>Changer les chiffres affichés</summary>
         {PLACES.map((place, i) => (
           <div key={place} className="champ-groupe">
             <label htmlFor={`chiffre-${i}`}>{place}</label>
@@ -51,11 +57,8 @@ export default function ChoixChiffres({ uid, client, majClient, programme, progr
             </select>
           </div>
         ))}
-        <div className="choix-chiffres__apercu">
-          <p className="espace-aide">Aperçu</p>
-          <CarteChiffres cles={cles} ctx={{ programme, programmes, faites, seances, mesures }} etiquette="Mon programme" />
-        </div>
         <button type="submit" className="bouton bouton--secondaire bouton--compact" disabled={envoi || !change}>{envoi ? 'Enregistrement…' : 'Enregistrer'}</button>
+        </details>
       </form>
       <p className="espace-message" role="status">{message}</p>
       <p className="espace-message espace-message--erreur" role="alert">{erreur}</p>

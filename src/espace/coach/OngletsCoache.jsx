@@ -8,7 +8,10 @@ import SeanceFaiteCoach from './SeanceFaiteCoach.jsx'
 import { ajoutJours, aujourdhuiIso, listeSeances, lundiDe, regularite, tonnage, tonnages } from '../donnees/calculs.js'
 import { dateComplete, dateSeance, evolutionMesures } from '../donnees/progression.js'
 import { exercicesDe } from '../donnees/seances.js'
-import { chiffresCoache, effortParSemaine, suiviCoache } from '../donnees/alertes.js'
+import { effortParSemaine } from '../donnees/alertes.js'
+import { nouveauDepuis, semaineCoache } from '../donnees/semaineCoache.js'
+import { aUneSuite } from '../donnees/programme.js'
+import { derniereVisite as derniereVisiteAvant, noterVisite } from './vus.js'
 import { frNombre } from '../donnees/resume.js'
 import { records } from '../donnees/records.js'
 import { RM_SUIVIS } from '../donnees/banque.js'
@@ -31,52 +34,36 @@ const Carte = ({ titre, id, children, classe = '' }) => (
 )
 
 // ---------- Vue d'ensemble ----------
+// Refonte du 30 novembre 2026 (maquette validée par Marie) : le calendrier avec la semaine en cours encadrée (séances faites,
+// restantes, alerte) ; à côté l'objectif, les mesures et « Ma progression ». Tient sur un écran d'ordinateur.
 export function Ensemble() {
   const { client, uid, programmes, seances, progEnCours, erreur, majClient } = useCoache()
   const navigate = useNavigate()
   const [suppression, setSuppression] = useState(false)
+  const [mesures, setMesures] = useState([])
+  const [photos, setPhotos] = useState([])
+  useEffect(() => ecouterMesMesures(uid, setMesures, () => setMesures([])), [uid])
+  useEffect(() => ecouterMesPhotos(uid, setPhotos, () => setPhotos([])), [uid])
+  // dernière visite lue à l'arrivée (photos « nouvelles »), puis remplacée par maintenant : le point jaune de « Mes coachés » s'éteint
+  const [vuAvant] = useState(() => derniereVisiteAvant(uid))
+  useEffect(() => { noterVisite(uid) }, [uid])
   const aujourdhui = aujourdhuiIso()
-  const ch = chiffresCoache({ programme: progEnCours, seances, aujourdhui })
-  const { alertes } = suiviCoache({ programme: progEnCours, seances, visio: client.derniereVisio ?? null, aujourdhui, actif: client.statut === 'actif' })
-  const faites = new Set((seances ?? []).filter((s) => s.statut === 'terminée').map((s) => s.seance))
-  const prochaine = progEnCours ? listeSeances(progEnCours).find((x) => !faites.has(x.seance.id)) : null
-  const part = ch.prevues > 0 ? Math.min(100, Math.round((ch.faites / ch.prevues) * 100)) : 0
-  const details = [
-    ch.regularite === null ? null : `Régularité ${ch.regularite} %`,
-    ch.rpeMoyen === null ? null : `Effort moyen ${frNombre(ch.rpeMoyen)} sur 10`,
-  ].filter(Boolean).join(' · ')
+  const semaine = semaineCoache({ programme: progEnCours, seances, aujourdhui, suite: aUneSuite(progEnCours, programmes) })
 
   return (
     <div className="onglet-pile ens">
       <p className="espace-message espace-message--erreur" role="alert">{erreur}</p>
-
-      <section className={`ens-etat ${alertes.length ? 'a-surveiller' : 'tout-va-bien'}`} aria-labelledby="t-etat">
-        <h2 id="t-etat" className="ens-etat__titre">{alertes.length ? 'À surveiller' : 'Tout va bien'}</h2>
-        {alertes.length
-          ? <ul className="ens-etat__liste">{alertes.map((a) => <li key={a}>{a}</li>)}</ul>
-          : <p className="ens-etat__texte">{client.prenom} suit son programme, rien à signaler.</p>}
-      </section>
-
       <div className="ens-cols">
-      <Calendrier3Semaines />
-      <aside className="ens-cote" aria-label="Résumé">
-        <Carte titre="Progression" id="t-prog">
-          <p className="ens-gros"><b>{ch.faites}</b> séance{ch.faites > 1 ? 's' : ''} sur {ch.prevues}</p>
-          <div className="ens-barre" role="img" aria-label={`${part} % du programme fait`}><span style={{ width: `${part}%` }} /></div>
-          {details && <p className="espace-aide">{details}</p>}
-        </Carte>
-        <Carte titre="Prochaine séance" id="t-prochaine">
-          {prochaine
-            ? <><p className="ens-gros ens-gros--texte">{prochaine.seance.titre || 'Séance sans titre'}</p><p className="espace-aide">Semaine {prochaine.semaine}</p></>
-            : <p className="espace-aide">{progEnCours ? 'Toutes les séances sont faites.' : 'Pas de programme en cours.'}</p>}
-        </Carte>
-        <SeancesEnCours prenom={client.prenom} programmes={programmes} seances={seances} />
-        <Carte titre="Objectif et 1RM" id="t-profil">
-          <ProfilSportif client={client} uid={uid} />
-        </Carte>
-        <ChoixChiffres uid={uid} client={client} majClient={majClient} programme={progEnCours} programmes={programmes} seances={seances}
-          faites={new Set((seances ?? []).filter((s) => s.statut === 'terminée' && s.programme === progEnCours?.id).map((s) => s.seance))} />
-      </aside>
+        <Calendrier3Semaines semaine={semaine} mesures={mesures} photos={photos} />
+        <aside className="ens-cote" aria-label="Résumé">
+          <Carte titre="Objectif et 1RM" id="t-profil">
+            <ProfilSportif client={client} uid={uid} />
+          </Carte>
+          <CarteMesures mesures={mesures} photos={photos} vu={vuAvant} />
+          <ChoixChiffres uid={uid} client={client} majClient={majClient} programme={progEnCours} programmes={programmes} seances={seances}
+            faites={new Set((seances ?? []).filter((s) => s.statut === 'terminée' && s.programme === progEnCours?.id).map((s) => s.seance))} />
+          <SeancesEnCours prenom={client.prenom} programmes={programmes} seances={seances} />
+        </aside>
       </div>
 
       {programmes !== null && (
@@ -84,6 +71,33 @@ export function Ensemble() {
       )}
       {suppression && <DialogueSuppression client={client} uid={uid} fermer={() => setSuppression(false)} fini={() => navigate('/espace/coach', { replace: true })} />}
     </div>
+  )
+}
+
+// Mesures : valeur actuelle et écart depuis le début ; photos ajoutées depuis la dernière visite (30 novembre 2026)
+function CarteMesures({ mesures, photos, vu }) {
+  const ligne = (champ, nom, unite) => {
+    const vals = [...mesures].filter((m) => typeof m[champ] === 'number').sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+    if (!vals.length) return null
+    const der = vals[vals.length - 1][champ]
+    const ecart = vals.length > 1 ? Math.round((der - vals[0][champ]) * 10) / 10 : null
+    return (
+      <div key={champ} className="ens-mes__ligne"><span>{nom}</span><b>{frNombre(der)} {unite}</b>
+        {ecart !== null && ecart !== 0 && <small>{ecart > 0 ? '+' : '−'}{frNombre(Math.abs(ecart))} {unite}</small>}</div>
+    )
+  }
+  const nouvelles = photos.filter((p) => nouveauDepuis([p.creeLe?.toMillis?.() ?? 0], vu)).length
+  const lignes = [ligne('poids', 'Poids', 'kg'), ligne('taille', 'Taille', 'cm')].filter(Boolean)
+  return (
+    <Carte titre="Mesures" id="t-mesures">
+      {lignes.length || photos.length ? (
+        <div className="ens-mes">
+          {lignes}
+          {photos.length > 0 && <div className="ens-mes__ligne"><span>Photos</span><b>{nouvelles ? `${nouvelles} nouvelle${nouvelles > 1 ? 's' : ''}` : photos.length}</b></div>}
+          {lignes.length > 0 && <p className="ens-mes__aide">Écart depuis la première mesure</p>}
+        </div>
+      ) : <p className="espace-aide">Pas encore de mesure.</p>}
+    </Carte>
   )
 }
 
@@ -184,8 +198,8 @@ const Fleche = ({ vers }) => (
   </svg>
 )
 
-function Calendrier3Semaines() {
-  const { client, uid, programmes, seances, progEnCours } = useCoache()
+function Calendrier3Semaines({ semaine = null, mesures = [], photos = [] }) {
+  const { client, uid, programmes, seances } = useCoache()
   const [bilans, setBilans] = useState([])
   useEffect(() => ecouterBilans(uid, setBilans, () => setBilans([])), [uid])
   const [decalage, setDecalage] = useState(0) // en semaines, par rapport à la semaine en cours
@@ -200,6 +214,15 @@ function Calendrier3Semaines() {
   const ajouter = (date, x) => { if (!date) return; if (!parJour.has(date)) parJour.set(date, []); parJour.get(date).push(x) }
   faites.forEach((sf) => ajouter(sf.date, { genre: 'seance', sf }))
   ;(bilans ?? []).forEach((b) => ajouter(b.date, { genre: 'bilan', b }))
+  // pesées, mensurations et photos en jaune (30 novembre 2026)
+  // une seule étiquette par jour et par sorte (deux pesées le même jour : une « Pesée »)
+  const vus = new Set()
+  ;(mesures ?? []).forEach((m) => {
+    const texte = typeof m.poids === 'number' && Object.keys(m).filter((k) => typeof m[k] === 'number').length === 1 ? 'Pesée' : 'Mesures'
+    if (!m.date || vus.has(`${m.date}${texte}`)) return
+    vus.add(`${m.date}${texte}`); ajouter(m.date, { genre: 'mesure', texte })
+  })
+  ;[...new Set((photos ?? []).map((p) => p.date).filter(Boolean))].forEach((d) => ajouter(d, { genre: 'mesure', texte: 'Photos' }))
   const titreSeance = (sf) => trouverSeance(programmes, sf)?.titre || (trouverSeance(programmes, sf) ? 'Séance' : 'Séance retirée')
 
   const semaines = [-1, 0, 1].map((k) => {
@@ -227,14 +250,20 @@ function Calendrier3Semaines() {
         <div className="cal3__noms" role="row">
           {JOURS_COURTS.map((j) => <span key={j} role="columnheader" className="cal3__nom-jour">{j}</span>)}
         </div>
-        {semaines.map((w) => (
+        {semaines.map((w) => {
+          const rangee = (
           <ol key={w.lundi} className="cal3__jours" role="row">
             {w.jours.map((d, i) => {
               const evts = parJour.get(d) ?? []
               const enCours = commencees.filter((x) => x.date === d)
               const premierDuMois = d.endsWith('-01')
               const elements = [
-                ...evts.map((e, k) => ({ el: <span key={`e${k}`} className={`cal3__evt cal3__evt--${e.genre}`}>{e.genre === 'seance' ? titreSeance(e.sf) : (e.b.titre || 'Bilan')}</span> })),
+                ...evts.map((e, k) => ({ el: (
+                  <span key={`e${k}`} className="cal3__evt-bloc">
+                    <span className={`cal3__evt cal3__evt--${e.genre}`}>{e.genre === 'seance' ? titreSeance(e.sf) : e.genre === 'mesure' ? e.texte : (e.b.titre || 'Bilan')}</span>
+                    {e.genre === 'seance' && Number.isInteger(e.sf.effort) && <span className="cal3__rpe">RPE {e.sf.effort}</span>}
+                  </span>
+                ) })),
                 ...enCours.map((x) => ({ el: <span key={x.id} className="cal3__evt cal3__evt--encours">En cours</span> })),
               ]
               const contenu = (
@@ -258,11 +287,25 @@ function Calendrier3Semaines() {
               )
             })}
           </ol>
-        ))}
+          )
+          // la semaine en cours, encadrée : séances faites / prévues, séances restantes, alerte (30 novembre 2026)
+          if (w.rel !== 0 || !semaine || semaine.semaine === 0) return rangee
+          return (
+            <div key={w.lundi} className="cal3__cette">
+              <p className="cal3__cette-tete">
+                <b>Cette semaine{semaine.fini ? '' : ` · ${semaine.faites} séance${semaine.faites > 1 ? 's' : ''} sur ${semaine.prevues}`}</b>
+                {semaine.rpeVise && !semaine.fini && <span>RPE visé {semaine.rpeVise}</span>}
+                {semaine.restantes.length > 0 && <span>Reste : {semaine.restantes.map((x) => x.titre).join(', ')}</span>}
+              </p>
+              {semaine.alerte && <p className={`cal3__cette-alerte${/prévoyez/.test(semaine.alerte) ? ' est-jaune' : ''}`}>{semaine.alerte}</p>}
+              {rangee}
+            </div>
+          )
+        })}
       </div>
       <p className="cal3__legende" aria-hidden="true">
         <span className="cal3__evt cal3__evt--seance">Séance faite</span>
-        <span className="cal3__evt cal3__evt--bilan">Bilan</span>
+        <span className="cal3__evt cal3__evt--mesure">Mesures, photos</span>
         <span className="cal3__legende-auj">Aujourd’hui</span>
       </p>
 
