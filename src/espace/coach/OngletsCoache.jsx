@@ -17,6 +17,7 @@ import { RM_SUIVIS } from '../donnees/banque.js'
 import { messageErreur } from '../erreurs.js'
 import { useCoache } from './EnteteCoache.jsx'
 import ChoixChiffres from './ChoixChiffres.jsx'
+import SemaineCartes from './SemaineCartes.jsx'
 import { Courbe, DialogueSuppression, Ecarts, SeanceFaite, trouverSeance } from './FicheClient.jsx'
 import { comparerSeance } from '../donnees/ecarts.js'
 import PhotoStockee from './PhotoStockee.jsx'
@@ -50,7 +51,7 @@ export function Ensemble() {
     <div className="onglet-pile ens">
       <p className="espace-message espace-message--erreur" role="alert">{erreur}</p>
       <div className="ens-cols">
-        <Calendrier3Semaines semaine={semaine} mesures={mesures} photos={photos} />
+        <Calendrier3Semaines programme={progEnCours} semaine={semaine} mesures={mesures} photos={photos} />
         <aside className="ens-cote" aria-label="Résumé">
           <Carte titre="Objectif et 1RM" id="t-profil">
             <ProfilSportif client={client} uid={uid} />
@@ -194,7 +195,7 @@ const Fleche = ({ vers }) => (
   </svg>
 )
 
-function Calendrier3Semaines({ semaine = null, mesures = [], photos = [] }) {
+function Calendrier3Semaines({ programme = null, semaine = null, mesures = [], photos = [] }) {
   const { client, uid, programmes, seances } = useCoache()
   const [bilans, setBilans] = useState([])
   useEffect(() => ecouterBilans(uid, setBilans, () => setBilans([])), [uid])
@@ -228,10 +229,15 @@ function Calendrier3Semaines({ semaine = null, mesures = [], photos = [] }) {
     // une semaine du programme va dans la semaine du calendrier qui contient son milieu (si le programme ne commence pas un lundi)
     return { rel, lundi, jours }
   })
-  const jourChoisi = choisi && parJour.has(choisi) ? choisi : null
+  // le détail d'un jour montre les séances et les bilans (les mesures et photos ont leurs onglets)
+  const detail = (d) => (parJour.get(d) ?? []).filter((e) => e.genre !== 'mesure')
+  const joursDetail = [...parJour.keys()].filter((d) => detail(d).length).sort()
+  const jourChoisi = choisi && detail(choisi).length ? choisi : null
 
   return (
-    <section className="cal3" aria-labelledby="t-cal3">
+    <div className="ens-gauche">
+    <SemaineCartes programme={programme} seances={seances} semaine={semaine} ouvrir={setChoisi} />
+    <section className="cal3 cal3--points" aria-labelledby="t-cal3">
       <div className="cal3__tete">
         <h2 id="t-cal3" className="espace-sous-titre">Calendrier</h2>
         <div className="cal3__nav">
@@ -257,7 +263,6 @@ function Calendrier3Semaines({ semaine = null, mesures = [], photos = [] }) {
                 ...evts.map((e, k) => ({ el: (
                   <span key={`e${k}`} className="cal3__evt-bloc">
                     <span className={`cal3__evt cal3__evt--${e.genre}`}>{e.genre === 'seance' ? titreSeance(e.sf) : e.genre === 'mesure' ? e.texte : (e.b.titre || 'Bilan')}</span>
-                    {e.genre === 'seance' && Number.isInteger(e.sf.effort) && <span className="cal3__rpe">RPE {e.sf.effort}</span>}
                   </span>
                 ) })),
                 ...enCours.map((x) => ({ el: <span key={x.id} className="cal3__evt cal3__evt--encours">En cours</span> })),
@@ -276,7 +281,7 @@ function Calendrier3Semaines({ semaine = null, mesures = [], photos = [] }) {
               const etiquette = `${JOURS_COURTS[i]} ${jourMois(d)}${evts.length ? `, ${evts.length} activité${evts.length > 1 ? 's' : ''}` : ''}`
               return (
                 <li key={d} role="gridcell">
-                  {evts.length
+                  {detail(d).length
                     ? <button type="button" className={classes} aria-label={etiquette} aria-pressed={jourChoisi === d} onClick={() => setChoisi(d)}>{contenu}</button>
                     : <span className={classes} aria-label={etiquette}>{contenu}</span>}
                 </li>
@@ -284,19 +289,7 @@ function Calendrier3Semaines({ semaine = null, mesures = [], photos = [] }) {
             })}
           </ol>
           )
-          // la semaine en cours, encadrée : séances faites / prévues, séances restantes, alerte (30 novembre 2026)
-          if (w.rel !== 0 || !semaine || semaine.semaine === 0) return rangee
-          return (
-            <div key={w.lundi} className="cal3__cette" role="rowgroup">
-              <p className="cal3__cette-tete" role="row">
-                <b>Cette semaine{semaine.fini ? '' : ` · ${semaine.faites} séance${semaine.faites > 1 ? 's' : ''} sur ${semaine.prevues}`}</b>
-                {semaine.rpeVise && !semaine.fini && <span>RPE visé {semaine.rpeVise}</span>}
-                {semaine.restantes.length > 0 && <span>Reste : {semaine.restantes.map((x) => x.titre).join(', ')}</span>}
-              </p>
-              {semaine.alerte && <p role="row" className={`cal3__cette-alerte${/prévoyez/.test(semaine.alerte) ? ' est-jaune' : ''}`}>{semaine.alerte}</p>}
-              {rangee}
-            </div>
-          )
+          return rangee
         })}
       </div>
       <p className="cal3__legende" aria-hidden="true">
@@ -307,10 +300,11 @@ function Calendrier3Semaines({ semaine = null, mesures = [], photos = [] }) {
       </p>
 
       {jourChoisi && (
-        <JourCalendrier date={jourChoisi} evts={parJour.get(jourChoisi)} programmes={programmes} prenom={client.prenom}
-          jours={[...parJour.keys()].sort()} aller={setChoisi} fermer={() => setChoisi(null)} />
+        <JourCalendrier date={jourChoisi} evts={detail(jourChoisi)} programmes={programmes} prenom={client.prenom}
+          jours={joursDetail} aller={setChoisi} fermer={() => setChoisi(null)} />
       )}
     </section>
+    </div>
   )
 }
 

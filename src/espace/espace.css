@@ -2479,13 +2479,7 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .coache-formule { cursor: pointer; font-family: var(--font-sans); }
 .coache-formule:hover { border-color: var(--encre); }
 .coache-formule:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
-.cal3__cette { margin: 2px -8px; padding: 8px 8px 8px; border-radius: 14px; background: #fff7f4; border: 1.5px solid #ffc9b8; }
-.cal3__cette-tete { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin: 0 2px 6px; font-size: 13px; color: var(--gris-chaud); font-weight: 600; }
-.cal3__cette-tete b { color: #a3290a; font-weight: 800; }
-.cal3__cette-alerte { margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; background: #ffe4db; color: #a3290a; font-size: 13px; font-weight: 700; }
-.cal3__cette-alerte.est-jaune { background: #fcefc4; color: var(--encre); }
 .cal3__evt-bloc { display: grid; gap: 1px; min-width: 0; }
-.cal3__rpe { padding-left: 2px; font-size: 10.5px; font-weight: 800; color: #2f8a4c; }
 /* mesures : contour jaune, pour ne pas les confondre avec un bilan (jaune plein) */
 .cal3__evt--mesure, .cal3__jours .cal3__evt--mesure { background: #fff; color: var(--encre); box-shadow: inset 0 0 0 1.5px var(--jaune); }
 .ens-mes { display: grid; gap: 6px; }
@@ -2493,7 +2487,6 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .ens-mes__ligne b { margin-left: auto; font-weight: 800; }
 .ens-mes__ligne small { font-size: 12px; font-weight: 700; color: #2f8a4c; }
 .ens-mes__aide { margin: 2px 0 0; font-size: 12px; color: var(--gris-chaud); }
-@media (max-width: 640px) { .cal3__rpe { display: none; } .cal3__cette { margin-inline: -4px; padding: 6px 4px; } }
 .choix-chiffres__reglages { display: grid; gap: 10px; }
 .choix-chiffres__reglages > summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--encre); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
 .choix-chiffres__reglages > summary::-webkit-details-marker { display: none; }
@@ -2501,3 +2494,34 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .choix-chiffres__reglages > .bouton { justify-self: start; }
 .coache-formule { position: relative; }
 .coache-formule::after { content: ""; position: absolute; inset: -11px -4px; } /* zone de toucher de 44 px */
+
+/* ---------- Fiche : la semaine en cartes, option A (30 novembre 2026) ---------- */
+.ens-gauche { display: grid; gap: 16px; min-width: 0; }
+.sc-pile { display: grid; gap: 16px; }
+.sc { display: grid; gap: 12px; padding: 18px 20px; border-radius: 22px; background: #fff; box-shadow: 0 8px 24px rgba(22, 21, 20, .06); }
+.sc__tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; }
+.sc__titre { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+.sc__info { margin: 0; font-size: 13px; font-weight: 600; color: var(--gris-chaud); }
+.sc__cases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.sc__case { width: 100%; min-height: 64px; display: grid; align-content: center; gap: 4px; padding: 11px 14px; border-radius: 14px; border: 2px dashed #cfcac0; background: none; text-align: left; font: inherit; color: var(--encre); }
+.sc__case b { font-size: 14px; font-weight: 700; }
+.sc__case > span { font-size: 12.5px; font-weight: 600; color: #6f6a62; }
+.sc__case.est-faite { border: 2px solid var(--encre); background: var(--encre); color: #fff; cursor: pointer; }
+.sc__case.est-faite > span { color: #d6d1c8; }
+.sc__case.est-faite:hover { background: #2b2926; }
+.sc__case.est-faite:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
+.sc__rpe { display: inline-block; padding: 1px 6px; border-radius: 6px; background: #2f8a4c; color: #fff; font-style: normal; font-size: 11.5px; font-weight: 800; }
+.sc__rpe.est-haut { background: #ff4a1c; }
+.sc__alerte { margin: 0; padding: 9px 12px; border-radius: 10px; background: #ffe4db; color: #a3290a; font-size: 14px; font-weight: 700; }
+.sc__alerte.est-jaune { background: #fcefc4; color: var(--encre); }
+/* calendrier en petit : des points */
+.cal3--points .cal3__jour { min-height: 48px; }
+.cal3--points .cal3__evts { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+.cal3--points .cal3__evt-bloc, .cal3--points .cal3__en-trop { display: contents; }
+.cal3--points .cal3__plus { display: none; }
+.cal3--points .cal3__jours .cal3__evt { width: 9px; height: 9px; padding: 0; border-radius: 50%; font-size: 0; }
+@media (max-width: 640px) { .sc { padding: 14px; } .sc__cases { grid-template-columns: 1fr 1fr; gap: 8px; } .sc__case { padding: 9px 10px; } }
+.cal3--points .cal3__legende .cal3__evt { display: inline-flex; align-items: center; gap: 6px; padding: 0; background: none; box-shadow: none; color: var(--gris-chaud); font-weight: 600; }
+.cal3--points .cal3__legende .cal3__evt::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--encre); }
+.cal3--points .cal3__legende .cal3__evt--bilan::before { background: var(--jaune); }
+.cal3--points .cal3__legende .cal3__evt--mesure::before { background: #fff; box-shadow: inset 0 0 0 1.5px var(--jaune); }
