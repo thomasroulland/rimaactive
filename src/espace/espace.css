@@ -2417,3 +2417,24 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
   .sf-detail__ligne { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 4px 8px; }
   .sf-detail__prevu { grid-column: 2 / -1; }
 }
+
+/* Bilan d'une séance, version validée (30 novembre 2026) : « Programmé » et « Fait » côte à côte, un RPE par exercice */
+.sf-ligne__principal--duo { grid-template-columns: auto minmax(0, 1fr) auto; }
+.sf-duo { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; margin: 0 14px 10px 62px; }
+.sf-duo__case { padding: 10px 12px; border-radius: 12px; background: #f4f3ef; }
+.sf-duo__case--fait { background: #fff; border: 1.5px solid #e6e2db; }
+.sf-duo__case p { margin: 0; }
+.sf-duo__lib { font: 800 10.5px/1 var(--font-sans); letter-spacing: .09em; text-transform: uppercase; color: var(--gris-chaud); margin-bottom: 7px !important; }
+.sf-duo__gros { font-size: 15px; font-weight: 800; color: var(--encre); }
+.sf-duo__petit { margin-top: 5px !important; font-size: 13px; font-weight: 600; color: var(--gris-chaud); }
+.sf-duo__petit b { color: var(--encre); font-weight: 800; }
+.sf-duo__series { display: flex; flex-wrap: wrap; gap: 5px; }
+.sf-serie { padding: 4px 9px; border-radius: 8px; font-size: 13.5px; font-weight: 800; background: #f2f9f4; border: 1px solid #cfe5d5; }
+.sf-serie--plus { background: #e7f3ea; border-color: #9ccfab; }
+.sf-serie--moins { background: #fdeee9; border-color: #f2b9a8; color: #c2340f; }
+.sf-serie--non-faite { background: #eee; border: 1px dashed #c9c4bb; color: #8a857d; font-weight: 600; }
+.sf-ligne > .sf-detail__note { margin: 0 14px 12px 62px; }
+@media (max-width: 640px) {
+  .sf-duo { grid-template-columns: 1fr; margin-left: 14px; }
+  .sf-ligne > .sf-detail__note { margin-left: 14px; }
+}
