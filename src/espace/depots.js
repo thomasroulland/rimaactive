@@ -6,6 +6,7 @@ import { auth, db, stockage } from './firebase.js'
 import { semaineCourante, aujourdhuiIso } from './donnees/calculs.js'
 import { reduireImage } from './donnees/photos.js'
 import { contenuNotes, contenuFin, contenuCorrection } from './donnees/seances.js'
+import { idBrouillon, sansBrouillons, versBrouillon } from './donnees/brouillon.js'
 
 // Appelle une route /api/... avec le jeton du coach. Renvoie { statut, donnees } ; ne lève que si le réseau échoue.
 export async function appelerApi(chemin, corps) {
@@ -648,8 +649,19 @@ export function supprimerModele(id) { return deleteDoc(doc(db, 'modeles', id)) }
 export function ecouterModelesSeance(rappel, erreur) {
   return ecouterModeles((liste) => rappel(liste.filter((m) => m.genre === 'seance')), erreur)
 }
+
+// ---------- Brouillon d'un programme déjà envoyé (30 novembre 2026) : coach seulement, voir donnees/brouillon.js ----------
+export function ecouterBrouillon(programmeId, rappel, erreur) {
+  return onSnapshot(doc(db, 'modeles', idBrouillon(programmeId)), (d) => rappel(d.exists() ? { id: d.id, ...d.data() } : null), erreur)
+}
+export function enregistrerBrouillon(programme) {
+  return setDoc(doc(db, 'modeles', idBrouillon(programme.id)), { ...versBrouillon(programme), majLe: serverTimestamp() })
+}
+export function supprimerBrouillon(programmeId) {
+  return deleteDoc(doc(db, 'modeles', idBrouillon(programmeId)))
+}
 // Modèles de programme (23 novembre 2026, de retour à côté des modèles de séance) : genre « programme », ou sans genre (anciens)
 export function ecouterModelesProgramme(rappel, erreur) {
-  return ecouterModeles((liste) => rappel(liste.filter((m) => m.genre !== 'seance')), erreur)
+  return ecouterModeles((liste) => rappel(sansBrouillons(liste).filter((m) => m.genre !== 'seance')), erreur)
 }
 
