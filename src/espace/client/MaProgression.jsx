@@ -7,10 +7,9 @@ import MesPhotos from './MesPhotos.jsx'
 import useReglages from '../coach/useReglages.js'
 import { nomType } from '../donnees/reglages.js'
 import MesMesures from './MesMesures.jsx'
-import { Courbe } from '../coach/FicheClient.jsx'
 import { frNombre } from '../donnees/resume.js'
+import { pointsAvecRecords } from '../donnees/progressionCharges.js'
 
-const NB_POINTS = 8 // dernières séances montrées par exercice, comme dans les statistiques
 
 // Ma progression en onglets (Marie, 25 novembre 2026) : Charges, Séances (régularité et historique), Mesures, Photos.
 // Même style que Mon programme : une rangée de pastilles, puis des cartes blanches.
@@ -27,7 +26,7 @@ export default function MaProgression({ uid, programme, programmes, faites, sean
         ))}
       </div>
       <div className="ec-prog2__panneau" role="tabpanel" id={`panneau-${onglet}`} aria-labelledby={`onglet-${onglet}`}>
-        {onglet === 'charges' && <Charges programmes={programmes} seances={seances} records={records} />}
+        {onglet === 'charges' && <Charges programmes={programmes} seances={seances} />}
         {onglet === 'seances' && (
           <>
             <section className="ec-prog2__carte" aria-labelledby="titre-regularite">
@@ -71,54 +70,80 @@ function Regularite({ programme, faites }) {
 }
 
 // ---------- Mes charges ----------
-// Proposition B (Marie, 25 novembre 2026) : une ligne par exercice avec son record, une petite courbe,
-// la dernière charge et le progrès depuis le début ; on touche une ligne pour voir la grande courbe.
-const num = (v) => parseFloat(String(v ?? '').replace(',', '.'))
-function Mini({ points }) {
-  const v = points.map((p) => num(p.charge)).filter((x) => !Number.isNaN(x))
-  if (v.length === 0) return <span className="ec-ch__mini" />
-  const min = Math.min(...v); const max = Math.max(...v); const plat = max === min
-  const xy = v.map((c, i) => [v.length === 1 ? 88 : 2 + (i * 86) / (v.length - 1), plat ? 15 : 26 - ((c - min) / (max - min)) * 22])
-  const [lx, ly] = xy[xy.length - 1]
+// Une carte par exercice (Marie, 1er décembre 2026) : le gain depuis le début, la courbe des dernières séances
+// (charge écrite sur chaque point, date dessous), une coupe sous la date des séances où un record est battu,
+// et le dernier record. Les records sont calculés sur tout l'historique.
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
+const jourMois = (iso) => (iso ? `${Number(iso.slice(8)) === 1 ? '1er' : Number(iso.slice(8))} ${MOIS[Number(iso.slice(5, 7)) - 1]}` : '')
+
+export function Coupe({ taille = 16 }) {
   return (
-    <svg className="ec-ch__mini" viewBox="0 0 92 30" aria-hidden="true">
-      <polyline points={xy.map((p) => p.join(',')).join(' ')} fill="none" stroke={plat ? '#bdb7ad' : '#ff4a1c'} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      {(!plat || v.length === 1) && <circle cx={lx} cy={ly} r="3.2" fill={v.length === 1 ? '#bdb7ad' : '#ff4a1c'} />}
+    <svg viewBox="0 0 24 24" width={taille} height={taille} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" /><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
     </svg>
   )
 }
-function Charges({ programmes, seances, records }) {
+
+function CourbeCharges({ points }) {
+  const L = 340; const marge = 26
+  const v = points.map((p) => p.charge)
+  const min = Math.min(...v); const max = Math.max(...v)
+  const x = (i) => (points.length === 1 ? L / 2 : marge + (i * (L - 2 * marge)) / (points.length - 1))
+  const y = (c) => (max === min ? 52 : 80 - ((c - min) / (max - min)) * 52)
+  const avecCoupes = points.some((p) => p.record)
+  return (
+    <svg className="ec-ch2__courbe" viewBox={`0 0 ${L} ${avecCoupes ? 146 : 112}`} role="img"
+      aria-label={points.map((p) => `${jourMois(p.date)} : ${frNombre(p.charge)} kg${p.record ? ', record' : ''}`).join(' ; ')}>
+      <polyline points={points.map((p, i) => `${x(i)},${y(p.charge)}`).join(' ')} fill="none" stroke="#ff4a1c" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      {points.map((p, i) => (
+        <g key={i}>
+          <circle cx={x(i)} cy={y(p.charge)} r="5" fill="#ff4a1c" />
+          <text x={x(i)} y={y(p.charge) - 12} textAnchor="middle" className="ec-ch2__val">{frNombre(p.charge)}</text>
+          <text x={x(i)} y="106" textAnchor="middle" className="ec-ch2__date">{jourMois(p.date)}</text>
+          {p.record && (
+            <g transform={`translate(${x(i)} 130)`}>
+              <circle r="12" fill="#f2c230" />
+              <g transform="translate(-8 -8) scale(0.667)" fill="none" stroke="#161514" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" /><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
+              </g>
+            </g>
+          )}
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function Charges({ programmes, seances }) {
   const { exoIdParElement, noms } = exercicesDe(programmes)
-  const courbes = [...noms.entries()]
-    .map(([exoId, nom]) => ({ exoId, nom, points: meilleuresCharges(seances, exoIdParElement, exoId) }))
+  const cartes = [...noms.entries()]
+    .map(([exoId, nom]) => ({ exoId, nom, ...pointsAvecRecords(meilleuresCharges(seances, exoIdParElement, exoId)) }))
     .filter((c) => c.points.length > 0)
     .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
-  const [ouvert, setOuvert] = useState(null)
-  if (courbes.length === 0) return <p className="ec-vide">Vos charges apparaîtront ici dès votre première séance de force enregistrée.</p>
+  if (cartes.length === 0) return <p className="ec-vide">Vos charges apparaîtront ici dès votre première séance de force enregistrée.</p>
   return (
-    <section className="ec-prog2__carte" aria-labelledby="titre-charges">
-      <h2 id="titre-charges" className="ec-prog2__lab">Mes charges</h2>
-      <ul className="ec-ch">
-        {courbes.map((c) => {
-          const pts = c.points.slice(-NB_POINTS)
-          const dernier = pts[pts.length - 1]
-          const ecart = Math.round((num(c.points[c.points.length - 1].charge) - num(c.points[0].charge)) * 10) / 10
-          const rec = records.find((r) => r.exoId === c.exoId)
-          const ouverte = ouvert === c.exoId
-          return (
-            <li key={c.exoId} className={ouverte ? 'est-ouvert' : ''}>
-              <button type="button" className="ec-ch__ligne" aria-expanded={ouverte} onClick={() => setOuvert(ouverte ? null : c.exoId)}>
-                <span className="ec-ch__nom"><b>{c.nom}</b>{rec && <small>record {frNombre(rec.charge)} kg × {frNombre(rec.reps)}</small>}</span>
-                <Mini points={pts} />
-                <span className="ec-ch__val">{frNombre(num(dernier.charge))} kg<em className={ecart > 0 ? 'est-plus' : ecart < 0 ? 'est-moins' : ''}>{ecart === 0 ? '=' : frNombre(ecart, true)}</em></span>
-              </button>
-              {ouverte && <ul className="fiche-liste ec-charges ec-prog2__courbe"><Courbe nom={c.nom} points={pts} /></ul>}
-            </li>
-          )
-        })}
-      </ul>
-      <p className="ec-ch__aide">Touchez un exercice pour voir sa courbe.</p>
-    </section>
+    <div className="ec-ch2">
+      {cartes.map((c) => (
+        <section key={c.exoId} className="ec-prog2__carte ec-ch2__carte" aria-label={c.nom}>
+          <div className="ec-ch2__tete">
+            <h2 className="ec-ch2__nom">{c.nom}</h2>
+            {c.points.length > 1 && (
+              <p className={`ec-ch2__gain${c.gain > 0 ? ' est-plus' : ''}`}>
+                {c.gain > 0 ? `${frNombre(c.gain, true)} kg depuis le début` : c.gain < 0 ? `${frNombre(c.gain)} kg depuis le début` : 'Même charge : on consolide'}
+              </p>
+            )}
+          </div>
+          <CourbeCharges points={c.points} />
+          {c.dernierRecord && (
+            <p className="ec-ch2__record">
+              <span className="ec-coupe"><Coupe /></span>
+              <span>Dernier record : <b>{frNombre(c.dernierRecord.charge)} kg × {c.dernierRecord.reps}</b></span>
+              <b className="ec-records__plus">{frNombre(c.dernierRecord.plus, true)} kg</b>
+            </p>
+          )}
+        </section>
+      ))}
+    </div>
   )
 }
 

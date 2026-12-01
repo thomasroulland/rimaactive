@@ -48,34 +48,34 @@ export function valeurChiffre(cle, { programme, programmes, faites, seances, mes
   }
   if (cle === 'progres') {
     const p = meilleurProgres(programmes, seances)
-    return p ? { valeur: frNombre(p.ecart, true), unite: 'kg', libelle: `au ${p.nom.toLowerCase()}` } : vide('vos progrès de charge')
+    return p ? { valeur: frNombre(p.ecart, true), unite: 'kg', libelle: `au ${p.nom.toLowerCase()}` } : vide('Vos progrès de charge : dès votre 2e séance')
   }
   if (cle.startsWith('progres:')) {
     const exoId = cle.slice(8)
     const { exoIdParElement, noms } = exercicesDe(programmes ?? [])
     const nom = noms.get(exoId)
-    if (!nom) return vide('progrès de charge')
+    if (!nom) return vide('Vos progrès de charge : dès votre 2e séance')
     const points = meilleuresCharges(seances ?? [], exoIdParElement, exoId)
-    if (points.length < 2) return vide(`au ${nom.toLowerCase()}`)
+    if (points.length < 2) return vide(`Progrès au ${nom.toLowerCase()} : dès votre 2e séance`)
     return { valeur: frNombre(arrondi(nombre(points[points.length - 1].charge) - nombre(points[0].charge)), true), unite: 'kg', libelle: `au ${nom.toLowerCase()}` }
   }
   if (cle === 'poids' || cle === 'taille') {
     const e = ecartMesure(mesures, cle)
-    if (e === null) return vide(cle === 'poids' ? 'ajoutez deux pesées' : 'tour de taille : deux mesures')
+    if (e === null) return vide(cle === 'poids' ? 'Votre poids : dès votre 2e pesée' : 'Tour de taille : dès votre 2e mesure')
     return { valeur: frNombre(e, true), unite: cle === 'poids' ? 'kg' : 'cm', libelle: cle === 'poids' ? 'de poids' : 'de tour de taille' }
   }
   if (cle === 'semaines') {
-    if (!programme) return vide('semaines complètes')
+    if (!programme) return vide('Semaines complètes : dès votre programme')
     const n = regularite(programme, faites ?? new Set()).filter((s) => s.prevues > 0 && s.faites >= s.prevues).length
     return { valeur: String(n), unite: `/ ${(programme.semaines ?? []).length}`, libelle: n > 1 ? 'semaines complètes' : 'semaine complète' }
   }
   if (cle === 'distance') {
     const km = arrondi(terminees.reduce((t, s) => t + (nombre(s.distance) > 0 ? nombre(s.distance) : 0), 0))
-    return km > 0 ? { valeur: frNombre(km), unite: 'km', libelle: 'parcourus' } : vide('km parcourus')
+    return km > 0 ? { valeur: frNombre(km), unite: 'km', libelle: 'parcourus' } : vide('Vos kilomètres : dès votre première sortie')
   }
   if (cle === 'effort') {
     const e = effortMoyen(seances, 5)
-    return e !== null ? { valeur: frNombre(e), unite: '/ 10', libelle: 'effort moyen' } : vide('effort moyen')
+    return e !== null ? { valeur: frNombre(e), unite: '/ 10', libelle: 'effort moyen' } : vide('Effort moyen : dès votre première séance')
   }
   return vide('')
 }

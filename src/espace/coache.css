@@ -2256,3 +2256,38 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 /* Échauffement : le commentaire de Marie sous chaque exercice ; séance : l'objectif au-dessus du premier bloc (30 novembre 2026) */
 .ec-echauf-exo__txt .ec-echauf-exo__mot { font: 500 13px/1.4 var(--font-sans); font-style: normal; color: var(--ec-encre); opacity: .85; white-space: pre-line; }
 .ec-st-objectif { margin: 0 0 12px; }
+
+/* ---------- Fin de séance : tonnage, records en ligne jaune (Marie, 1er décembre 2026) ---------- */
+.ec-ton { align-self: stretch; display: grid; gap: 2px; padding: 16px 18px; border-radius: 18px; background: var(--ec-encre); color: #fff; }
+.ec-ton p { margin: 0; }
+.ec-ton__lab { font: 800 12px/16px var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ec-jaune); }
+.ec-ton__chiffre { font: 900 38px/44px var(--font-sans); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.ec-ton__ecart { font: 600 14px/20px var(--font-sans); color: #d6d1c8; }
+.ec-ton__ecart b { color: #7fd49a; font-weight: 800; }
+.ec-records--jaune { padding: 10px 14px; gap: 8px; }
+.ec-records--jaune li { display: flex; align-items: center; gap: 10px; font: 600 15px/20px var(--font-sans); }
+.ec-records--jaune li > span:nth-child(2) { flex: 1; min-width: 0; }
+.ec-coupe { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--ec-jaune); }
+.ec-coupe .ec-trophee { color: var(--ec-encre); }
+.ec-records__plus { flex: none; color: #2f8a4c; font-weight: 900; }
+.ec-coupe .ec-trophee { margin: 0; }
+
+/* ---------- Ma progression, charges : une carte par exercice (Marie, 1er décembre 2026) ---------- */
+.ec-ch2 { display: grid; gap: 14px; }
+.ec-ch2__carte { display: grid; gap: 8px; }
+.ec-ch2__tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
+.ec-ch2__nom { margin: 0; font: 800 18px/24px var(--font-sans); letter-spacing: -0.02em; color: var(--ec-encre); }
+.ec-ch2__gain { margin: 0; font: 700 14px/20px var(--font-sans); color: var(--ec-gris); }
+.ec-ch2__gain.est-plus { color: #2f8a4c; font-weight: 800; }
+.ec-ch2__courbe { width: 100%; height: auto; overflow: visible; }
+.ec-ch2__val { font: 800 12px var(--font-sans); fill: var(--ec-encre); }
+.ec-ch2__date { font: 600 11px var(--font-sans); fill: #88837b; }
+.ec-ch2__record { margin: 0; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #fdf3d0; font: 600 14px/20px var(--font-sans); color: var(--ec-encre); }
+.ec-ch2__record > span:nth-child(2) { flex: 1; min-width: 0; }
+.ec-ch2__record .ec-coupe { width: 28px; height: 28px; }
+/* carte noire sans données : une phrase à la place du « — » (1er décembre 2026) */
+.ec-prog-noire__attente { font-size: 16px; color: #d6d1c8; }
+.ec-prog-noire__duo p.est-attente { justify-content: center; }
+.ec-prog-noire__duo p.est-attente span { color: #d6d1c8; font-size: 13.5px; line-height: 1.35; }
+/* l'effet verre (verre.css) rend les cartes blanches : le record reste jaune, comme la maquette de Marie */
+.ec-bravo .ec-records.ec-records--jaune { background: #fdf3d0 !important; box-shadow: none !important; border: 0 !important; -webkit-backdrop-filter: none; backdrop-filter: none; }

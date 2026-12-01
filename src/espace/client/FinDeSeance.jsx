@@ -3,13 +3,15 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { RESSENTIS } from '../donnees/seances.js'
 
+// « 3 240 », « 12 345,5 » : espace insécable entre les milliers, virgule décimale
+const milliers = (n) => { const [e, d] = String(n).split('.'); return `${e.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}${d ? `,${d}` : ''}` }
 const EFFORTS = [5, 6, 7, 8, 9, 10]
 const NOMS = { 5: 'Modéré', 6: 'Moyennement difficile', 7: 'Difficile', 8: 'Très difficile', 9: 'Extrêmement difficile', 10: 'Effort maximal' }
 
 // Panneau « Fin de séance » (maquette) : effort global 5 à 10, ressenti, commentaire (« Mes sensations » en course),
 // « Enregistrer ma séance ». Séance terminée (`fait.statut === 'terminée'`) : même panneau en lecture seule.
 // `etat` : texte d'enregistrement (réseau) ; `envoyer(fin)` : { effort, ressenti, commentaire } (effort facultatif : null).
-export default function FinDeSeance({ course, fait, etat, envoyer, suite, vientDeFinir, records = [] }) {
+export default function FinDeSeance({ course, fait, etat, envoyer, suite, vientDeFinir, records = [], tonnage = null }) {
   const terminee = fait?.statut === 'terminée'
   const [fin, setFin] = useState({ effort: null, ressenti: '', commentaire: '' })
   const [envoye, setEnvoye] = useState(false) // un seul envoi, même après un double appui
@@ -28,7 +30,7 @@ export default function FinDeSeance({ course, fait, etat, envoyer, suite, vientD
 
   // Juste après « Enregistrer ma séance » : un écran de fin clair (13 novembre 2026), avec la suite du programme
   if (terminee && vientDeFinir && !revoir) {
-    return <Bravo fait={fait} suite={suite} records={records} revoir={() => setRevoir(true)} />
+    return <Bravo fait={fait} suite={suite} records={records} tonnage={tonnage} revoir={() => setRevoir(true)} />
   }
 
   // Même style que la séance sur téléphone (Marie, 23 novembre 2026) : titre en petites capitales, cartes blanches,
@@ -88,7 +90,7 @@ function Coche() {
 
 // Écran épuré (14 novembre 2026, demande de Thomas) : coche, titre, une phrase, le record s'il y en a un, un seul bouton.
 // La prochaine séance est sur le tableau de bord ; « Revoir ma séance » reste en petit lien.
-function Bravo({ records, revoir }) {
+function Bravo({ records, tonnage, revoir }) {
   return (
     <aside className="ec-fin ec-bravo" aria-labelledby="titre-bravo">
       <span className="ec-bravo__rond" aria-hidden="true">
@@ -97,10 +99,18 @@ function Bravo({ records, revoir }) {
       <h2 id="titre-bravo" className="ec-bravo__titre">Séance enregistrée</h2>
       <p role="status" className="sr-only">Séance enregistrée.</p>
       {/* plus de « 5 séances sur 12, bravo ! » (Marie, 25 novembre 2026) */}
+      {/* tonnage de la séance (Marie, 1er décembre 2026) : le chiffre, puis seulement l'écart avec la dernière séance du même titre */}
+      {tonnage?.total > 0 && (
+        <div className="ec-ton">
+          <p className="ec-ton__lab">Tonnage de la séance</p>
+          <p className="ec-ton__chiffre">{milliers(tonnage.total)} kg</p>
+          {tonnage.ecart > 0 && <p className="ec-ton__ecart"><b>+{milliers(tonnage.ecart)} kg</b> depuis la dernière séance {tonnage.titre}</p>}
+        </div>
+      )}
       {records.length > 0 && (
-        <ul className="ec-records ec-records--court">
+        <ul className="ec-records ec-records--court ec-records--jaune">
           {records.slice(0, 2).map((r) => (
-            <li key={r.exoId}><Trophee /><span>Record : <strong>{r.nom} {frNombre(r.charge)} kg</strong> <span className="ec-gris">(avant {frNombre(r.ancien.charge)})</span></span></li>
+            <li key={r.exoId}><span className="ec-coupe"><Trophee /></span><span>Record : <strong>{r.nom} {frNombre(r.charge)} kg</strong></span><b className="ec-records__plus">{frNombre(Math.round((r.charge - r.ancien.charge) * 10) / 10, true)} kg</b></li>
           ))}
           {records.length > 2 && <li className="ec-gris ec-records__autres">et {records.length - 2} autre{records.length > 3 ? 's' : ''} record{records.length > 3 ? 's' : ''}, à voir dans « Ma progression »</li>}
         </ul>

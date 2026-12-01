@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { tonnageFinSeance } from '../donnees/progressionCharges.js'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { listeSeances, fusionnerNotes, preRemplir, etatAccueil, aujourdhuiIso, pasCommence, jourCourt } from '../donnees/calculs.js'
 import { avancement } from '../donnees/progression.js'
@@ -315,7 +316,7 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
                 {avantDebut ? null : edition
                   ? <div className="ec-correction-fin"><h2 className="ec-h2">Correction terminée ?</h2><p className="ec-texte">Vos changements sont déjà enregistrés. Marie voit la séance corrigée.</p><button type="button" className="ec-s2-gros" onClick={finirCorrection}>J’ai fini ✓</button></div>
                   : <FinDeSeance key={verrou ? 'terminee' : 'saisie'} course={false} fait={fait} etat={etatEnvoi(fait, enLigne)} envoyer={terminer}
-                      suite={suiteDe(programme, seances)} vientDeFinir={termine.current} records={recordsDe(fait, programmes, seances)} />}
+                      suite={suiteDe(programme, seances)} vientDeFinir={termine.current} records={recordsDe(fait, programmes, seances)} tonnage={tonnageFinSeance(fait, programmes, seances)} />}
                 {nb > 0 && (
                   // retour au dernier bloc : un bouton pilule avec une flèche, comme « Plan » (Marie, 25 novembre 2026)
                   <button type="button" className="ec-retour-bloc" onClick={() => aller(nb - 1)} aria-label={`Revenir au bloc ${nomBloc(listeBlocs[nb - 1])}`}>
@@ -428,7 +429,7 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
 {avantDebut ? null : edition
           ? <div className="ec-correction-fin"><h2 className="ec-h2">Correction terminée ?</h2><p className="ec-texte">Vos changements sont déjà enregistrés. Marie voit la séance corrigée.</p><button type="button" className="ec-s2-gros" onClick={finirCorrection}>J’ai fini ✓</button></div>
           :         <FinDeSeance key={verrou ? 'terminee' : 'saisie'} course={course} fait={fait} etat={etatEnvoi(fait, enLigne)} envoyer={terminer}
-          suite={suiteDe(programme, seances)} vientDeFinir={termine.current} records={recordsDe(fait, programmes, seances)} />}
+          suite={suiteDe(programme, seances)} vientDeFinir={termine.current} records={recordsDe(fait, programmes, seances)} tonnage={tonnageFinSeance(fait, programmes, seances)} />}
       </div>
 
       <Consignes element={fiche} fermer={() => setFiche(null)} />
