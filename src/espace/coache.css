@@ -2291,3 +2291,19 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-prog-noire__duo p.est-attente span { color: #d6d1c8; font-size: 13.5px; line-height: 1.35; }
 /* l'effet verre (verre.css) rend les cartes blanches : le record reste jaune, comme la maquette de Marie */
 .ec-bravo .ec-records.ec-records--jaune { background: #fdf3d0 !important; box-shadow: none !important; border: 0 !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- Tours chronométrés : l'écran en direct (1er décembre 2026) ---------- */
+.ec-tours__direct { display: grid; justify-items: center; gap: 6px; margin: 12px 0 4px; padding: 18px 16px; border-radius: 20px; background: var(--ec-encre); color: #fff; text-align: center; }
+.ec-tours__direct p { margin: 0; }
+.ec-tours__sur { font: 800 12px/16px var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ec-jaune); }
+.ec-tours__nom { font: 800 20px/26px var(--font-sans); }
+.ec-tours__temps { font: 900 60px/64px var(--font-sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.ec-tours__direct.est-lance .ec-tours__temps { color: #fff; }
+.ec-tours__aide { font: 600 13px/18px var(--font-sans); color: #cfcac0; }
+.ec-tours__direct .ec-st-repos__boutons { margin-top: 6px; }
+.ec-tours__saisie { width: 100%; display: grid; gap: 10px; margin-top: 6px; }
+.ec-tours__saisie label { font: 700 15px/20px var(--font-sans); }
+.ec-tours__saisie .ec-st-champ { width: 100%; height: 56px; font-size: 24px; text-align: center; }
+.ec-tours .sf-tours { margin-top: 12px; background: #fff; border-radius: 14px; overflow: hidden; }
+.ec-tours__direct .ec-st-pas.ec-st-demarrer { background: var(--ec-jaune); border-color: var(--ec-jaune); color: var(--ec-encre); font-weight: 800; }
+.ec-tours__direct .ec-st-pas { min-width: 120px; }

@@ -4,6 +4,8 @@ import { nomBloc } from '../donnees/programme.js'
 import { avecChargeSeule, champsResultat, etapesChrono, enDuree, nomMesure, estEnSeries, estFourchette, fr, lignesExercice, resumeFormat, allureVitesse, secondesRepos, texteDuree, texteRepos, texteReps } from '../donnees/seances.js'
 import { chargeParMainEl, libelleMateriel } from '../donnees/banque.js'
 import { installee } from '../../components/installation.js'
+import { cleTour, etapeAReprendre, etapesTours, mmss as hms, nbTours } from '../donnees/tours.js'
+import { TableauTours } from '../coach/SeanceFaiteCoach.jsx'
 
 // Séance sur téléphone (maquette « B » validée par Marie, 22 novembre 2026) :
 // - séries classiques : une carte par exercice, une ligne par série (répétitions, kilos, ✓) ;
@@ -31,11 +33,11 @@ export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes,
   const reposApres = !enSeries ? secondesRepos(bloc.reposFin) : null
   // après l'effort du bloc : le repos prévu par Marie, puis le bloc suivant
   const apresBloc = () => (reposApres && !dernier ? setReposBloc(true) : suivant())
-  const blocFait = () => {
+  const blocFait = (valeurs = {}) => {
     // AMRAP : les tours complets sont obligatoires, comme les répétitions en Renforcement (Marie, 25 novembre 2026)
     if (bloc.format === 'amrap' && vide(resultats[bloc.id]?.resultat)) { setAlerteTours(true); document.getElementById(`res-${bloc.id}-resultat`)?.focus(); return }
     setAlerteTours(false)
-    actions.blocValeurs(bloc.id, { fait: true, ...allureCalculee(bloc, resultats[bloc.id]) }); setFeuille({ type: 'bloc' })
+    actions.blocValeurs(bloc.id, { ...valeurs, fait: true, ...allureCalculee(bloc, resultats[bloc.id]) }); setFeuille({ type: 'bloc' })
   }
 
   return (
@@ -78,13 +80,15 @@ export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes,
         ? <p className="ec-texte">Ce bloc n’a pas encore d’exercice.</p>
         : enSeries
             ? <Series bloc={bloc} lignes={lignes} notes={notes} actions={actions} voirConsignes={voirConsignes} ouvrir={setFeuille} lecture={lecture} />
-            : <Chrono bloc={bloc} resultat={resultats[bloc.id]} lignes={lignes} actions={actions} voirConsignes={voirConsignes} ouvrir={setFeuille} lecture={lecture}
+            : bloc.format === 'tours'
+              ? <ToursChrono bloc={bloc} resultat={resultats[bloc.id]} actions={actions} voirConsignes={voirConsignes} ouvrir={setFeuille} lecture={lecture} blocFait={blocFait} />
+              : <Chrono bloc={bloc} resultat={resultats[bloc.id]} lignes={lignes} actions={actions} voirConsignes={voirConsignes} ouvrir={setFeuille} lecture={lecture}
                 alerte={alerteTours} effacerAlerte={() => setAlerteTours(false)} blocFait={blocFait} />}
 
       {/* bloc EMOM, AMRAP… pas encore fait : un seul gros bouton. Plus de « Bloc précédent / Bloc suivant » (Marie, 23 novembre 2026) :
           on change de bloc avec « Plan » ou les traits du haut, et la fenêtre de l'effort propose le bloc suivant */}
-      {!reposBloc && !lecture && !enSeries && !resultats[bloc.id]?.fait && els.length > 0 && (
-        <button type="button" className="ec-st__gros" onClick={blocFait}>Bloc fait <Coche taille={18} /></button>
+      {!reposBloc && !lecture && !enSeries && !resultats[bloc.id]?.fait && els.length > 0 && (bloc.format !== 'tours' || etapeAReprendre(bloc, resultats[bloc.id]) === -1) && (
+        <button type="button" className="ec-st__gros" onClick={() => blocFait()}>Bloc fait <Coche taille={18} /></button>
       )}
 
       {feuille && (
@@ -522,6 +526,105 @@ function MinuteurFractionne({ bloc, surEtape, fini }) {
           )}
       </div>
     </div>
+  )
+}
+
+// ---------- Tours chronométrés (Marie, 1er décembre 2026 : le WOD de Julie) ----------
+// « Démarrer », puis tout s'enchaîne : exercice chronométré (le chrono monte, « Fini » note le temps), exercice en durée
+// (compte à rebours, puis le coaché note ses mètres ou ses répétitions), repos entre les tours (compte à rebours).
+// Chaque résultat est enregistré tout de suite : en quittant puis en revenant, on reprend au premier exercice non noté.
+function ToursChrono({ bloc, resultat, actions, voirConsignes, ouvrir, lecture, blocFait }) {
+  const els = bloc.elements ?? []
+  const r = resultat ?? {}
+  const etapes = etapesTours(bloc)
+  const n = nbTours(bloc)
+  const [indice, setIndice] = useState(() => etapeAReprendre(bloc, r))
+  const [debut, setDebut] = useState(null) // heure de départ de l'exercice en cours (corrigée des pauses)
+  const [pause, setPause] = useState(null) // millisecondes déjà faites pendant une pause
+  const [saisie, setSaisie] = useState(false) // compte à rebours fini : le coaché note son résultat
+  const [valeur, setValeur] = useState('')
+  const [, battre] = useState(0)
+  const etape = indice >= 0 ? etapes[indice] : null
+  const el = etape?.type === 'exo' ? els[etape.exo] : null
+  useEffect(() => {
+    if (!debut) return undefined
+    const id = setInterval(() => {
+      battre((x) => x + 1)
+      if (etape?.mode === 'compte' && Date.now() - debut >= etape.secondes * 1000) { clearInterval(id); alerter(); setDebut(null); setSaisie(true) }
+    }, 250)
+    return () => clearInterval(id)
+  }, [debut, indice]) // eslint-disable-line react-hooks/exhaustive-deps
+  const aller = (i) => {
+    setSaisie(false); setValeur(''); setPause(null)
+    if (i >= etapes.length || i < 0) { setIndice(-1); setDebut(null); blocFait(); return }
+    setIndice(i)
+    if (etapes[i].type === 'repos') { setDebut(null); return }
+    bip(); setDebut(Date.now())
+  }
+  // le dernier résultat part avec « bloc fait » : deux écritures de suite liraient un état pas encore à jour
+  const noter = (v) => {
+    const val = { [cleTour(etape.tour, el.id)]: String(v) }
+    if (indice + 1 >= etapes.length) { setSaisie(false); setValeur(''); setPause(null); setIndice(-1); setDebut(null); blocFait(val); return }
+    actions.blocValeurs(bloc.id, val); aller(indice + 1)
+  }
+  const ecoule = pause ?? (debut ? Date.now() - debut : 0)
+  const affiche = etape?.mode === 'compte' ? Math.max(0, etape.secondes - ecoule / 1000) : ecoule / 1000
+  const cible = el ? [String(el.reps ?? '').trim() && texteDuree(el.reps, el)].filter(Boolean).join('') : ''
+
+  return (
+    <section className="ec-st-carte ec-tours" aria-label={resumeFormat(bloc)}>
+      <div className="ec-st-noir"><span>{resumeFormat(bloc)}</span></div>
+      <ul className="ec-st-exos">
+        {els.map((e, k) => (
+          <li key={e.id} className={el && etape.exo === k ? 'est-actif' : ''}>
+            <button type="button" onClick={() => voirConsignes(e)} aria-label={`${e.nom} : voir les photos et consignes`}>
+              <span className="ec-st-code">{bloc.lettre}{k + 1}</span>
+              <span className="ec-st-exos__nom"><b>{e.nom}</b>{materielDe(e) && <small>{materielDe(e)}</small>}</span>
+              <em>{String(e.reps ?? '').trim() ? texteDuree(e.reps, e) : ''}{e.mesure === 'duree' ? '' : ' · chrono'}</em>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {!lecture && etape && (etape.type === 'repos'
+        ? <ChronoRepos key={indice} titre={`Repos avant le tour ${etape.tour}`} prevu={etape.secondes} auto finir={() => aller(indice + 1)} />
+        : (
+          <div className={`ec-tours__direct${debut ? ' est-lance' : ''}`}>
+            <p className="ec-tours__sur">Tour {etape.tour} sur {n} · {bloc.lettre}{etape.exo + 1}</p>
+            <p className="ec-tours__nom">{el.nom}{cible && ` ${cible}`}</p>
+            {saisie ? (
+              <form className="ec-tours__saisie" onSubmit={(ev) => { ev.preventDefault(); if (valeur.trim()) noter(valeur.trim()) }}>
+                <label htmlFor={`tours-${bloc.id}`}>Temps écoulé ! Combien de mètres (ou de répétitions) ?</label>
+                <input id={`tours-${bloc.id}`} className="ec-st-champ" type="text" inputMode="decimal" autoComplete="off" autoFocus value={valeur} onChange={(ev) => setValeur(ev.target.value)} />
+                <button type="submit" className="ec-st__gros" disabled={!valeur.trim()}>Valider <Coche taille={18} /></button>
+              </form>
+            ) : (
+              <>
+                <p className="ec-tours__temps" aria-live="off">{hms(affiche)}</p>
+                <p className="ec-tours__aide">{etape.mode === 'compte' ? (debut || pause !== null ? 'reste' : 'compte à rebours') : (debut || pause !== null ? 'le chrono tourne' : 'chronométré')}</p>
+                <div className="ec-st-repos__boutons">
+                  {!debut && pause === null
+                    ? <button type="button" className="ec-st-pas ec-st-demarrer" onClick={() => { preparerSon(); aller(indice) }}>Démarrer ▶</button>
+                    : (
+                      <>
+                        {pause !== null
+                          ? <button type="button" className="ec-st-pas ec-st-demarrer" onClick={() => { setDebut(Date.now() - pause); setPause(null) }}>Reprendre ▶</button>
+                          : <button type="button" className="ec-st-pas" onClick={() => { setPause(Date.now() - debut); setDebut(null) }}>Pause</button>}
+                        {etape.mode === 'chrono' && <button type="button" className="ec-st-pas ec-st-demarrer" onClick={() => noter(Math.round(ecoule / 1000))}>Fini <Coche taille={16} /></button>}
+                      </>
+                    )}
+                </div>
+              </>
+            )}
+          </div>
+        ))}
+      {(lecture || Object.keys(r).some((k) => /^t\d+_/.test(k))) && <TableauTours bloc={bloc} resultat={r} />}
+      {lecture && (r.rpe || r.note) && <p className="ec-st-relu">{r.rpe && <span>RPE {texteRpe(r.rpe)}</span>}{r.note && <span>{r.note}</span>}</p>}
+      {!lecture && r.fait && (
+        <div className="ec-st-pastilles">
+          <button type="button" className={vide(r.rpe) && vide(r.note) ? '' : 'est-rempli'} onClick={() => ouvrir({ type: 'bloc', correction: true })}>{vide(r.rpe) ? 'RPE' : `RPE ${texteRpe(r.rpe)}`}</button>
+        </div>
+      )}
+    </section>
   )
 }
 

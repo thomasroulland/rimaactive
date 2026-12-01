@@ -42,6 +42,12 @@ export function resumeFormat(bloc) {
     return n === 2 ? 'Biset' : n === 3 ? 'Triset' : 'Superset'
   }
   if (f === 'emom' || f === 'amrap') return bloc.duree ? `${f.toUpperCase()} ${bloc.duree} min` : f.toUpperCase()
+  // Tours chronométrés (1er décembre 2026) : « 3 tours - 3 min de repos entre chaque tour »
+  if (f === 'tours') {
+    const n = parseInt(bloc.tours, 10) || 1
+    const entre = texteRepos(bloc.reposTour) && `${texteRepos(bloc.reposTour)} de repos entre chaque tour`
+    return [`${n} tour${n > 1 ? 's' : ''}`, entre].filter(Boolean).join(' - ')
+  }
   // TABATA / HIIT (maquette de Marie) : « TABATA 8 × 20 s / 10 s » = tours × travail / repos
   // Fractionné, texte de Marie (27 novembre 2026) : « 30 s effort / 30 s repos - 3 tours - 1 min de repos entre chaque tour »
   if (f === 'fractionne') {
@@ -114,6 +120,8 @@ function blocsPropres(blocs) {
   const out = {}
   for (const [id, b] of Object.entries(blocs ?? {})) {
     out[id] = { resultat: texte(b?.resultat), reps: texte(b?.reps), rpe: texte(b?.rpe), fait: b?.fait === true, note: texte(b?.note) }
+    // Tours chronométrés (1er décembre 2026) : un résultat par tour et par exercice, « t2_<exercice> » (temps en secondes ou mètres)
+    for (const [cle, v] of Object.entries(b ?? {})) if (/^t\d{1,2}_[\w-]{1,80}$/.test(cle)) out[id][cle] = texte(v).trim().slice(0, 20)
   }
   return out
 }
@@ -302,7 +310,7 @@ export function champsResultat(bloc) {
   // AMRAP : seulement les tours complets, obligatoires (Marie, 25 novembre 2026 : plus de « reps en plus »)
   if (f === 'amrap') return [{ cle: 'resultat', label: 'Tours complets', aide: '' }]
   // Fractionné : le chrono compte les tours, rien à noter (Marie, 27 novembre 2026 : « ce n'est pas un AMRAP »)
-  if (f === 'fractionne') return []
+  if (f === 'fractionne' || f === 'tours') return []
   if (enIntervalles(f)) return []
   // Continu et Intervalles (Marie, 23 novembre 2026) : le coaché note le bloc entier, une seule fois
   if (f === 'continu' || f === 'intervalles') {

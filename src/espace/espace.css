@@ -2556,3 +2556,10 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .es2-charge__pct { position: absolute; left: -24px; right: -24px; top: 100%; margin-top: 2px; text-align: center; font: 700 10.5px/1.2 var(--font-sans); color: var(--gris-chaud); white-space: nowrap; pointer-events: none; }
 .es2-rm { font-weight: 800; color: var(--encre); }
 @media (max-width: 700px) { .es2-charge__pct { position: static; display: block; white-space: normal; } }
+/* Tours chronométrés (1er décembre 2026) : réglages et tableau tour par tour du récapitulatif */
+.es2-tours__aide { grid-column: 1 / -1; margin: 0; }
+.sf-tours { width: 100%; margin: 6px 0 4px; border-collapse: collapse; font-size: 14px; }
+.sf-tours th, .sf-tours td { padding: 7px 10px; text-align: left; border-bottom: 1px solid #eee9e1; }
+.sf-tours thead th { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gris-chaud); }
+.sf-tours tbody th { font-weight: 700; color: var(--gris-chaud); width: 60px; }
+.sf-tours td { font-weight: 800; font-variant-numeric: tabular-nums; }

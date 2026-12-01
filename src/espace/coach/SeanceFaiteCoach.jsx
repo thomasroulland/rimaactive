@@ -3,6 +3,7 @@ import { nomBloc } from '../donnees/programme.js'
 import { enDuree, estEnSeries, resumeFormat, fr, texteDuree, texteRepos } from '../donnees/seances.js'
 import { frNombre } from '../donnees/resume.js'
 import PhotoStockee from './PhotoStockee.jsx'
+import { tableauTours } from '../donnees/tours.js'
 
 // Séance faite, vue du coach (maquette de Thomas, 16 novembre 2026) : la même page que la création de séance, en lecture seule.
 // À gauche le bilan (séries, effort, ressenti, commentaire pour le coaché) ; à droite les blocs, une ligne par exercice avec
@@ -55,7 +56,18 @@ function LigneSerie({ el, code, lignes, verdict, photo, note = '' }) {
   )
 }
 
-function LigneAutre({ bloc, ligne, series }) {
+export function TableauTours({ bloc, resultat }) {
+  const lignes = tableauTours(bloc, resultat)
+  const els = bloc.elements ?? []
+  return (
+    <table className="sf-tours">
+      <thead><tr><th scope="col">Tour</th>{els.map((el) => <th key={el.id} scope="col">{el.nom}{String(el.reps ?? '').trim() ? ` · ${texteDuree(el.reps, el)}` : ''}</th>)}</tr></thead>
+      <tbody>{lignes.map((l) => <tr key={l.tour}><th scope="row">{l.tour}</th>{l.valeurs.map((v, i) => <td key={i}>{v || '—'}</td>)}</tr>)}</tbody>
+    </table>
+  )
+}
+
+function LigneAutre({ bloc, ligne, series, resultat }) {
   // circuits : les charges notées par le coaché, exercice par exercice (Marie, 27 novembre 2026)
   const charges = (bloc.elements ?? []).map((el) => [el.nom, String(series?.[el.id]?.[0]?.charge ?? '').trim()]).filter(([, c]) => c)
   return (
@@ -66,6 +78,8 @@ function LigneAutre({ bloc, ligne, series }) {
         <Pastille statut={ligne.statut} />
       </div>
       {charges.length > 0 && <p className="sf-ligne__charges">{charges.map(([n, c]) => `${n} : ${fr(c)} kg`).join(' · ')}</p>}
+      {/* Tours chronométrés : le détail tour par tour (temps des exercices chronométrés, mètres ou répétitions notés) */}
+      {bloc.format === 'tours' && <TableauTours bloc={bloc} resultat={resultat} />}
     </li>
   )
 }
@@ -119,7 +133,7 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
                   ? (b.elements ?? []).map((el, i) => (
                     <LigneSerie key={el.id} el={el} code={`${b.lettre}${i + 1}`} lignes={sf?.series?.[el.id] ?? []} verdict={parCle.get(el.id)?.statut ?? 'pas-fait'} photo={photoDe(el)} note={String(sf?.notes?.[el.id] ?? '').trim()} />
                   ))
-                  : parCle.get(b.id) && <LigneAutre bloc={b} ligne={parCle.get(b.id)} series={sf?.series} />}
+                  : parCle.get(b.id) && <LigneAutre bloc={b} ligne={parCle.get(b.id)} series={sf?.series} resultat={sf?.blocs?.[b.id]} />}
               </ol>
             </section>
           )
@@ -127,7 +141,11 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
         {cmp.lignes.some((l) => l.statut === 'retire') && (
           <p className="espace-aide">{cmp.lignes.filter((l) => l.statut === 'retire').length} exercice(s) noté(s) par {prenom || 'le coaché'} ont été retirés du programme depuis.</p>
         )}
-        <p className="sf-total">{numero ? `Séance ${numero} · ` : ''}{frNombre(Math.round(Object.values(sf?.series ?? {}).flat().reduce((t, x) => t + ((x?.fait !== false ? (parseFloat(String(x?.charge).replace(',', '.')) || 0) * (parseFloat(String(x?.reps).replace(',', '.')) || 0) : 0)), 0)))} kg soulevés</p>
+        {(() => {
+          // pas de « 0 kg soulevés » pour une séance sans charges (circuit, cardio) : 1er décembre 2026
+          const kg = Math.round(Object.values(sf?.series ?? {}).flat().reduce((t, x) => t + ((x?.fait !== false ? (parseFloat(String(x?.charge).replace(',', '.')) || 0) * (parseFloat(String(x?.reps).replace(',', '.')) || 0) : 0)), 0))
+          return <p className="sf-total">{[numero ? `Séance ${numero}` : '', kg > 0 ? `${frNombre(kg)} kg soulevés` : ''].filter(Boolean).join(' · ')}</p>
+        })()}
       </section>
     </div>
   )

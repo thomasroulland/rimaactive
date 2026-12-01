@@ -1,4 +1,5 @@
 import { estEnSeries } from './seances.js'
+import { nbTours, toursFaits } from './tours.js'
 import { enDuree, fr, lignesExercice, resumeFormat, texteDuree } from './seances.js'
 // Prévu / fait d'une séance, pour le coach (15 novembre 2026) : exercice par exercice, ce que Marie avait prévu,
 // ce que le coaché a noté, et l'écart en une phrase. Calculs purs.
@@ -54,6 +55,12 @@ function exerciceEnSeries(el, lignes) {
 // EMOM, AMRAP, TABATA, HIIT : une ligne pour le bloc, d'après « Mon résultat »
 function blocAutreFormat(bloc, r) {
   const base = { cle: bloc.id, nom: resumeFormat(bloc), prevu: (bloc.elements ?? []).map((e) => e.nom).filter(Boolean).join(', ') }
+  // Tours chronométrés : tours entièrement notés sur tours prévus ; le détail tour par tour est affiché à part
+  if (bloc.format === 'tours') {
+    const n = nbTours(bloc); const faits = toursFaits(bloc, r)
+    if (!faits && !r?.fait) return { ...base, fait: '', statut: 'pas-fait', ecart: 'Pas fait' }
+    return { ...base, fait: `${faits} tour${faits > 1 ? 's' : ''} sur ${n}`, statut: faits < n ? 'moins' : 'prevu', ecart: faits < n ? `${pluriel(n - faits, 'tour')} manquant` : 'Comme prévu' }
+  }
   const res = String(r?.resultat ?? '').trim()
   if (!r?.fait && !res) return { ...base, fait: '', statut: 'pas-fait', ecart: 'Pas fait' }
   const f = bloc.format

@@ -21,6 +21,7 @@ export const FORMATS = [
   ['amrap', 'AMRAP'],
   ['tabata', 'TABATA'],
   ['fractionne', 'Fractionné'],
+  ['tours', 'Tours chronométrés'],
   ['hiit', 'HIIT'],
   ['continu', 'Continu'],
   ['intervalles', 'Intervalles classiques'],
@@ -215,6 +216,16 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
                       <Champ id={`bloc-${b.id}-recup`} label="Récupération" valeur={b.recup} changer={(v) => majBloc(bi, 'recup', v)} indice="ex. 1 min 30" />
                       <Champ id={`bloc-${b.id}-allure`} label="Allure (/km)" valeur={b.allure} changer={(v) => majBloc(bi, 'allure', v)} indice="ex. 4:45" />
                       <ChoixZone id={`bloc-${b.id}-zone`} valeur={b.zone} changer={(v) => majBloc(bi, 'zone', v)} />
+                    </div>
+                  )}
+                  {/* Tours chronométrés (1er décembre 2026) : nombre de tours et repos entre les tours ; chaque exercice se mesure
+                      en distance ou en répétitions (chronométré) ou en durée (compte à rebours, puis le coaché note ses mètres) */}
+                  {b.format === 'tours' && (
+                    <div className="espace-params espace-params--bloc es2-bloc__reglages">
+                      <Champ id={`bloc-${b.id}-tours`} label="Tours" mode="numeric" valeur={b.tours} changer={(v) => majBloc(bi, 'tours', v)} />
+                      <Champ id={`bloc-${b.id}-repostour`} label="Repos entre les tours" valeur={b.reposTour} changer={(v) => majBloc(bi, 'reposTour', v)} indice="ex. 3 min" />
+                      <Champ id={`bloc-${b.id}-reposfin`} label="Repos après le bloc" valeur={b.reposFin} changer={(v) => majBloc(bi, 'reposFin', v)} indice="ex. 2 min" />
+                      <p className="espace-aide es2-tours__aide">Distance ou répétitions : chronométré. Durée (ex. 6 min) : compte à rebours, puis la personne note ses mètres.</p>
                     </div>
                   )}
                   {(b.format === 'emom' || b.format === 'amrap' || enIntervalles(b.format)) && (
