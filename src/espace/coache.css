@@ -2307,3 +2307,5 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-tours .sf-tours { margin-top: 12px; background: #fff; border-radius: 14px; overflow: hidden; }
 .ec-tours__direct .ec-st-pas.ec-st-demarrer { background: var(--ec-jaune); border-color: var(--ec-jaune); color: var(--ec-encre); font-weight: 800; }
 .ec-tours__direct .ec-st-pas { min-width: 120px; }
+/* « Noter en présentiel » : rappel discret que Marie note pour le coaché (1er décembre 2026) */
+.ec-presentiel { margin: 6px 0 0; padding: 6px 12px; border-radius: 999px; background: #fcefc4; font: 700 13px/18px var(--font-sans); color: var(--ec-encre); display: inline-block; }

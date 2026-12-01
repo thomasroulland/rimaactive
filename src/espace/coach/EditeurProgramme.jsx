@@ -659,6 +659,10 @@ export default function EditeurProgramme() {
                     {prog.nom || (modele ? 'Modèle' : 'Programme')} · Semaine {semIdx + 1}
                   </Link>
                 </nav>
+                {/* « Noter en présentiel » (1er décembre 2026) : programme envoyé, séance pas encore faite */}
+                {!modele && publieServeur && !estVerrou(seance.id) && (
+                  <Link to={`/espace/coach/clients/${uid}/seance/${prog.id}/${seance.id}`} className="page-seance__modele page-seance__presentiel">Noter en présentiel</Link>
+                )}
                 {!modele && (
                   <button type="button" className="page-seance__modele" onClick={() => enregistrerSeanceCommeModele(seance)}>
                     <svg viewBox="0 0 256 256" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M184,34H72A14,14,0,0,0,58,48V224a6,6,0,0,0,9.18,5.09L128,190.08l60.83,39a6,6,0,0,0,9.17-5.08V48A14,14,0,0,0,184,34Zm2,179L131.24,177.94a6,6,0,0,0-6.48,0L70,213V48a2,2,0,0,1,2-2H184a2,2,0,0,1,2,2Z" /></svg>

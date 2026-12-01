@@ -6,7 +6,7 @@ import { avancement } from '../donnees/progression.js'
 import { nomBloc } from '../donnees/programme.js'
 import { allureVitesse, estEnSeries, exercicesDe, premierBlocAFaire, progressionBlocs, resumeFormat, saisirSerie, serieTerminee } from '../donnees/seances.js'
 import { nouveauxRecords } from '../donnees/records.js'
-import { corrigerSeance, effacerMaSeance, noterSeance, terminerSeance } from '../depots.js'
+import { corrigerSeance, effacerMaSeance, effacerSeanceEnCours, ecrirePresentiel, noterSeance, terminerSeance } from '../depots.js'
 import Picto from '../../components/Picto.jsx'
 import { Cadenas } from './Statut.jsx'
 import BlocSeries, { TableauSeries } from './BlocSeries.jsx'
@@ -56,9 +56,19 @@ export default function Seance(props) {
   return <EcranSeance key={`${programmeId}_${seanceId}`} programmeId={programmeId} seanceId={seanceId} {...props} />
 }
 
-function EcranSeance({ programmeId, seanceId, programmes, seances }) {
+function EcranSeance({ programmeId, seanceId, programmes, seances, presentiel = null }) {
   const enLigne = useEnLigne()
   const depuisProgramme = useLocation().state?.depuis === 'programme'
+  // « Noter en présentiel » : Marie remplit la séance du coaché, les écritures passent par le serveur (1er décembre 2026)
+  const ecrire = presentiel
+    ? {
+        noter: (p, s, d) => ecrirePresentiel(presentiel.client, p, s, 'noter', d),
+        corriger: (p, s, d) => ecrirePresentiel(presentiel.client, p, s, 'corriger', d),
+        terminer: (p, s, d) => ecrirePresentiel(presentiel.client, p, s, 'terminer', d),
+        effacer: (p, s) => effacerSeanceEnCours(`${p}_${s}`),
+      }
+    : { noter: noterSeance, corriger: corrigerSeance, terminer: terminerSeance, effacer: effacerMaSeance }
+  const retourVers = presentiel ? presentiel.retour : depuisProgramme ? '/espace/programme' : '/espace'
   const naviguer = useNavigate()
   const [modifs, setModifs] = useState({ ...carteVide(), course: {} })
   const [edition, setEdition] = useState(false) // séance déjà faite rouverte pour la corriger (16 novembre 2026)
@@ -101,7 +111,7 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
     enAttente.current = carteVide()
     const rien = ['series', 'notes', 'blocs'].every((k) => Object.keys(a[k]).length === 0) && CHAMPS_SORTIE.every((k) => a[k] == null)
     if (rien) return
-    ;(dejaFaite ? corrigerSeance : noterSeance)(programmeId, seanceId, a).catch(erreurEnvoi)
+    ;(dejaFaite ? ecrire.corriger : ecrire.noter)(programmeId, seanceId, a).catch(erreurEnvoi)
   }
 
   // en quittant l'écran, en verrouillant le téléphone ou en fermant l'onglet : envoyer tout de suite ce qui attend
@@ -119,9 +129,11 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
     }
   }, [])
 
-  const lienRetour = depuisProgramme
-    ? <Link className="ec-retour" to="/espace/programme"><Fleche />Mon programme</Link>
-    : <Link className="ec-retour" to="/espace"><Fleche />Tableau de bord</Link>
+  const lienRetour = presentiel
+    ? <Link className="ec-retour" to={presentiel.retour}><Fleche />Programme {/^[aeiouyhàâéèêëîïôûü]/i.test(presentiel.prenom) ? 'd’' : 'de '}{presentiel.prenom}</Link>
+    : depuisProgramme
+      ? <Link className="ec-retour" to="/espace/programme"><Fleche />Mon programme</Link>
+      : <Link className="ec-retour" to="/espace"><Fleche />Tableau de bord</Link>
   const finirCorrection = () => { envoyer(); setEdition(false) }
   // séance déjà faite : on peut la rouvrir pour corriger ce qui a été noté
   const barreCorrection = avantDebut
@@ -140,11 +152,11 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
     clearTimeout(minuterie.current)
     enAttente.current = carteVide()
     setRefus('')
-    const effacement = effacerMaSeance(programmeId, seanceId)
+    const effacement = ecrire.effacer(programmeId, seanceId)
     effacement.catch(() => {})
     try {
       await Promise.race([effacement, new Promise((ok) => setTimeout(ok, 4000))])
-      naviguer(depuisProgramme ? '/espace/programme' : '/espace')
+      naviguer(retourVers)
     } catch (e) {
       setRefus(e?.code === 'permission-denied'
         ? 'La séance n’a pas pu être remise à zéro. Prévenez Marie.'
@@ -154,7 +166,7 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
   const recommencer = enCours && <Recommencer remettre={remettre} />
 
   // téléphone, un exercice à la fois : la croix en haut ; séance commencée, elle propose aussi de recommencer à zéro (22 novembre 2026)
-  const retourPetit = <Quitter vers={depuisProgramme ? '/espace/programme' : '/espace'} enCours={enCours} remettre={remettre} />
+  const retourPetit = <Quitter vers={retourVers} enCours={enCours} remettre={remettre} />
 
   if (!item) {
     return (
@@ -242,7 +254,7 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
       }
     }
     // plus de durée de séance (Marie, 29 novembre 2026)
-    terminerSeance(programmeId, seanceId, { ...fin, ...(course ? sortie : {}), series: toutes, notes, blocs }).catch(erreurEnvoi)
+    ecrire.terminer(programmeId, seanceId, { ...fin, ...(course ? sortie : {}), series: toutes, notes, blocs }).catch(erreurEnvoi)
   }
 
   const infos = [
@@ -276,7 +288,7 @@ function EcranSeance({ programmeId, seanceId, programmes, seances }) {
         <div className="ec-s2">
           {!galerie && <p className="ec-s2-surtitre">{surtitre} · {titre}</p>}
           {galerie && (
-            <EnteteOrdi titre={titre} sousTitre={surtitre} lienRetour={depuisProgramme ? '/espace/programme' : '/espace'} bloc={bloc} blocs={listeBlocs} prog={prog} etape={ici}
+            <EnteteOrdi titre={titre} sousTitre={surtitre} lienRetour={retourVers} bloc={bloc} blocs={listeBlocs} prog={prog} etape={ici}
               aller={aller} finir={() => aller(nb)} lecture={verrou} />
           )}
           {galerie && !(!bloc && termine.current) && barreCorrection}

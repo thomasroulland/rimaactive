@@ -678,3 +678,14 @@ export function ecouterModelesProgramme(rappel, erreur) {
   return ecouterModeles((liste) => rappel(sansBrouillons(liste).filter((m) => m.genre !== 'seance')), erreur)
 }
 
+
+// « Noter en présentiel » (1er décembre 2026) : Marie écrit la séance d'un coaché par la fonction serveur, qui vérifie
+// qu'elle est bien la coach (les règles Firestore ne laissent écrire une séance faite qu'à son coaché).
+export async function ecrirePresentiel(client, programmeId, seanceId, action, donnees) {
+  const { statut, donnees: d } = await appelerApi('/api/seance-presentiel', { client, programme: programmeId, seance: seanceId, action, donnees })
+  if (statut >= 300) {
+    const e = new Error(d?.code ?? 'serveur')
+    e.code = statut === 409 || statut === 403 ? 'permission-denied' : (d?.code ?? 'serveur')
+    throw e
+  }
+}

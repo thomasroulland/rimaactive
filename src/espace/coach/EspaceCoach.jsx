@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import SeancePresentiel from './SeancePresentiel.jsx'
 import ProgrammesCoach from './ProgrammesCoach.jsx'
 import MesCoaches from './MesCoaches.jsx'
 import Exercices from './Exercices.jsx'
@@ -40,6 +41,7 @@ export default function EspaceCoach({ profil }) {
           <Route path="photos" element={<Photos />} />
           <Route path="messages" element={<Navigate to=".." replace />} />
           <Route path="notes" element={<Notes />} />
+          <Route path="seance/:programmeId/:seanceId" element={<SeancePresentiel />} />
           <Route path="mesures" element={<Navigate to="../stats" replace />} />
         </Route>
         <Route path="*" element={<Navigate to="/espace/coach" replace />} />

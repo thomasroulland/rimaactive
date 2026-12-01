@@ -2563,3 +2563,7 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .sf-tours thead th { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gris-chaud); }
 .sf-tours tbody th { font-weight: 700; color: var(--gris-chaud); width: 60px; }
 .sf-tours td { font-weight: 800; font-variant-numeric: tabular-nums; }
+/* « Noter en présentiel » (1er décembre 2026) : bouton jaune avant « Enregistrer comme modèle » */
+.page-seance__presentiel { background: var(--jaune); border-color: var(--jaune); text-decoration: none; }
+.page-seance__presentiel + .page-seance__modele { margin-left: 8px; }
+.seance-presentiel { margin-top: 8px; }
