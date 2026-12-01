@@ -2515,7 +2515,7 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .sc__case.est-faite:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
 .sc__case.est-manquee .sc__etat { border-color: #ff4a1c; }
 .sc__case.est-manquee > span { color: #c7330d; }
-.sc__alerte { margin: 0; padding: 9px 12px; border-radius: 10px; background: #ffe4db; color: #a3290a; font-size: 14px; font-weight: 700; }
+.sc__alerte { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 0; padding: 9px 12px; border-radius: 10px; background: #ffe4db; color: #a3290a; font-size: 14px; font-weight: 700; }
 .sc__alerte.est-jaune { background: #fcefc4; color: var(--encre); }
 /* calendrier en petit : des points */
 .cal3--points .cal3__jour { min-height: 48px; }
@@ -2531,3 +2531,20 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 /* Échauffement : la case « Objectif » sur toute la largeur, quelques lignes (30 novembre 2026) */
 .es2__seance .espace-params--seance .espace-param--objectif { grid-column: 1 / -1; }
 .es2__seance .espace-params--seance .espace-param--objectif textarea.champ { min-height: 96px; resize: vertical; }
+
+/* ---------- Étape 3 : ligne « semaine d'avant », remplacer un exercice (30 novembre 2026) ---------- */
+.es2-avant { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 16px 10px 70px; padding: 7px 12px; border-radius: 10px; background: #f7f5f1; font-size: 13px; font-weight: 600; color: var(--gris-chaud); }
+.es2-avant b { color: var(--encre); font-weight: 800; }
+.es2-avant .es2-avant__bas { color: #c2370f; }
+.es2-avant i { margin-left: auto; color: var(--encre); }
+@media (max-width: 700px) { .es2-avant { margin-left: 10px; margin-right: 10px; } .es2-avant i { margin-left: 0; } }
+.es2-opt__remplacer { justify-self: end; min-height: 36px; padding: 0 14px; border: 1px solid var(--filet); border-radius: 999px; background: #fff; font: 700 14px/1 var(--font-sans); color: var(--encre); cursor: pointer; }
+.es2-opt__remplacer:hover { border-color: var(--encre); }
+.es2-remplacer { width: min(720px, calc(100vw - 32px)); display: grid; gap: 12px; }
+.es2-remplacer__banque { max-height: 60vh; overflow: auto; }
+.es2-remplacer__choix { flex-wrap: wrap; align-items: center; }
+.sc__bloc { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--encre); color: #fff; font: 700 14px/1 var(--font-sans); cursor: pointer; }
+.sc__bloc:hover { background: #2b2926; }
+.sc__bloc:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
+.sc-bloc { width: min(520px, calc(100vw - 32px)); }
+.es2-remplacer__banque #choix-titre, .es2-remplacer__banque .espace-choix__poignee { display: none; }

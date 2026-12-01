@@ -35,7 +35,7 @@ export function faitSemaineAvant({ programme, programmes, seances, s, se }) {
   const precedents = (avant.seance.blocs ?? []).filter((b) => estEnSeries(b.format)).flatMap((b) => b.elements ?? [])
   const actuels = (programme.semaines[s].seances[se].blocs ?? []).filter((b) => estEnSeries(b.format)).flatMap((b) => b.elements ?? [])
   for (const el of actuels) {
-    const prec = precedents.find((p) => (el.exoId && p.exoId === el.exoId) || (!el.exoId && p.nom === el.nom))
+    const prec = precedents.find((p) => el.exoId && p.exoId === el.exoId) ?? precedents.find((p) => p.nom && p.nom === el.nom)
     const lignes = (sf.series?.[prec?.id] ?? []).filter((l) => l && l.fait !== false)
     if (!prec || lignes.length === 0) continue
     const [series, mesure, charge] = casesExercice(prec, lignes)

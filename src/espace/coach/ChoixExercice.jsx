@@ -16,7 +16,7 @@ const VIDE = { nom: '', categorie: '', materiel: '', consignes: '' }
 // Glisser un exercice depuis la banque vers un bloc (EditeurSeance lit ce type de donnée au dépôt)
 export const TYPE_GLISSE = 'application/x-rimaactive-exercice'
 
-export default function ChoixExercice({ exercices, ajouter, laterale = false }) {
+export default function ChoixExercice({ exercices, ajouter, laterale = false, action = 'Ajouter' }) {
   const [recherche, setRecherche] = useState('')
   const [partie, setPartie] = useState('Tout')
   const [categorie, setCategorie] = useState('Toutes')
@@ -90,7 +90,7 @@ export default function ChoixExercice({ exercices, ajouter, laterale = false }) 
               <MaterielPicto materiel={e.materiel} />
               {/* sur téléphone, on ne peut pas glisser : le « + » ajoute l'exercice au dernier bloc (accord de Thomas, 18 novembre 2026) */}
               <button type="button" className="bouton bouton--secondaire bouton--compact espace-choix__ajout" onClick={() => ajouter(e)}>
-                Ajouter<span className="sr-only"> {e.nom} à la séance</span>
+                {action}<span className="sr-only"> {e.nom}{action === 'Ajouter' ? ' à la séance' : ''}</span>
               </button>
               <span className="espace-choix__poignee" aria-hidden="true"><svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor"><circle cx="2" cy="2" r="1.5" /><circle cx="8" cy="2" r="1.5" /><circle cx="2" cy="8" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="2" cy="14" r="1.5" /><circle cx="8" cy="14" r="1.5" /></svg></span>
             </li>

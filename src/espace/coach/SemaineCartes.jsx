@@ -1,6 +1,13 @@
 // Fiche du coaché, option A (30 novembre 2026, choix de Marie) : « Cette semaine » et « Semaine passée » en cartes.
 // Une case par séance : faite (noir, jour et RPE ; clic : son détail) ou à faire (pointillé).
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { enregistrerProgramme, nouvelIdProgramme } from '../depots.js'
 import { ecartJours, lundiDe } from '../donnees/calculs.js'
+import { creerBlocSuivant, proposerBlocSuivant } from '../donnees/programme.js'
+import { messageErreur } from '../erreurs.js'
+import { lundisAutour } from './GestionProgramme.jsx'
+import { libelleLundi } from './CreationProgramme.jsx'
 import { dateSeance } from '../donnees/progression.js'
 import { rpeTropHaut, seancesDeSemaine } from '../donnees/semaineCoache.js'
 
@@ -46,9 +53,58 @@ function Carte({ titre, semaine, children }) {
   )
 }
 
-export default function SemaineCartes({ programme, seances, semaine, ouvrir }) {
+// « Préparer le bloc suivant » (étape 3, 30 novembre 2026) : une seule semaine, la dernière du bloc, recopiée ; en brouillon
+function PreparerBloc({ programme, uid, prenom, fermer }) {
+  const ref = useRef(null)
+  const navigate = useNavigate()
+  const [champs, setChamps] = useState(() => proposerBlocSuivant(programme))
+  const [envoi, setEnvoi] = useState(false)
+  const [erreur, setErreur] = useState('')
+  useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal() }, [])
+  const creer = async () => {
+    setEnvoi(true); setErreur('')
+    try {
+      const id = nouvelIdProgramme()
+      await enregistrerProgramme({ id, ...creerBlocSuivant(programme, { nom: champs.nom.trim(), debut: champs.debut }) }, { creation: true })
+      navigate(`/espace/coach/clients/${uid}/programme?programme=${id}`)
+    } catch (e) { setErreur(messageErreur(e.code)); setEnvoi(false) }
+  }
+  return (
+    <dialog ref={ref} className="espace-dialogue sc-bloc" aria-labelledby="bloc-titre" onClose={fermer}>
+      <div className="espace-formulaire">
+        <h2 id="bloc-titre" className="titre titre--tuile">Préparer le bloc suivant{prenom ? ` ${/^[aeiouyhàâéèêëîïôûü]/i.test(prenom) ? 'd’' : 'de '}${prenom}` : ''}</h2>
+        <p className="espace-aide">Le bloc commence avec une semaine : la dernière de ce bloc, recopiée. Vous l’ajustez, puis vous dupliquez semaine après semaine. {prenom || 'La personne'} ne le voit qu’une fois envoyé.</p>
+        <div className="champ-groupe">
+          <label htmlFor="bloc-nom">Nom</label>
+          <input id="bloc-nom" className="champ" value={champs.nom} onChange={(e) => setChamps({ ...champs, nom: e.target.value })} />
+        </div>
+        <div className="champ-groupe">
+          <label htmlFor="bloc-debut">Début (un lundi)</label>
+          <select id="bloc-debut" className="champ" value={champs.debut} onChange={(e) => setChamps({ ...champs, debut: e.target.value })}>
+            {lundisAutour(champs.debut).map((l) => <option key={l} value={l}>{libelleLundi(l)}</option>)}
+          </select>
+        </div>
+        <p className="espace-message espace-message--erreur" role="alert">{erreur}</p>
+        <div className="espace-actions">
+          <button type="button" className="bouton bouton--principal" disabled={envoi || !champs.nom.trim()} onClick={creer}>{envoi ? 'Création…' : 'Créer le bloc'}</button>
+          <button type="button" className="bouton bouton--secondaire" onClick={() => ref.current?.close()}>Annuler</button>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+export default function SemaineCartes({ programme, seances, semaine, ouvrir, uid, prenom }) {
+  const [bloc, setBloc] = useState(false)
   if (!programme || !semaine) return null
-  const alerte = semaine.alerte && <p className={`sc__alerte${/prévoyez/.test(semaine.alerte) ? ' est-jaune' : ''}`}>{semaine.alerte}</p>
+  const aPrevoir = /prévoyez/.test(semaine.alerte ?? '')
+  const alerte = semaine.alerte && (
+    <div className={`sc__alerte${aPrevoir ? ' est-jaune' : ''}`}>
+      <span>{semaine.alerte}</span>
+      {aPrevoir && uid && <button type="button" className="sc__bloc" onClick={() => setBloc(true)}>Préparer le bloc suivant</button>}
+      {bloc && <PreparerBloc programme={programme} uid={uid} prenom={prenom} fermer={() => setBloc(false)} />}
+    </div>
+  )
   const enCours = semaine.semaine >= 1 && !semaine.fini ? seancesDeSemaine(programme, seances, semaine.semaine) : null
   const nPassee = semaine.fini ? semaine.nbSemaines : semaine.semaine - 1
   const passee = nPassee >= 1 ? seancesDeSemaine(programme, seances, nPassee) : null

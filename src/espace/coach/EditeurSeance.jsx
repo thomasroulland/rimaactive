@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { enIntervalles, estEnSeries, resumeFormat } from '../donnees/seances.js'
 import { LETTRES, NOM_BLOC_MAX, nomBloc } from '../donnees/programme.js'
 import useReglages from './useReglages.js'
@@ -65,7 +65,7 @@ const IDEES_NOMS = ['Échauffement', 'Force', 'Cardio', 'Gainage', 'Mobilité', 
 // Éditeur d'une séance (maquette B de Thomas, 15 novembre 2026) : la banque d'exercices à gauche, la séance à droite,
 // un exercice par ligne (séries, reps, charge, repos), le reste dans « ⋯ », des blocs que l'on peut renommer.
 // `verrou` : séance faite, tout est en lecture seule.
-export default function EditeurSeance({ seance, numero, semaine, verrou, attente, exercices, rm, majSeance, majBloc, majElement, retirer, ajouter, ajouterBloc, supprimerBloc, deplacerBloc, deplacerElement }) {
+export default function EditeurSeance({ seance, numero, semaine, verrou, attente, exercices, rm, avant = null, nbSemaines = 1, remplacer, majSeance, majBloc, majElement, retirer, ajouter, ajouterBloc, supprimerBloc, deplacerBloc, deplacerElement }) {
   const ids = (cle) => `se-${seance.id}-${cle}`
   const blocs = seance.blocs ?? []
   const lettres = blocs.map((b) => b.lettre)
@@ -77,6 +77,7 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
   const [placeBloc, setPlaceBloc] = useState(null)
   // glisser un exercice dans son bloc pour changer l'ordre (20 novembre 2026) : { bi, ei } tenu, et { bi, ei } où il tomberait
   const [exoTenu, setExoTenu] = useState(null)
+  const [aRemplacer, setARemplacer] = useState(null) // exercice à remplacer (étape 3)
   const [placeExo, setPlaceExo] = useState(null)
   const finExo = () => { setExoTenu(null); setPlaceExo(null) }
   const glisserExo = (bi, ei) => ({
@@ -252,6 +253,7 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
                     {(b.elements ?? []).map((el, ei) => (
                       <LigneExo key={el.id} element={el} code={`${b.lettre}${ei + 1}`} series={estEnSeries(b.format)} activite={estActivite(b.format)} verrou={verrou} rm={rm}
                         maj={(cle, v) => majElement(bi, ei, cle, v)} retirer={() => retirer(el)}
+                        avant={avant?.get(el.id)} remplacer={remplacer && !verrou ? () => setARemplacer(el) : null}
                         materiel={el.materiel || (exercices ?? []).find((x) => x.id === el.exoId)?.materiel}
                         parMain={chargeParMainEl({ ...((exercices ?? []).find((x) => x.id === el.exoId) ?? {}), ...el, materiel: el.materiel || (exercices ?? []).find((x) => x.id === el.exoId)?.materiel })}
                         nbDansBloc={(b.elements ?? []).length} monter={ei > 0 ? () => deplacerElement?.(bi, ei, ei - 1) : null}
@@ -289,7 +291,57 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
           <ChoixExercice exercices={exercices} ajouter={(exo) => ajouter(dernier, exo)} laterale />
         </aside>
       )}
+      {aRemplacer && (
+        <DialogueRemplacer element={aRemplacer} exercices={exercices} nbSemaines={nbSemaines} fermer={() => setARemplacer(null)}
+          valider={(exo, partout) => { remplacer(aRemplacer, exo, partout); setARemplacer(null) }} />
+      )}
     </div>
+  )
+}
+
+// « Semaine 2 : 4 × 8 · 65 kg · RPE 8 », en rouge ce qui est en dessous du programmé (RPE : au-dessus)
+function LigneAvant({ avant: a }) {
+  const v = (x, rouge) => <span className={rouge ? 'es2-avant__bas' : undefined}>{x}</span>
+  const morceaux = [
+    a.series.v && a.mesure.v ? <>{v(a.series.v, a.series.bas)} × {v(a.mesure.v, a.mesure.bas)}</> : a.mesure.v ? v(a.mesure.v, a.mesure.bas) : a.series.v ? <>{v(a.series.v, a.series.bas)} séries</> : null,
+    a.charge.v ? <>{v(String(a.charge.v).replace(".", ","), a.charge.bas)} kg</> : null,
+    a.rpe.v ? <>RPE {v(a.rpe.v, a.rpe.haut)}</> : null,
+  ].filter(Boolean)
+  return (
+    <p className="es2-avant">
+      <span>{a.libelle} :</span>
+      <b>{morceaux.map((m, i) => <span key={i}>{i > 0 && ' · '}{m}</span>)}</b>
+      {a.note && <i>« {a.note} »</i>}
+    </p>
+  )
+}
+
+// Remplacer un exercice (étape 3) : choisir dans la banque, puis dans cette séance ou dans toutes les semaines
+function DialogueRemplacer({ element, exercices, nbSemaines, fermer, valider }) {
+  const ref = useRef(null)
+  const [exo, setExo] = useState(null)
+  useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal() }, [])
+  return (
+    <dialog ref={ref} className="espace-dialogue es2-remplacer" aria-labelledby="remplacer-titre" onClose={fermer}>
+      <h2 id="remplacer-titre" className="espace-sous-titre">Remplacer « {element.nom} »</h2>
+      {!exo ? (
+        <>
+          <p className="espace-aide">Choisissez le nouvel exercice. Séries, répétitions, charge, RPE, tempo et repos sont gardés.</p>
+          <div className="es2-remplacer__banque"><ChoixExercice exercices={exercices} ajouter={setExo} action="Choisir" /></div>
+          <p className="espace-actions"><button type="button" className="bouton bouton--secondaire" onClick={() => ref.current?.close()}>Annuler</button></p>
+        </>
+      ) : (
+        <>
+          <p className="espace-texte">« {element.nom} » → <strong>« {exo.nom} »</strong></p>
+          <p className="espace-aide">Les séances déjà faites ne changent pas.</p>
+          <p className="espace-actions es2-remplacer__choix">
+            {nbSemaines > 1 && <button type="button" className="bouton bouton--principal" onClick={() => valider(exo, true)}>Dans toutes les semaines</button>}
+            <button type="button" className={`bouton ${nbSemaines > 1 ? 'bouton--secondaire' : 'bouton--principal'}`} onClick={() => valider(exo, false)}>Dans cette séance</button>
+            <button type="button" className="lien-souligne" onClick={() => setExo(null)}>Choisir un autre exercice</button>
+          </p>
+        </>
+      )}
+    </dialog>
   )
 }
 
@@ -337,7 +389,7 @@ function EnteteBloc({ bloc, verrou, renommer, idTitre }) {
 // Un exercice sur une ligne : séries, reps, charge, RPE et tempo visibles (18 novembre 2026), le commentaire juste en dessous ;
 // « ⋯ » garde le % du 1RM et « Retirer » (« se mesure en » est sur la ligne depuis le 25 novembre 2026). Repos par exercice revenu le 22 novembre 2026 ; plus de RPE de la semaine en exemple
 // (il se juge sur le ressenti global de fin de séance). Haltères : la charge est celle d'un haltère, « par main ».
-function LigneExo({ element: el, code, series, activite, verrou, rm, maj, retirer, photo, parMain, materiel, nbDansBloc, monter, descendre, tenu, depot, prendre, lacher, onDragOver, onDrop }) {
+function LigneExo({ element: el, code, series, activite, verrou, rm, maj, retirer, avant, remplacer, photo, parMain, materiel, nbDansBloc, monter, descendre, tenu, depot, prendre, lacher, onDragOver, onDrop }) {
   const [plus, setPlus] = useState(false)
   const id = (cle) => `el-${el.id}-${cle}`
   const calculee = chargeIndicative(el.nom, el.pct, rm)
@@ -398,6 +450,8 @@ function LigneExo({ element: el, code, series, activite, verrou, rm, maj, retire
         <label className="sr-only" htmlFor={id('commentaire')}>Commentaire pour cet exercice ({code} {el.nom})</label>
         <input id={id('commentaire')} className="es2-note" autoComplete="off" placeholder="Commentaire pour cet exercice" value={el.commentaire ?? ''} onChange={(e) => maj('commentaire', e.target.value)} />
       </div>
+      {/* ce que la personne a fait la semaine d'avant sur cet exercice (étape 3, 30 novembre 2026) ; en rouge, en dessous du programmé */}
+      {avant && <LigneAvant avant={avant} />}
       {plus && (
         <div className="es2-opt">
           <div className="es2-opt__grille">
@@ -411,6 +465,7 @@ function LigneExo({ element: el, code, series, activite, verrou, rm, maj, retire
               <button type="button" disabled={!descendre} onClick={() => descendre?.()}>↓ Descendre</button>
             </div>
           )}
+          {remplacer && <button type="button" className="es2-opt__remplacer" onClick={remplacer}>Remplacer {el.nom}…</button>}
           {!verrou && <button type="button" className="es2-opt__retirer" onClick={retirer}>Retirer {el.nom} de la séance</button>}
         </div>
       )}

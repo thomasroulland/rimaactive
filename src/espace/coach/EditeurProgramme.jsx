@@ -9,7 +9,7 @@ import {
 } from '../depots.js'
 import {
   nouveauProgramme, dupliquerSemaine, semaineVide, nouvelleSemaine, nouvelleSeance, ajouterAuBloc, ajouterBlocVide, deplacerBloc, deplacerElement, supprimerBloc, sansBlocsVides, retirerElement,
-  garderSeancesFaites, ordreProgrammes, rafraichirExercices, dupliquerSeance, deplacerSeance, reglerNbSemaines, semaineEnCours, appliquerModele, versModele,
+  garderSeancesFaites, remplacerExercice, ordreProgrammes, rafraichirExercices, dupliquerSeance, deplacerSeance, reglerNbSemaines, semaineEnCours, appliquerModele, versModele,
 } from '../donnees/programme.js'
 import { ajoutJours, aujourdhuiIso, dateLongue, lundiDe } from '../donnees/calculs.js'
 import { nomType } from '../donnees/reglages.js'
@@ -25,6 +25,7 @@ import Confirmation from './Confirmation.jsx'
 import GestionProgramme, { lundisAutour } from './GestionProgramme.jsx'
 import useGardeSortie from './useGardeSortie.js'
 import { nbChangements } from '../donnees/brouillon.js'
+import { faitSemaineAvant } from '../donnees/semaineAvant.js'
 
 const MAX_SEMAINES = 12
 const Fleche = () => (
@@ -44,7 +45,7 @@ export default function EditeurProgramme() {
   const { uid, modeleId } = useParams()
   const modele = Boolean(modeleId) // mode « modèle » : /espace/coach/modeles/:modeleId (maquette coach)
   const [params, setParams] = useSearchParams()
-  const { client } = useCoache() ?? { client: { prenom: '', nom: '' } }
+  const { client, seances: seancesClient } = useCoache() ?? { client: { prenom: '', nom: '' }, seances: [] }
   const [programmes, setProgrammes] = useState(null)
   const [exercices, setExercices] = useState(null)
   const [prog, setProg] = useState(null)
@@ -685,6 +686,14 @@ export default function EditeurProgramme() {
                   : (
               <EditeurSeance seance={seance} numero={seIdx + 1} semaine={semIdx + 1} verrou={estVerrou(seance.id)} attente={verrous === null} exercices={exercices} rm={modele ? undefined : client?.rm}
                 majSeance={majSeance} majBloc={majBloc} majElement={majElement}
+                avant={modele ? null : faitSemaineAvant({ programme: prog, programmes, seances: seancesClient, s: semIdx, se: seIdx })}
+                nbSemaines={prog.semaines.length}
+                remplacer={(el, exo, partout) => {
+                  if (verrous === null) { setErreur('Vérification des séances déjà faites en cours : réessayez dans un instant.'); return }
+                  const { n } = remplacerExercice(prog, el, exo, partout ? null : { s: semIdx, se: seIdx }, verrous)
+                  changer((p) => remplacerExercice(p, el, exo, partout ? null : { s: semIdx, se: seIdx }, verrous).programme)
+                  setMessage(`« ${el.nom} » remplacé par « ${exo.nom} »${partout ? ` (${n} fois)` : ''}.`)
+                }}
                 retirer={(el) => { changer((p) => retirerElement(p, { s: semIdx, se: seIdx }, el.id)); setMessage(`« ${el.nom} » retiré de la séance.`) }}
                 supprimerBloc={(blocId, nom) => { changer((p) => supprimerBloc(p, { s: semIdx, se: seIdx }, blocId)); setMessage(`${nom} supprimé.`) }}
                 ajouterBloc={() => changer((p) => ajouterBlocVide(p, { s: semIdx, se: seIdx }))}

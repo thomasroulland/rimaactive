@@ -236,7 +236,7 @@ function Calendrier3Semaines({ programme = null, semaine = null, mesures = [], p
 
   return (
     <div className="ens-gauche">
-    <SemaineCartes programme={programme} seances={seances} semaine={semaine} ouvrir={setChoisi} />
+    <SemaineCartes programme={programme} seances={seances} semaine={semaine} ouvrir={setChoisi} uid={uid} prenom={client.prenom} />
     <section className="cal3 cal3--points" aria-labelledby="t-cal3">
       <div className="cal3__tete">
         <h2 id="t-cal3" className="espace-sous-titre">Calendrier</h2>
