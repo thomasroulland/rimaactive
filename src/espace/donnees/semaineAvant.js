@@ -13,8 +13,10 @@ function seanceAvant({ programme, programmes, s, se }) {
   let semaine = s - 1
   let libelle = `Semaine ${s}`
   if (s === 0) {
-    prog = (programmes ?? []).filter((p) => p.id !== programme.id && p.debut && programme.debut && p.debut < programme.debut)
-      .reduce((m, p) => (!m || p.debut > m.debut ? p : m), null)
+    // le bloc d'avant : publié de préférence (pas une copie restée en brouillon)
+    const avant = (programmes ?? []).filter((p) => p.id !== programme.id && p.debut && programme.debut && p.debut < programme.debut)
+    const plusRecent = (liste) => liste.reduce((m, p) => (!m || p.debut > m.debut ? p : m), null)
+    prog = plusRecent(avant.filter((p) => p.statut === 'publié')) ?? plusRecent(avant)
     if (!prog?.semaines?.length) return null
     semaine = prog.semaines.length - 1
     libelle = `Bloc précédent, semaine ${semaine + 1}`

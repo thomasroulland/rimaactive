@@ -288,7 +288,8 @@ export function garderSeancesFaites(local, serveur, faites) {
 
 // Copie complète d'un programme, en brouillon, avec de nouveaux identifiants partout (13 novembre 2026)
 export function dupliquerProgramme(programme, { nom, debut }) {
-  const { id, majLe, ...reste } = structuredClone(programme) // eslint-disable-line no-unused-vars
+  // sans les marqueurs de notification : la copie publiée doit prévenir le coaché (« Votre programme est prêt ! »)
+  const { id, majLe, notifieLe, notifModifLe, ...reste } = structuredClone(programme) // eslint-disable-line no-unused-vars
   return { ...reste, nom, debut, statut: 'brouillon', semaines: (reste.semaines ?? []).map(copierSemaine) }
 }
 
@@ -366,11 +367,13 @@ export function remplacerExercice(programme, ancien, exo, ou, verrous) {
     if ((ou && (ou.s !== s || ou.se !== se)) || verrous?.has(x.id)) return
     for (const b of x.blocs ?? []) {
       for (const e of b.elements ?? []) {
-        if (!(ancien.exoId ? e.exoId === ancien.exoId : e.nom === ancien.nom)) continue
+        const meme = ou ? e.id === ancien.id : (ancien.exoId ? e.exoId === ancien.exoId : e.nom === ancien.nom)
+        if (!meme) continue
         Object.assign(e, {
           exoId: exo.id, nom: exo.nom, consignes: exo.consignes ?? '', materiel: exo.materiel ?? '', halteres: exo.halteres ?? '',
           muscles: [...(exo.muscles ?? [])], musclesSecondaires: [...(exo.musclesSecondaires ?? [])], photos: [...(exo.photos ?? [])],
           lateralites: [...(exo.lateralites ?? [])], lateralite: '',
+          mesure: ['duree', 'distance'].includes(exo.mesure) ? exo.mesure : '',
         })
         n += 1
       }
@@ -383,14 +386,14 @@ export function remplacerExercice(programme, ancien, exo, ou, verrous) {
 export function proposerBlocSuivant(programme) {
   const nom = String(programme.nom ?? '').trim()
   const m = /^(.*\bbloc\s*)(\d+)\s*$/i.exec(nom)
-  const d = new Date(`${programme.debut}T12:00:00Z`)
+  const d = new Date(`${/^\d{4}-\d{2}-\d{2}$/.test(programme.debut ?? '') ? programme.debut : new Date().toISOString().slice(0, 10)}T12:00:00Z`)
   d.setUTCDate(d.getUTCDate() + (programme.semaines?.length ?? 0) * 7)
   return { nom: m ? `${m[1]}${Number(m[2]) + 1}` : `${nom || 'Programme'} - suite`, debut: d.toISOString().slice(0, 10) }
 }
 
 // Le nouveau bloc, en brouillon, commence avec une seule semaine : la dernière du bloc, recopiée (Marie ajuste puis duplique)
 export function creerBlocSuivant(programme, { nom, debut }) {
-  const { id, majLe, publieLe, ...reste } = structuredClone(programme) // eslint-disable-line no-unused-vars
+  const { id, majLe, notifieLe, notifModifLe, ...reste } = structuredClone(programme) // eslint-disable-line no-unused-vars
   const derniere = reste.semaines?.[reste.semaines.length - 1]
   return { ...reste, nom, debut, statut: 'brouillon', semaines: derniere ? [copierSemaine(derniere)] : [] }
 }

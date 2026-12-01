@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useId } from 'react'
 import useReglages from './useReglages.js'
 import ChoixAvecAjout from './ChoixAvecAjout.jsx'
 import MaterielPicto from './MaterielPicto.jsx'
@@ -17,6 +17,7 @@ const VIDE = { nom: '', categorie: '', materiel: '', consignes: '' }
 export const TYPE_GLISSE = 'application/x-rimaactive-exercice'
 
 export default function ChoixExercice({ exercices, ajouter, laterale = false, action = 'Ajouter' }) {
+  const u = useId()
   const [recherche, setRecherche] = useState('')
   const [partie, setPartie] = useState('Tout')
   const [categorie, setCategorie] = useState('Toutes')
@@ -54,23 +55,23 @@ export default function ChoixExercice({ exercices, ajouter, laterale = false, ac
   const champ = (cle) => ({ value: nouvel[cle], onChange: (e) => { setNouvel({ ...nouvel, [cle]: e.target.value }); setErreur('') } })
 
   return (
-    <section className={`espace-carte espace-choix${laterale ? ' espace-choix--lateral' : ''}`} aria-labelledby="choix-titre">
+    <section className={`espace-carte espace-choix${laterale ? ' espace-choix--lateral' : ''}`} aria-labelledby={`${u}choix-titre`}>
       <div className="espace-choix__tete">
-        <h2 id="choix-titre" className="espace-sous-titre"><span className="choix-titre--souris">Glisser un exercice</span><span className="choix-titre--doigt">Ajouter un exercice</span></h2>
+        <h2 id={`${u}choix-titre`} className="espace-sous-titre"><span className="choix-titre--souris">Glisser un exercice</span><span className="choix-titre--doigt">Ajouter un exercice</span></h2>
       </div>
       <div className="champ-groupe">
-        <label htmlFor="choix-recherche">Rechercher dans ma banque</label>
-        <input id="choix-recherche" className="champ" type="search" autoComplete="off" placeholder="Nom, muscle, matériel…"
+        <label htmlFor={`${u}choix-recherche`}>Rechercher dans ma banque</label>
+        <input id={`${u}choix-recherche`} className="champ" type="search" autoComplete="off" placeholder="Nom, muscle, matériel…"
           value={recherche} onChange={(e) => setRecherche(e.target.value)} />
       </div>
       {/* filtres en trois menus compacts sur une ligne (choix de Thomas, 18 novembre 2026) : tout se voit d'un coup,
           le filtre choisi reste écrit dans son bouton, la croix l'enlève */}
       <div className="choix-filtres" role="group" aria-label="Filtrer la banque">
-        <MenuFiltre id="choix-f-partie" nom="Partie" valeur={partie} tous="Tout" options={reglages.parties}
+        <MenuFiltre id={`${u}choix-f-partie`} nom="Partie" valeur={partie} tous="Tout" options={reglages.parties}
           changer={(v) => { setPartie(v); setCategorie('Toutes') }} />
-        <MenuFiltre id="choix-f-cat" nom="Catégorie" valeur={categorie} tous="Toutes"
+        <MenuFiltre id={`${u}choix-f-cat`} nom="Catégorie" valeur={categorie} tous="Toutes"
           options={reglages.categories.filter((c) => partie === 'Tout' || partieDe(c, reglages) === partie)} changer={setCategorie} />
-        <MenuFiltre id="choix-f-mat" nom="Matériel" valeur={materiel} tous="Tous" options={reglages.materiels} changer={setMateriel} />
+        <MenuFiltre id={`${u}choix-f-mat`} nom="Matériel" valeur={materiel} tous="Tous" options={reglages.materiels} changer={setMateriel} />
       </div>
       {exercices === null && <p className="espace-texte" role="status">Chargement de la banque…</p>}
       {aucun && (
@@ -103,19 +104,19 @@ export default function ChoixExercice({ exercices, ajouter, laterale = false, ac
         <div className="espace-choix__corps">
         <div className="espace-choix__form">
           <div className="champ-groupe">
-            <label htmlFor="nx-nom">Nom</label>
-            <input id="nx-nom" className="champ" autoComplete="off" {...champ('nom')} aria-invalid={erreur ? true : undefined} aria-describedby={erreur ? 'nx-erreur' : undefined} />
+            <label htmlFor={`${u}nx-nom`}>Nom</label>
+            <input id={`${u}nx-nom`} className="champ" autoComplete="off" {...champ('nom')} aria-invalid={erreur ? true : undefined} aria-describedby={erreur ? `${u}nx-erreur` : undefined} />
           </div>
-          <ChoixAvecAjout id="nx-cat" label="Catégorie" cle="categories" liste={reglages.categories} libelleNouveau="Nouvelle catégorie"
+          <ChoixAvecAjout id={`${u}nx-cat`} label="Catégorie" cle="categories" liste={reglages.categories} libelleNouveau="Nouvelle catégorie"
             valeur={nouvel.categorie || reglages.categories[0] || ''} changer={(v) => setNouvel((n) => ({ ...n, categorie: v }))} />
-          <ChoixAvecAjout id="nx-mat" label="Matériel" cle="materiels" liste={reglages.materiels} libelleNouveau="Nouveau matériel"
+          <ChoixAvecAjout id={`${u}nx-mat`} label="Matériel" cle="materiels" liste={reglages.materiels} libelleNouveau="Nouveau matériel"
             valeur={nouvel.materiel || reglages.materiels[reglages.materiels.length - 1] || ''} changer={(v) => setNouvel((n) => ({ ...n, materiel: v }))} />
           <div className="champ-groupe espace-choix__large">
-            <label htmlFor="nx-cons">Consigne d’exécution</label>
-            <input id="nx-cons" className="champ" autoComplete="off" {...champ('consignes')} />
+            <label htmlFor={`${u}nx-cons`}>Consigne d’exécution</label>
+            <input id={`${u}nx-cons`} className="champ" autoComplete="off" {...champ('consignes')} />
           </div>
         </div>
-        {erreur && <p id="nx-erreur" className="espace-message espace-message--erreur" role="alert">{erreur}</p>}
+        {erreur && <p id={`${u}nx-erreur`} className="espace-message espace-message--erreur" role="alert">{erreur}</p>}
         <p className="espace-aide">Vous compléterez la fiche (photos, erreurs à éviter…) plus tard dans la banque.</p>
         <button type="button" className="bouton bouton--principal bouton--compact" onClick={creer} disabled={envoi}>
           {envoi ? 'Création…' : 'Créer et ajouter à la séance'}

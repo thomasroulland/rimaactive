@@ -34,6 +34,12 @@ describe('ligne « semaine d’avant »', () => {
     const m = faitSemaineAvant({ programme: suite, programmes: [prog, suite], seances: [sf2], s: 0, se: 0 })
     expect(m.get('e1')).toMatchObject({ libelle: 'Bloc précédent, semaine 2', series: { v: '1', bas: true }, mesure: { v: '6', bas: false }, charge: { v: '67,5', bas: false } })
   })
+  it('bloc précédent : le publié plutôt qu’une copie en brouillon', () => {
+    const copie = { ...structuredClone(prog), id: 'C', statut: 'brouillon', debut: '2026-11-23' }
+    const suite = { ...structuredClone(prog), id: 'Q', debut: '2026-11-30', semaines: [{ seances: [seance('q1', 'A', [el('g1', 'squat', 'Back squat')])] }] }
+    const sf2 = faite('y', 's2a', { f1: [{ fait: true, reps: '6', charge: '67,5', rpe: '8' }] })
+    expect(faitSemaineAvant({ programme: suite, programmes: [prog, copie, suite], seances: [sf2], s: 0, se: 0 }).get('g1')).toBeTruthy()
+  })
   it('séance retrouvée par son titre si les places changent', () => {
     const p = structuredClone(prog); p.semaines[1].seances.reverse()
     const sfB = faite('z', 's1b', { e3: [{ fait: true, reps: '8', charge: '65', rpe: '7' }] })
@@ -49,8 +55,12 @@ describe('remplacer un exercice', () => {
     expect(programme.semaines[0].seances[0].blocs[0].elements[0].nom).toBe('Back squat')
     expect(programme.semaines[1].seances[0].blocs[0].elements[0]).toMatchObject({ id: 'f1', exoId: 'presse', nom: 'Presse à cuisses', materiel: 'Machine', consignes: 'Dos collé', reps: '6', charge: '67,5', rpe: '8' })
   })
-  it('dans une seule séance', () => {
-    const { programme, n } = remplacerExercice(prog, { exoId: 'squat', nom: 'Back squat' }, exo, { s: 0, se: 0 }, new Set())
+  it('dans une seule séance : seulement la ligne choisie ; mesure de la nouvelle fiche', () => {
+    const { programme: g } = remplacerExercice(prog, prog.semaines[1].seances[0].blocs[0].elements[0], { id: 'gainage', nom: 'Gainage', mesure: 'duree' }, null, new Set())
+    expect(g.semaines[1].seances[0].blocs[0].elements[0].mesure).toBe('duree')
+    const p2 = structuredClone(prog); p2.semaines[0].seances[0].blocs[0].elements.push(el('e9', 'squat', 'Back squat'))
+    const { programme, n } = remplacerExercice(p2, { id: 'e1', exoId: 'squat', nom: 'Back squat' }, exo, { s: 0, se: 0 }, new Set())
+    expect(programme.semaines[0].seances[0].blocs[0].elements[2].nom).toBe('Back squat')
     expect(n).toBe(1)
     expect(programme.semaines[1].seances[0].blocs[0].elements[0].nom).toBe('Back squat')
   })
@@ -62,7 +72,9 @@ describe('bloc suivant', () => {
     expect(proposerBlocSuivant({ ...prog, nom: 'Force' }).nom).toBe('Force - suite')
   })
   it('une seule semaine : la dernière du bloc, recopiée, en brouillon', () => {
-    const b = creerBlocSuivant(prog, { nom: 'Bloc 2', debut: '2026-11-30' })
+    const b = creerBlocSuivant({ ...prog, notifieLe: 'x', notifModifLe: 'y' }, { nom: 'Bloc 2', debut: '2026-11-30' })
+    expect(b.notifieLe).toBeUndefined()
+    expect(b.notifModifLe).toBeUndefined()
     expect(b).toMatchObject({ nom: 'Bloc 2', debut: '2026-11-30', statut: 'brouillon' })
     expect(b.id).toBeUndefined()
     expect(b.semaines).toHaveLength(1)

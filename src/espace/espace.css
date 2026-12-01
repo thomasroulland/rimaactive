@@ -2547,4 +2547,4 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .sc__bloc:hover { background: #2b2926; }
 .sc__bloc:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
 .sc-bloc { width: min(520px, calc(100vw - 32px)); }
-.es2-remplacer__banque #choix-titre, .es2-remplacer__banque .espace-choix__poignee { display: none; }
+.es2-remplacer__banque .espace-choix h2, .es2-remplacer__banque .espace-choix__poignee { display: none; }
