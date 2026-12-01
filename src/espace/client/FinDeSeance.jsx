@@ -104,7 +104,7 @@ function Bravo({ records, tonnage, revoir }) {
         <div className="ec-ton">
           <p className="ec-ton__lab">Tonnage de la séance</p>
           <p className="ec-ton__chiffre">{milliers(tonnage.total)} kg</p>
-          {tonnage.ecart > 0 && <p className="ec-ton__ecart"><b>+{milliers(tonnage.ecart)} kg</b> depuis la dernière séance {tonnage.titre}</p>}
+          {tonnage.ecart > 0 && <p className="ec-ton__ecart"><b>+{milliers(tonnage.ecart)} kg</b> depuis la dernière séance</p>}
         </div>
       )}
       {records.length > 0 && (

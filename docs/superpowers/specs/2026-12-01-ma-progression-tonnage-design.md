@@ -16,7 +16,7 @@ soit parlant et que ça récompense.
 - Carte noire : plus de « — » ; un chiffre sans données affiche une phrase (« dès votre 2e séance »).
 
 ## Fin de séance (« Séance enregistrée »)
-- Encart noir « TONNAGE DE LA SÉANCE · 3 240 kg », puis seulement « +180 kg depuis la dernière séance A - Full body »
+- Encart noir « TONNAGE DE LA SÉANCE · 3 240 kg », puis seulement « +180 kg depuis la dernière séance » (sans le titre, Marie)
   (rien d'autre, pas de « soulevés au total »), puis le record, « Retour à l'accueil », « Revoir ma séance ».
 - La comparaison suit la séance d'une semaine à l'autre et d'un bloc à l'autre (duplication) : dernière séance terminée
   qui porte **le même titre**, avant celle-ci.
