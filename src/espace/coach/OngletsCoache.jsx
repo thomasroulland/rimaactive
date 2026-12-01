@@ -10,10 +10,10 @@ import { dateComplete, dateSeance, evolutionMesures } from '../donnees/progressi
 import { exercicesDe } from '../donnees/seances.js'
 import { effortParSemaine } from '../donnees/alertes.js'
 import { nouveauDepuis, semaineCoache } from '../donnees/semaineCoache.js'
+import { arrondi25, chargesMax } from '../donnees/chargesMax.js'
 import { aUneSuite } from '../donnees/programme.js'
 import { frNombre } from '../donnees/resume.js'
 import { records } from '../donnees/records.js'
-import { RM_SUIVIS } from '../donnees/banque.js'
 import { messageErreur } from '../erreurs.js'
 import { useCoache } from './EnteteCoache.jsx'
 import ChoixChiffres from './ChoixChiffres.jsx'
@@ -25,7 +25,6 @@ import PhotoStockee from './PhotoStockee.jsx'
 // Onglets de la fiche d'un coaché, d'après la maquette coach de Marie (13 novembre 2026).
 // Les données communes (coaché, programmes, séances) viennent de la page commune (useCoache).
 
-const RM = RM_SUIVIS
 const Carte = ({ titre, id, children, classe = '' }) => (
   <section className={`espace-carte fiche-carte ${classe}`} aria-labelledby={id}>
     <h2 id={id} className="fiche-carte__titre">{titre}</h2>
@@ -135,21 +134,29 @@ function SeancesEnCours({ prenom, programmes, seances }) {
   )
 }
 
-// Objectif et 1RM : affichés, modifiables sur place
+// Objectif et 1RM (1er décembre 2026) : les 1RM se calculent seuls d'après les séances (série de 1 à 5 répétitions,
+// arrondi à 2,5 kg) ; Marie peut corriger une valeur, qui compte jusqu'à ce qu'une séance plus récente donne mieux.
 function ProfilSportif({ client, uid }) {
-  const { majClient } = useCoache()
+  const { majClient, programmes, seances } = useCoache()
   const [edition, setEdition] = useState(false)
-  const [champs, setChamps] = useState({ objectif: client.objectif ?? '', rm: { ...(client.rm ?? {}) } })
+  const rms = [...chargesMax({ seances, programmes, manuel: client.chargesMax, ancien: client.rm }).entries()]
+    .sort((a, b) => a[1].nom.localeCompare(b[1].nom, 'fr'))
+  const [champs, setChamps] = useState(null)
   const [erreur, setErreur] = useState('')
-  const rmTxt = RM.filter((k) => client.rm?.[k]).map((k) => `${k} ${frNombre(client.rm[k])} kg`).join(' · ') || 'Non renseignés'
+  const ouvrir = () => { setChamps({ objectif: client.objectif ?? '', rm: Object.fromEntries(rms.map(([id, r]) => [id, frNombre(r.valeur)])), ajout: '', ajoutValeur: '' }); setErreur(''); setEdition(true) }
+  const exosConnus = [...exercicesDe(programmes ?? []).noms.entries()].filter(([id]) => !rms.some(([x]) => x === id)).sort((a, b) => a[1].localeCompare(b[1], 'fr'))
   async function enregistrer(e) {
     e.preventDefault()
-    const rm = {}
-    for (const k of RM) {
-      const v = parseFloat(String(champs.rm[k] ?? '').replace(',', '.'))
-      if (!Number.isNaN(v) && v > 0) rm[k] = v
+    const aujourdhui = aujourdhuiIso()
+    const corrections = { ...(client.chargesMax ?? {}) }
+    const lire = (v) => parseFloat(String(v ?? '').replace(',', '.'))
+    for (const [id, r] of rms) {
+      const v = lire(champs.rm[id])
+      if (!Number.isNaN(v) && v > 0 && arrondi25(v) !== r.valeur) corrections[id] = { valeur: arrondi25(v), date: aujourdhui }
     }
-    const maj = { objectif: champs.objectif.trim(), rm }
+    const va = lire(champs.ajoutValeur)
+    if (champs.ajout && !Number.isNaN(va) && va > 0) corrections[champs.ajout] = { valeur: arrondi25(va), date: aujourdhui }
+    const maj = { objectif: champs.objectif.trim(), chargesMax: corrections }
     try { await majProfilSportif(uid, maj); majClient(maj); setEdition(false) } catch (err) { setErreur(messageErreur(err.code)) }
   }
   if (!edition) {
@@ -158,8 +165,10 @@ function ProfilSportif({ client, uid }) {
         <h3 className="fiche-carte__sous">Objectif</h3>
         <p className="espace-aide">{client.objectif || 'Pas encore renseigné'}</p>
         <h3 className="fiche-carte__sous">1RM</h3>
-        <p className="espace-aide">{rmTxt}</p>
-        <button type="button" className="lien-souligne fiche-carte__modifier" onClick={() => setEdition(true)}>Modifier l’objectif et les 1RM</button>
+        {rms.length
+          ? <ul className="rm-liste">{rms.map(([id, r]) => <li key={id}><span>{r.nom}</span><b>{frNombre(r.valeur)} kg</b></li>)}</ul>
+          : <p className="espace-aide">Ils se calculeront dès une série de 5 répétitions ou moins.</p>}
+        <button type="button" className="lien-souligne fiche-carte__modifier" onClick={ouvrir}>Modifier l’objectif et les 1RM</button>
       </>
     )
   }
@@ -168,11 +177,23 @@ function ProfilSportif({ client, uid }) {
       <div className="champ-groupe"><label htmlFor="ps-obj">Objectif</label>
         <input id="ps-obj" className="champ" value={champs.objectif} onChange={(e) => setChamps({ ...champs, objectif: e.target.value })} placeholder="Ex. Reprendre la course sans douleur" /></div>
       <div className="profil-sportif__rm">
-        {RM.map((k) => (
-          <div key={k} className="champ-groupe"><label htmlFor={`ps-${k}`}>{k} (kg)</label>
-            <input id={`ps-${k}`} className="champ" inputMode="decimal" value={champs.rm[k] ?? ''} onChange={(e) => setChamps({ ...champs, rm: { ...champs.rm, [k]: e.target.value } })} /></div>
+        {rms.map(([id, r]) => (
+          <div key={id} className="champ-groupe"><label htmlFor={`ps-${id}`}>{r.nom} (kg)</label>
+            <input id={`ps-${id}`} className="champ" inputMode="decimal" value={champs.rm[id] ?? ''} onChange={(e) => setChamps({ ...champs, rm: { ...champs.rm, [id]: e.target.value } })} /></div>
         ))}
+        {exosConnus.length > 0 && (
+          <>
+            <div className="champ-groupe"><label htmlFor="ps-ajout">Ajouter un 1RM</label>
+              <select id="ps-ajout" className="champ" value={champs.ajout} onChange={(e) => setChamps({ ...champs, ajout: e.target.value })}>
+                <option value="">Choisir un exercice…</option>
+                {exosConnus.map(([id, nom]) => <option key={id} value={id}>{nom}</option>)}
+              </select></div>
+            {champs.ajout && <div className="champ-groupe"><label htmlFor="ps-ajout-v">1RM (kg)</label>
+              <input id="ps-ajout-v" className="champ" inputMode="decimal" value={champs.ajoutValeur} onChange={(e) => setChamps({ ...champs, ajoutValeur: e.target.value })} /></div>}
+          </>
+        )}
       </div>
+      <p className="espace-aide">Arrondi à 2,5 kg. Une séance plus récente avec une meilleure série mettra le 1RM à jour.</p>
       <p className="espace-message espace-message--erreur" role="alert">{erreur}</p>
       <div className="espace-actions">
         <button type="submit" className="bouton bouton--principal bouton--compact">Enregistrer</button>

@@ -2548,3 +2548,11 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .sc__bloc:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
 .sc-bloc { width: min(520px, calc(100vw - 32px)); }
 .es2-remplacer__banque .espace-choix h2, .es2-remplacer__banque .espace-choix__poignee { display: none; }
+/* 1RM calculés d'après les séances (1er décembre 2026) */
+.rm-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.rm-liste li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 9px; background: #f7f5f1; font-size: 14px; font-weight: 600; }
+.rm-liste b { font-weight: 800; }
+/* « 75 % de 77,5 kg » sous la case Charge (1er décembre 2026) ; « 1RM 77,5 kg » sous le nom */
+.es2-charge__pct { position: absolute; left: -24px; right: -24px; top: 100%; margin-top: 2px; text-align: center; font: 700 10.5px/1.2 var(--font-sans); color: var(--gris-chaud); white-space: nowrap; pointer-events: none; }
+.es2-rm { font-weight: 800; color: var(--encre); }
+@media (max-width: 700px) { .es2-charge__pct { position: static; display: block; white-space: normal; } }

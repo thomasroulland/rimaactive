@@ -26,6 +26,7 @@ import GestionProgramme, { lundisAutour } from './GestionProgramme.jsx'
 import useGardeSortie from './useGardeSortie.js'
 import { nbChangements } from '../donnees/brouillon.js'
 import { faitSemaineAvant } from '../donnees/semaineAvant.js'
+import { chargesMax } from '../donnees/chargesMax.js'
 
 const MAX_SEMAINES = 12
 const Fleche = () => (
@@ -684,7 +685,7 @@ export default function EditeurProgramme() {
                   ? <SeanceFaiteCoach seance={seance} sf={sf} prenom={client?.prenom} banque={exercices} rpeVise={semaine?.rpe} semaine={semIdx + 1} numero={seIdx + 1}
                     commenter={(texte) => commenterSeance(sf.id, texte).then(() => setMessage('Commentaire envoyé.')).catch((e) => setErreur(messageErreur(e.code)))} />
                   : (
-              <EditeurSeance seance={seance} numero={seIdx + 1} semaine={semIdx + 1} verrou={estVerrou(seance.id)} attente={verrous === null} exercices={exercices} rm={modele ? undefined : client?.rm}
+              <EditeurSeance seance={seance} numero={seIdx + 1} semaine={semIdx + 1} verrou={estVerrou(seance.id)} attente={verrous === null} exercices={exercices} rm={modele ? undefined : chargesMax({ seances: seancesClient, programmes, manuel: client?.chargesMax, ancien: client?.rm })}
                 majSeance={majSeance} majBloc={majBloc} majElement={majElement}
                 avant={modele ? null : faitSemaineAvant({ programme: prog, programmes, seances: seancesClient, s: semIdx, se: seIdx })}
                 nbSemaines={prog.semaines.length}

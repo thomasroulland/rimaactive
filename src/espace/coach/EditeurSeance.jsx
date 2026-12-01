@@ -9,7 +9,8 @@ import ChoixExercice, { TYPE_GLISSE } from './ChoixExercice.jsx'
 // glisser un bloc (ou un exercice dans son bloc) pour changer l'ordre
 const TYPE_BLOC = 'application/x-rimaactive-bloc'
 const TYPE_EXO = 'application/x-rimaactive-exo-bloc'
-import { chargeIndicative, chargeParMainEl } from '../donnees/banque.js'
+import { chargeParMainEl } from '../donnees/banque.js'
+import { chargeDepuisPct, lirePct } from '../donnees/chargesMax.js'
 import { frNombre } from '../donnees/resume.js'
 import { IconeCorbeille, IconePoints } from './Icones.jsx'
 
@@ -392,8 +393,15 @@ function EnteteBloc({ bloc, verrou, renommer, idTitre }) {
 function LigneExo({ element: el, code, series, activite, verrou, rm, maj, retirer, avant, remplacer, photo, parMain, materiel, nbDansBloc, monter, descendre, tenu, depot, prendre, lacher, onDragOver, onDrop }) {
   const [plus, setPlus] = useState(false)
   const id = (cle) => `el-${el.id}-${cle}`
-  const calculee = chargeIndicative(el.nom, el.pct, rm)
-  const aideCharge = calculee !== null && String(el.charge ?? '').trim() === '' ? `≈ ${frNombre(calculee)} kg d’après le 1RM` : undefined
+  // 1RM de l'exercice (calculé d'après les séances, 1er décembre 2026) : « 75 % » tapé dans la case Charge donne la charge, arrondie à 2,5 kg
+  const rm1 = rm?.get?.(el.exoId)?.valeur ?? null
+  const changerCharge = (v) => {
+    const p = lirePct(v)
+    if (p === null) { maj('charge', v); if (el.pct) maj('pct', ''); return }
+    maj('pct', frNombre(p))
+    maj('charge', rm1 ? frNombre(chargeDepuisPct(rm1, p)) : '')
+  }
+  const aideCharge = el.pct ? (rm1 ? `${el.pct} % de ${frNombre(rm1)} kg` : 'Pas encore de 1RM : notez la charge') : ''
   const duree = el.mesure === 'duree' || el.mesure === 'distance'
   const distance = el.mesure === 'distance'
   const cellule = (cle, libelle, mode, indice) => (
@@ -411,14 +419,16 @@ function LigneExo({ element: el, code, series, activite, verrou, rm, maj, retire
           )}
           <span className="es2-code" aria-hidden="true">{code}</span> {el.nom}
           {/* le matériel, pour distinguer deux exercices du même nom (20 novembre 2026) */}
-          {(materiel || el.muscles?.length > 0) && <small>{materiel && <b className="es2-mat">{materiel}</b>}{materiel && el.muscles?.length > 0 && ' · '}{el.muscles?.join(', ')}</small>}
+          {(materiel || el.muscles?.length > 0 || rm1) && <small>{materiel && <b className="es2-mat">{materiel}</b>}{materiel && el.muscles?.length > 0 && ' · '}{el.muscles?.join(', ')}{rm1 && <>{(materiel || el.muscles?.length > 0) && ' · '}<b className="es2-rm">1RM {frNombre(rm1)} kg</b></>}</small>}
         </p>
         {series && cellule('series', 'séries', 'numeric')}
         {/* répétitions : un nombre ou une fourchette « 8-10 » (le coaché note ce qu'il a fait) */}
         {!activite && cellule('reps', distance ? 'distance en mètres' : duree ? 'durée' : 'répétitions (ex. 10 ou 8-10)', 'text', distance ? '400 m' : duree ? '45 s' : undefined)}
         {!activite && (
           <span className={`es2-charge${parMain ? ' es2-charge--main' : ''}`}>
-            {cellule('charge', parMain ? 'charge d’un haltère, par main, en kilos' : 'charge en kilos', 'decimal', calculee !== null ? frNombre(calculee) : undefined)}
+            <input id={id('charge')} className="es2-cellule" autoComplete="off" inputMode="text" aria-label={`${code} ${el.nom}, ${parMain ? 'charge d’un haltère, par main, en kilos' : 'charge en kilos'}${rm1 ? ', ou un pourcentage du 1RM (ex. 75 %)' : ''}`}
+              aria-describedby={aideCharge ? id('charge-aide') : undefined} value={el.charge ?? ''} placeholder={rm1 ? 'kg ou %' : undefined} onChange={(e) => changerCharge(e.target.value)} />
+            {aideCharge && <span id={id('charge-aide')} className="es2-charge__pct">{aideCharge}</span>}
             {parMain && <span className="es2-charge__main" aria-hidden="true">par main</span>}
           </span>
         )}
@@ -454,11 +464,6 @@ function LigneExo({ element: el, code, series, activite, verrou, rm, maj, retire
       {avant && <LigneAvant avant={avant} />}
       {plus && (
         <div className="es2-opt">
-          <div className="es2-opt__grille">
-            <label className="es2-opt__champ" htmlFor={id('pct')}><span>% du 1RM</span>
-              <input id={id('pct')} autoComplete="off" inputMode="decimal" value={el.pct ?? ''} onChange={(e) => maj('pct', e.target.value)} /></label>
-          </div>
-          {aideCharge && <p className="es2-opt__aide">{aideCharge}</p>}
           {!verrou && (monter || descendre) && (
             <div className="es2-opt__ordre" role="group" aria-label="Place dans le bloc">
               <button type="button" disabled={!monter} onClick={() => monter?.()}>↑ Monter</button>
