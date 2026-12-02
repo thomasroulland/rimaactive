@@ -2567,3 +2567,10 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .page-seance__presentiel { background: var(--jaune); border-color: var(--jaune); text-decoration: none; }
 .page-seance__presentiel + .page-seance__modele { margin-left: 8px; }
 .seance-presentiel { margin-top: 8px; }
+/* séance en présentiel (2 décembre 2026) : case dans l'en-tête de la séance, étiquette dans la grille */
+.es2-presentiel { display: inline-flex; align-items: center; gap: 10px; align-self: end; min-height: 48px; padding: 6px 14px; border: 1px solid #e2ddd3; border-radius: 12px; background: #fff; cursor: pointer; }
+.es2-presentiel input { width: 18px; height: 18px; accent-color: var(--encre); }
+.es2-presentiel span { display: grid; line-height: 1.2; }
+.es2-presentiel b { font-size: 14px; font-weight: 800; }
+.es2-presentiel small { font-size: 11.5px; color: var(--gris-chaud); font-weight: 600; }
+.gp-presentiel { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--jaune); color: var(--encre); font-size: 10.5px; font-weight: 800; letter-spacing: .04em; vertical-align: middle; }

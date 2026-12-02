@@ -142,7 +142,7 @@ function Semaines({ bloc, nb, faites, seances }) {
                             <span className="ec-ligne__titre">Séance {x.numero}</span>
                             {x.seance.titre && <span className="ec-ligne__meta">{x.seance.titre}</span>}
                           </span>
-                          {statut !== 'À faire' && <Statut statut={statut === 'En cours' ? 'À reprendre' : statut} />}
+                          {statut !== 'À faire' ? <Statut statut={statut === 'En cours' ? 'À reprendre' : statut} /> : x.seance.presentiel && <Statut statut="Avec Marie" />}
                           <Chevron />
                         </Link>
                       </li>

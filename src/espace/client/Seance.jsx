@@ -95,7 +95,9 @@ function EcranSeance({ programmeId, seanceId, programmes, seances, presentiel = 
   const dejaFaite = fait?.statut === 'terminée'
   // avant la date de début : séance visible, mais on ne peut pas la commencer (Marie, 22 novembre 2026)
   const avantDebut = pasCommence(programme, aujourdhuiIso()) && !fait
-  const verrou = (dejaFaite && !edition) || avantDebut
+  // séance en présentiel (2 décembre 2026) : Marie la note ; le coaché la voit, la retrouve une fois faite, mais ne la remplit pas
+  const avecMarie = !presentiel && item?.seance?.presentiel === true
+  const verrou = (dejaFaite && !edition) || avantDebut || (avecMarie && !dejaFaite)
   const erreurEnvoi = (e) => {
     // refus tardif d'une écriture partie avant ou pendant l'enregistrement : la séance est bien enregistrée
     if (e?.code === 'permission-denied' && termine.current) return
@@ -136,7 +138,9 @@ function EcranSeance({ programmeId, seanceId, programmes, seances, presentiel = 
       : <Link className="ec-retour" to="/espace"><Fleche />Tableau de bord</Link>
   const finirCorrection = () => { envoyer(); setEdition(false) }
   // séance déjà faite : on peut la rouvrir pour corriger ce qui a été noté
-  const barreCorrection = avantDebut
+  const barreCorrection = avecMarie
+    ? <div className="ec-correction ec-avant-debut"><span className="ec-avant-debut__picto" aria-hidden="true"><Cadenas taille={18} /></span><span>{dejaFaite ? <><b>Séance faite avec Marie.</b> Voici ce qu’elle a noté.</> : <><b>Séance en présentiel avec Marie.</b> C’est elle qui la note pendant la séance.</>}</span></div>
+    : avantDebut
     ? <div className="ec-correction ec-avant-debut"><span className="ec-avant-debut__picto" aria-hidden="true"><Cadenas taille={18} /></span><span><b>Votre programme commence {jourCourt(programme.debut).replace(/\.$/, '')}.</b> Vous pourrez commencer cette séance ce jour-là.</span></div>
     : dejaFaite && (
     edition

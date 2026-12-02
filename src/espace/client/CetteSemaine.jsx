@@ -75,7 +75,7 @@ export default function CetteSemaine({ programme, semaine, faites, seances, comm
                         {x.seance.titre && <span className="ec-ligne__meta">{x.seance.titre}</span>}
                       </span>
                       {/* « À faire » ne s'affiche plus : seulement « Faite » et « À reprendre » (maquette du 22 novembre 2026) */}
-                      {statut !== 'À faire' && <Statut statut={statut === 'En cours' ? 'À reprendre' : statut} />}
+                      {statut !== 'À faire' ? <Statut statut={statut === 'En cours' ? 'À reprendre' : statut} /> : x.seance.presentiel && <Statut statut="Avec Marie" />}
                       <Chevron />
                     </Link>
                   </li>

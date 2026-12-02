@@ -62,7 +62,7 @@ function CarteNoire({ etat, programme, semaine, statut }) {
     const nom = seance.titre || `Séance ${numero}`
     lien = `/espace/seance/${programme.id}/${seance.id}`
     titre = nom
-    sous = seance.lieu || '' // seulement le lieu (Marie, 22 novembre 2026)
+    sous = seance.presentiel ? 'En présentiel avec Marie' : seance.lieu || '' // seulement le lieu (Marie, 22 novembre 2026)
     if (statut === 'En cours') { surtitre = 'Séance en cours'; bouton = 'Reprendre' }
     // semaine finie : on annonce la suivante, sans flèche (il n'y a rien à ouvrir pour l'instant)
     else if (etat.semaine > semaine) { surtitre = 'Semaine terminée 🎉'; titre = 'Prochaine séance'; sous = `Séance ${numero} · ${nom}`; lien = null }
