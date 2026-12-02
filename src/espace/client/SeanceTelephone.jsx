@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import PhotoStockee from '../coach/PhotoStockee.jsx'
 import { nomBloc } from '../donnees/programme.js'
-import { avecChargeSeule, champsResultat, etapesChrono, enDuree, nomMesure, estEnSeries, estFourchette, fr, lignesExercice, resumeFormat, allureVitesse, secondesRepos, texteDuree, texteRepos, texteReps } from '../donnees/seances.js'
+import { avecChargeSeule, chargeANoterSerie, champsResultat, etapesChrono, enDuree, nomMesure, estEnSeries, estFourchette, fr, lignesExercice, resumeFormat, allureVitesse, secondesRepos, texteDuree, texteRepos, texteReps } from '../donnees/seances.js'
 import { chargeParMainEl, libelleMateriel } from '../donnees/banque.js'
 import { installee } from '../../components/installation.js'
 import { cleTour, etapeAReprendre, etapesTours, mmss as hms, nbTours } from '../donnees/tours.js'
@@ -138,7 +138,7 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
   const toutFait = nb > 0 && actuelle < 0
   const rpe = groupe.flatMap(({ el }) => lignes(el).map((l) => l.rpe)).find((v) => !vide(v))
   const note = notes[noteId] ?? ''
-  const sansCharge = groupe.every(({ el }) => enDuree(el))
+  const sansCharge = groupe.every(({ el }) => !chargeANoterSerie(el))
   const valider = (t) => {
     // le coaché écrit ce qu'il a fait : répétitions (ou durée) obligatoires, la charge peut rester vide (poids du corps)
     const manque = groupe.find(({ el }) => { const l = lignes(el)[t]; return l && vide(enDuree(el) ? (l.duree || l.reps) : l.reps) })
@@ -165,7 +165,7 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
             onFocus={(ev) => ev.target.select()} onChange={(ev) => { setAlerte(''); actions.valeur(el, t, cle, ev.target.value) }} />
           {el.parCote && <small aria-hidden="true">par côté</small>}
         </span>
-        {!sansCharge && (duree ? <span className="ec-st-champ est-neutre" aria-hidden="true">–</span> : (
+        {!sansCharge && (!chargeANoterSerie(el) ? <span className="ec-st-champ est-neutre" aria-hidden="true">–</span> : (
           // « par main » sous la case des kilos, au moment de remplir (Marie, 26 novembre 2026)
           <span className={`ec-st-kg${chargeParMainEl(el) ? ' est-par-main' : ''}`}>
             <input className="ec-st-champ" type="text" inputMode="decimal" autoComplete="off" aria-label={`${el.nom}, série ${t + 1}, kilos${chargeParMainEl(el) ? ' par main' : ''}`}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { tonnageFinSeance } from '../donnees/progressionCharges.js'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { listeSeances, fusionnerNotes, preRemplir, etatAccueil, aujourdhuiIso, pasCommence, jourCourt } from '../donnees/calculs.js'
+import { listeSeances, fusionnerNotes, aDesNotes, preRemplir, etatAccueil, aujourdhuiIso, pasCommence, jourCourt } from '../donnees/calculs.js'
 import { avancement } from '../donnees/progression.js'
 import { nomBloc } from '../donnees/programme.js'
 import { allureVitesse, estEnSeries, exercicesDe, premierBlocAFaire, progressionBlocs, resumeFormat, saisirSerie, serieTerminee } from '../donnees/seances.js'
@@ -198,7 +198,7 @@ function EcranSeance({ programmeId, seanceId, programmes, seances, presentiel = 
     zones: modifs.course.zones ?? ZONES.map((_, i) => fait?.zones?.[i] ?? ''),
   }
   const lignes = (el) => (series[el.id] ? avecFait(series[el.id]) : lignesVides(el))
-  const retires = fusionnerNotes(seance, series).filter((e) => !e.element)
+  const retires = fusionnerNotes(seance, series).filter((e) => !e.element && aDesNotes(e.lignes))
 
   const noter = (cle, id, valeur) => {
     setRefus('')

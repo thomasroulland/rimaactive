@@ -87,6 +87,12 @@ function elementsDe(seance) {
   return (seance.blocs ?? []).flatMap((b) => b.elements ?? [])
 }
 
+// Des séries vraiment notées (une valeur, ou une série cochée) : un exercice retiré du programme sans rien de noté
+// n'est plus montré au coaché (2 décembre 2026) ; ses lignes restent enregistrées telles quelles
+export function aDesNotes(lignes) {
+  return (lignes ?? []).some((l) => l && (l.fait === true || ['reps', 'charge', 'duree'].some((k) => String(l[k] ?? '').trim() !== '')))
+}
+
 export function fusionnerNotes(seance, series) {
   const notes = series ?? {}
   const elements = elementsDe(seance)

@@ -264,6 +264,9 @@ export function detailSeance(seanceDuProgramme, series) {
 // ---------- Écran de la séance (maquette de Marie) ----------
 
 const estZero = (v) => String(v ?? '').trim() !== '' && parseFloat(String(v).replace(',', '.')) === 0
+// Case kg d'une série : toujours en répétitions ; en durée ou en distance seulement si Marie a prévu une charge (planche lestée,
+// gainage avec kettlebell…) — avant le 2 décembre 2026, un exercice en durée n'avait jamais de case kg
+export const chargeANoterSerie = (el) => !enDuree(el) || (String(el?.charge ?? '').trim() !== '' && !estZero(el.charge))
 const rempli = (v) => String(v ?? '').trim() !== ''
 
 // Ce que Marie a prévu pour un exercice, comme la maquette :

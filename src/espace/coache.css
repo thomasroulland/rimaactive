@@ -2246,8 +2246,10 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-st-exos__nom small { font: 700 12.5px/1.2 var(--font-sans); color: var(--ec-encre); opacity: .7; }
 .ec-st-exos li.avec-charge { display: grid; grid-template-columns: minmax(0, 1fr) 84px; align-items: center; gap: 8px; }
 .ec-st-kg { position: relative; display: block; }
-.ec-st-kg .ec-st-champ { width: 100%; padding-right: 28px; }
-.ec-st-kg span { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font: 800 12px/1 var(--font-sans); color: var(--ec-gris, #6b665f); pointer-events: none; }
+/* seulement dans les circuits, où « kg » est écrit dans la case (2 décembre 2026 : la règle débordait sur les séries
+   et ne laissait que 22 px pour écrire la charge, « 87,5 » était coupé) */
+.ec-st-exos .ec-st-kg .ec-st-champ { width: 100%; padding-right: 28px; }
+.ec-st-exos .ec-st-kg span { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font: 800 12px/1 var(--font-sans); color: var(--ec-gris, #6b665f); pointer-events: none; }
 /* Mon programme : les encarts aussi espacés que sur l'accueil (Marie, 30 novembre 2026) */
 .ec-page.ec-prog.ec-prog2 { gap: 32px; }
 
