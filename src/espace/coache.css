@@ -2312,3 +2312,11 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-tours__direct .ec-st-pas { min-width: 120px; }
 /* « Noter en présentiel » : rappel discret que Marie note pour le coaché (1er décembre 2026) */
 .ec-presentiel { margin: 6px 0 0; padding: 6px 12px; border-radius: 999px; background: #fcefc4; font: 700 13px/18px var(--font-sans); color: var(--ec-encre); display: inline-block; }
+
+/* Encart « À faire aujourd'hui » : rappels de pesée, mensurations, photos (3 décembre 2026) */
+.ec-rappel { display: grid; gap: 6px; padding: 18px; border-radius: 20px; background: #fff; border: 1.5px solid var(--ec-jaune); }
+.ec-rappel p, .ec-rappel h2 { margin: 0; }
+.ec-rappel__lab { font: 800 12px/16px var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ec-vermillon); }
+.ec-rappel__titre { font: 800 20px/26px var(--font-sans); letter-spacing: -0.02em; color: var(--ec-encre); }
+.ec-rappel__texte { font: 600 14px/20px var(--font-sans); color: var(--ec-gris); }
+.ec-rappel__bouton { margin-top: 6px; justify-content: center; }

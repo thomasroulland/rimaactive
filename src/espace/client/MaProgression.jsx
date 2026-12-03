@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { meilleuresCharges, regularite, seancesComptees } from '../donnees/calculs.js'
 import { bilanSeance, dateSeance } from '../donnees/progression.js'
 import { exercicesDe } from '../donnees/seances.js'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import MesPhotos from './MesPhotos.jsx'
 import useReglages from '../coach/useReglages.js'
 import { nomType } from '../donnees/reglages.js'
@@ -16,7 +16,9 @@ import { pointsAvecRecords } from '../donnees/progressionCharges.js'
 const ONGLETS = [['charges', 'Charges'], ['seances', 'Séances'], ['mesures', 'Mesures'], ['photos', 'Photos']]
 
 export default function MaProgression({ uid, programme, programmes, faites, seances, records = [] }) {
-  const [onglet, setOnglet] = useState('charges')
+  // ?onglet=mesures ou photos : depuis l'encart des rappels (3 décembre 2026)
+  const [params] = useSearchParams()
+  const [onglet, setOnglet] = useState(() => (ONGLETS.some(([id]) => id === params.get('onglet')) ? params.get('onglet') : 'charges'))
   return (
     <div className="ec-prog2">
       <div className="ec-prog2__onglets" role="tablist" aria-label="Ma progression">

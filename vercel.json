@@ -5,5 +5,11 @@
       "source": "/((?!api/).*)",
       "destination": "/app"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/rappels",
+      "schedule": "0 6 * * *"
+    }
   ]
 }

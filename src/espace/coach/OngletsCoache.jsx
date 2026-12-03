@@ -11,6 +11,7 @@ import { exercicesDe } from '../donnees/seances.js'
 import { effortParSemaine } from '../donnees/alertes.js'
 import { nouveauDepuis, semaineCoache } from '../donnees/semaineCoache.js'
 import { arrondi25, chargesMax } from '../donnees/chargesMax.js'
+import { JOURS_RAPPEL, RYTHMES, TYPES_RAPPEL } from '../donnees/rappels.js'
 import { aUneSuite } from '../donnees/programme.js'
 import { frNombre } from '../donnees/resume.js'
 import { records } from '../donnees/records.js'
@@ -56,6 +57,7 @@ export function Ensemble() {
             <ProfilSportif client={client} uid={uid} />
           </Carte>
           <CarteMesures mesures={mesures} photos={photos} vu={vuAvant} />
+          <CarteRappels client={client} uid={uid} majClient={majClient} />
           <ChoixChiffres uid={uid} client={client} majClient={majClient} programme={progEnCours} programmes={programmes} seances={seances}
             faites={new Set((seances ?? []).filter((s) => s.statut === 'terminée' && s.programme === progEnCours?.id).map((s) => s.seance))} />
           <SeancesEnCours prenom={client.prenom} programmes={programmes} seances={seances} />
@@ -129,6 +131,47 @@ function SeancesEnCours({ prenom, programmes, seances }) {
         ))}
       </ul>
       {confirme && <p className="espace-aide">Les séries notées par {prenom} sur cette séance seront effacées ; elle pourra la recommencer.</p>}
+      {erreur && <p className="espace-message espace-message--erreur" role="alert">{erreur}</p>}
+    </Carte>
+  )
+}
+
+// Rappels au coaché (3 décembre 2026) : pesée, mensurations, photos ; un rythme et un jour pour chacun, enregistrés tout de suite
+function CarteRappels({ client, uid, majClient }) {
+  const [erreur, setErreur] = useState('')
+  const rappels = client.rappels ?? {}
+  const changer = async (type, cle, valeur) => {
+    const avant = rappels[type] ?? { rythme: 'aucun', jour: 0 }
+    const r = { ...avant, [cle]: cle === 'jour' ? Number(valeur) : valeur, depuis: aujourdhuiIso() }
+    const maj = { rappels: { ...rappels, [type]: r } }
+    majClient(maj); setErreur('')
+    try { await majProfilSportif(uid, maj) } catch (e) { majClient({ rappels }); setErreur(messageErreur(e.code)) }
+  }
+  return (
+    <Carte titre={`Rappels à ${client.prenom ?? ''}`.trim()} id="t-rappels">
+      <ul className="rappels-reglage">
+        {TYPES_RAPPEL.map(([type, nom]) => {
+          const r = rappels[type] ?? { rythme: 'aucun', jour: 0 }
+          return (
+            <li key={type}>
+              <span className="rappels-reglage__nom">{nom}</span>
+              <label className="sr-only" htmlFor={`rap-${type}`}>{nom} : rythme</label>
+              <select id={`rap-${type}`} className="champ" value={r.rythme} onChange={(e) => changer(type, 'rythme', e.target.value)}>
+                {RYTHMES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              </select>
+              {r.rythme !== 'aucun' && (
+                <>
+                  <label className="sr-only" htmlFor={`rap-${type}-jour`}>{nom} : jour</label>
+                  <select id={`rap-${type}-jour`} className="champ" value={r.jour ?? 0} onChange={(e) => changer(type, 'jour', e.target.value)}>
+                    {JOURS_RAPPEL.map((j, i) => <option key={j} value={i}>{r.rythme === 'mois' ? `1er ${j.toLowerCase()}` : j}</option>)}
+                  </select>
+                </>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      <p className="espace-aide">Notification le matin du jour prévu, et un encart sur son accueil jusqu’à ce que ce soit noté.</p>
       {erreur && <p className="espace-message espace-message--erreur" role="alert">{erreur}</p>}
     </Carte>
   )
