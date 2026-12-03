@@ -22,12 +22,8 @@ export const PAGE = {
       couleurSurtitre: 'vermillon',
       infos: 'Minimum 2\u00a0mois',
       tarifs: [{ montant: '45\u00a0€', apres: 'par mois', detail: 'soit 90\u00a0€ les 2\u00a0mois' }],
-      points: [
-        'Programme d’entraînement personnalisé selon ton niveau et ton matériel',
-        'Programme mis à jour chaque mois',
-        'Accès à ton espace personnel',
-        'Réponse à tes questions par message sous 48\u00a0h',
-      ],
+      // trois puces courtes, au « vous », comme les autres cartes (Marie, 3 décembre 2026)
+      points: ['Programme personnalisé, mis à jour chaque mois', 'Adapté à votre niveau et à votre matériel', 'Réponse à vos questions sous 48\u00a0h'],
     },
     {
       nom: 'Coaching en ligne',
@@ -40,12 +36,7 @@ export const PAGE = {
       accent: true,
       infos: 'Minimum 2\u00a0mois',
       tarifs: [{ montant: '79\u00a0€', apres: 'par mois', detail: 'soit 158\u00a0€ les 2\u00a0mois', accent: true }],
-      points: [
-        'Programme personnalisé, ajusté chaque semaine',
-        'Bilan hebdomadaire avec retour détaillé sur tes séances',
-        'Échanges par message avec moi, réponse sous 24\u00a0h',
-        'Suivi de ta progression sur ton espace personnel',
-      ],
+      points: ['Programme personnalisé, ajusté chaque semaine', 'Bilan et retour détaillé chaque semaine', 'Réponse par message sous 24\u00a0h'],
       sombre: true,
     },
   ],
