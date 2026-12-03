@@ -6,7 +6,7 @@ import {
 } from '../depots.js'
 import SeanceFaiteCoach from './SeanceFaiteCoach.jsx'
 import { ajoutJours, aujourdhuiIso, listeSeances, lundiDe, regularite, tonnage, tonnages } from '../donnees/calculs.js'
-import { dateComplete, dateSeance, evolutionMesures } from '../donnees/progression.js'
+import { comparerMesures, dateComplete, dateSeance, LIGNES_MESURES } from '../donnees/progression.js'
 import { exercicesDe } from '../donnees/seances.js'
 import { effortParSemaine } from '../donnees/alertes.js'
 import { nouveauDepuis, semaineCoache } from '../donnees/semaineCoache.js'
@@ -600,9 +600,7 @@ export function LienPdf({ pdf }) {
 
 // ---------- Statistiques ----------
 export function Stats() {
-  const { uid, programmes, seances, progEnCours } = useCoache()
-  const [mesures, setMesures] = useState(null)
-  useEffect(() => ecouterMesMesures(uid, setMesures, () => setMesures([])), [uid])
+  const { programmes, seances, progEnCours } = useCoache()
   const terminees = (seances ?? []).filter((s) => s.statut === 'terminée')
   const faites = new Set(terminees.filter((s) => progEnCours && s.programme === progEnCours.id).map((s) => s.seance))
   const reg = progEnCours ? regularite(progEnCours, faites) : []
@@ -615,7 +613,6 @@ export function Stats() {
     .map(([exoId, nom]) => ({ exoId, nom, points: tonnages(seances ?? [], exoIdParElement, exoId) }))
     .filter((c) => c.points.length > 0).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
   const recs = records(seances ?? [], exoIdParElement, noms)
-  const COL = [['poids', 'Poids', 'kg'], ['taille', 'Taille', 'cm'], ['hanches', 'Hanches', 'cm'], ['poitrine', 'Poitrine', 'cm'], ['bras', 'Bras', 'cm'], ['cuisse', 'Cuisse', 'cm']]
 
   return (
     <div className="onglet-pile">
@@ -681,24 +678,52 @@ export function Stats() {
           </ul>
         )}
       </section>
-      <Carte titre="Poids et mensurations" id="t-mes" classe="mesures-coache">
-        {mesures === null ? <p className="espace-aide" role="status">Chargement…</p> : mesures.length === 0 ? <p className="espace-aide">Pas encore de mesure saisie.</p> : (
-          <>
-            <div className="mesures-coache__defile"><table className="mesures-coache__table">
-              <thead><tr><th scope="col">Date</th>{COL.map(([c, l, u]) => <th key={c} scope="col">{l} <small>({u})</small></th>)}</tr></thead>
-              <tbody>{mesures.map((m) => <tr key={m.id}><td>{dateComplete(m.date)}</td>{COL.map(([c]) => <td key={c}>{typeof m[c] === 'number' ? frNombre(m[c]) : '–'}</td>)}</tr>)}</tbody>
-            </table></div>
-            <p className="espace-aide">{evolutionMesures(mesures)}</p>
-          </>
-        )}
-      </Carte>
     </div>
   )
 }
 
-// ---------- Photos ----------
+// ---------- Mesures et photos ----------
+// « +1,2 kg » / « −0,6 cm » / « = »
+function ecartTexte(d, unite) {
+  if (d === null) return '–'
+  if (d === 0) return '='
+  return `${d > 0 ? '+' : '\u2212'}${frNombre(Math.abs(d))} ${unite}`
+}
+
+function MesuresComparees({ mesures }) {
+  const lignes = comparerMesures(mesures)
+  return (
+    <Carte titre="Poids et mensurations" id="t-mes" classe="mesures-coache">
+      {mesures === null ? <p className="espace-aide" role="status">Chargement…</p> : lignes.length === 0 ? <p className="espace-aide">Pas encore de mesure saisie.</p> : (
+        <>
+          <ul className="mesures-cmp">
+            {lignes.map((l) => (
+              <li key={l.champ}>
+                <span className="mesures-cmp__nom">{l.libelle}</span>
+                <span className="mesures-cmp__val"><strong>{frNombre(l.dernier.valeur)} {l.unite}</strong><small>{dateComplete(l.dernier.date)}</small></span>
+                {[['Depuis la précédente', l.vsPrecedent, l.precedent], ['Depuis le départ', l.vsDepart, l.depart]].map(([lib, d, ref]) => (
+                  <span key={lib} className="mesures-cmp__ecart"><small>{lib}{ref ? ` (${dateComplete(ref.date)})` : ''}</small><strong>{ref ? ecartTexte(d, l.unite) : 'pas encore'}</strong></span>
+                ))}
+              </li>
+            ))}
+          </ul>
+          <details className="mesures-historique">
+            <summary>Voir toutes les mesures ({mesures.length})</summary>
+            <div className="mesures-coache__defile"><table className="mesures-coache__table">
+              <thead><tr><th scope="col">Date</th>{LIGNES_MESURES.map(([c, l, u]) => <th key={c} scope="col">{l} <small>({u})</small></th>)}</tr></thead>
+              <tbody>{mesures.map((m) => <tr key={m.id}><td>{dateComplete(m.date)}</td>{LIGNES_MESURES.map(([c]) => <td key={c}>{typeof m[c] === 'number' ? frNombre(m[c]) : '–'}</td>)}</tr>)}</tbody>
+            </table></div>
+          </details>
+        </>
+      )}
+    </Carte>
+  )
+}
+
 export function Photos() {
   const { client, uid } = useCoache()
+  const [mesures, setMesures] = useState(null)
+  useEffect(() => ecouterMesMesures(uid, setMesures, () => setMesures([])), [uid])
   const [photos, setPhotos] = useState(null)
   const [avant, setAvant] = useState('')
   const [apres, setApres] = useState('')
@@ -709,8 +734,9 @@ export function Photos() {
   const pApres = parId(apres) ?? photos[photos.length - 1]
   return (
     <div className="onglet-pile">
+      <MesuresComparees mesures={mesures} />
       <p className="espace-aide">Photos importées par {client.prenom} depuis son espace. Privées : visibles uniquement par {client.prenom} et vous.</p>
-      <Carte titre="Avant / après" id="t-cmp">
+      <Carte titre="Photos avant / après" id="t-cmp">
         {photos.length < 2 && (
           <p className="espace-aide">
             {photos.length === 0

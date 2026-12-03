@@ -166,3 +166,18 @@ export function bilanSeance(type, sf) {
   }
   return (sf.effort ? `Effort séance ${sf.effort}` : 'Effort séance non noté') + (sf.ressenti ? ` · ${sf.ressenti}` : '')
 }
+
+// Onglet « Mesures et photos » du coach : pour chaque mesure, la dernière valeur,
+// l'écart avec la mesure précédente et l'écart avec la première (le départ).
+export const LIGNES_MESURES = [['poids', 'Poids', 'kg'], ['taille', 'Taille', 'cm'], ['hanches', 'Hanches', 'cm'], ['poitrine', 'Poitrine', 'cm'], ['bras', 'Bras', 'cm'], ['cuisse', 'Cuisse', 'cm']]
+export function comparerMesures(mesures) {
+  const tri = [...(mesures ?? [])].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+  const ecart = (a, b) => (a && b ? Math.round((a.valeur - b.valeur) * 10) / 10 : null)
+  return LIGNES_MESURES.map(([champ, libelle, unite]) => {
+    const vals = tri.filter((m) => typeof m[champ] === 'number').map((m) => ({ valeur: m[champ], date: m.date }))
+    const dernier = vals[vals.length - 1] ?? null
+    const precedent = vals.length >= 2 ? vals[vals.length - 2] : null
+    const depart = vals.length >= 2 ? vals[0] : null
+    return { champ, libelle, unite, dernier, precedent, depart, vsPrecedent: ecart(dernier, precedent), vsDepart: ecart(dernier, depart) }
+  }).filter((l) => l.dernier)
+}

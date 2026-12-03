@@ -1,6 +1,6 @@
 // Chiffres clés (calculs purs) : partagés par « Ma progression » du coaché et le suivi du coach.
 import { meilleuresCharges } from './calculs.js'
-import { exercicesDe } from './seances.js'
+import { exercicesDe, fr } from './seances.js'
 
 const nombre = (v) => parseFloat(String(v ?? '').replace(',', '.'))
 
@@ -40,7 +40,7 @@ export function effortMoyen(seances, n = 3) {
 
 // Nombre à la française : 72,5 ; signe explicite avec `signe`
 export function frNombre(v, signe = false) {
-  const s = String(Math.abs(v)).replace('.', ',')
+  const s = fr(Math.abs(v))
   if (!signe) return v < 0 ? `−${s}` : s
   return v > 0 ? `+${s}` : v < 0 ? `−${s}` : s
 }

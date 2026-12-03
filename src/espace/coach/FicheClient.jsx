@@ -329,10 +329,11 @@ export function Ecarts({ cmp }) {
 export function Courbe({ nom, points, libelle = 'meilleure charge par séance' }) {
   const [actif, setActif] = useState(null)
   const zone = useRef(null)
-  const L = 300; const H = 170; const g = 44; const d = 14; const h = 18; const b = 32
   const val = (p) => parseFloat(String(p.charge).replace(',', '.')) || 0
   const valeurs = points.map(val)
   const min = Math.min(...valeurs); const max = Math.max(...valeurs)
+  // marge gauche à la taille de l'étiquette la plus longue (« 2 027 kg » ne doit pas être coupé)
+  const L = 300; const H = 170; const g = Math.max(44, `${fr(max)} kg`.length * 7 + 8); const d = 14; const h = 18; const b = 32
   const n = points.length
   const x = (i) => (n === 1 ? g + (L - g - d) / 2 : g + (i * (L - g - d)) / (n - 1))
   const y = (v) => (max === min ? h + (H - h - b) / 2 : h + (1 - (v - min) / (max - min)) * (H - h - b))

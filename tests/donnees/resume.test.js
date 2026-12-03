@@ -41,3 +41,12 @@ describe('frNombre', () => {
     expect(frNombre(4, true)).toBe('+4')
   })
 })
+
+describe('frNombre milliers', () => {
+  it('met une espace insécable entre les milliers', () => {
+    expect(frNombre(2027)).toBe('2 027')
+    expect(frNombre(12345.5)).toBe('12 345,5')
+    expect(frNombre(-1500, true)).toBe('−1 500')
+    expect(frNombre(999)).toBe('999')
+  })
+})

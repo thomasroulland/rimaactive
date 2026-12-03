@@ -68,7 +68,7 @@ export function PageCoache() {
 }
 
 // Onglets de la fiche (maquette coach) : [segment d'adresse, nom]
-export const ONGLETS = [['', 'Vue d’ensemble'], ['programme', 'Programme'], ['bilans', 'Bilans'], ['stats', 'Statistiques'], ['photos', 'Photos']]
+export const ONGLETS = [['', 'Vue d’ensemble'], ['programme', 'Programme'], ['bilans', 'Bilans'], ['stats', 'Statistiques'], ['photos', 'Mesures et photos']]
 
 function Tete({ client, uid, onglet, enCours, emplacement, majClient }) {
   const formule = formuleDe(client)

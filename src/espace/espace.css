@@ -2620,3 +2620,17 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .bilan-anciens { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .bilan-anciens p { margin: 4px 0 0; font-size: 14px; white-space: pre-line; }
 @media (max-width: 600px) { .bilan-sante li { grid-template-columns: 1fr 1fr; } .bilan-sante li > span { grid-column: 1 / -1; } }
+
+/* Onglet « Mesures et photos » : dernière mesure comparée à la précédente et au départ */
+.mesures-cmp { list-style: none; margin: 0; padding: 0; display: grid; }
+.mesures-cmp li { display: grid; grid-template-columns: 110px 1fr 1fr 1fr; gap: 6px 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid #ece9e3; }
+.mesures-cmp__nom { font-weight: 800; }
+.mesures-cmp small { display: block; font-size: 12px; line-height: 16px; color: var(--gris-chaud); font-weight: 600; }
+.mesures-cmp__val strong { font-size: 16px; }
+.mesures-cmp__ecart { display: flex; flex-direction: column-reverse; }
+@media (max-width: 640px) {
+  .mesures-cmp li { grid-template-columns: 1fr 1fr; }
+  .mesures-cmp__val { text-align: right; }
+}
+.mesures-historique { margin-top: 14px; }
+.mesures-historique summary { cursor: pointer; font-weight: 700; font-size: 14px; min-height: 44px; display: flex; align-items: center; }

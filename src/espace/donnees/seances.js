@@ -25,8 +25,10 @@ export function dateCourte(iso) {
 }
 
 // Nombre écrit à la française : 62.5 → '62,5'
+// « 72,5 », « 2 027 » : virgule décimale, espace insécable entre les milliers
 export function fr(v) {
-  return String(v ?? '').replace('.', ',')
+  const s = String(v ?? '').replace('.', ',')
+  return /^\d{4,}(,\d+)?$/.test(s) ? s.replace(/^\d+/, (e) => e.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')) : s
 }
 
 // 'Séries classiques', 'EMOM 12 min', 'TABATA 4 min, repos 10 s'
