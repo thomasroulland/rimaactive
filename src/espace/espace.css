@@ -2634,3 +2634,6 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 }
 .mesures-historique { margin-top: 14px; }
 .mesures-historique summary { cursor: pointer; font-weight: 700; font-size: 14px; min-height: 44px; display: flex; align-items: center; }
+
+/* Photos d'exercices (3 décembre 2026) : la photo entière dans le cadre 4:3, rien de coupé (les petites vignettes restent pleines) */
+.espace-exo__photo, .espace-photo__image { object-fit: contain; background: #f4ede8; }

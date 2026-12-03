@@ -128,7 +128,7 @@ export async function enregistrerExercice(exercice, nouvellesPhotos = []) {
 
   // réduire d'abord (refus « format » / « taille » avant tout envoi)
   const reduites = []
-  for (const f of nouvellesPhotos) reduites.push(await reduireImage(f))
+  for (const f of nouvellesPhotos) reduites.push(await reduireImage(f, { format: 4 / 3 })) // photos d'exercices en 4:3, entières
 
   const envoyees = []
   try {

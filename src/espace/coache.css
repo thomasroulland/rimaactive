@@ -2320,3 +2320,6 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-rappel__titre { font: 800 20px/26px var(--font-sans); letter-spacing: -0.02em; color: var(--ec-encre); }
 .ec-rappel__texte { font: 600 14px/20px var(--font-sans); color: var(--ec-gris); }
 .ec-rappel__bouton { margin-top: 6px; justify-content: center; }
+
+/* Photos d'exercices (3 décembre 2026) : la photo entière dans le cadre 4:3, rien de coupé, fond beige clair autour */
+.ec-fiche__img, .ec-s2-photo__img, .ec-s5-photo__img, .ec-s5-photo img, .ec-sexo__img, .ec-s3-photo img { object-fit: contain; background: #f4ede8; }
