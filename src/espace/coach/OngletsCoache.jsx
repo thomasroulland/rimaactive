@@ -580,7 +580,7 @@ export function Bilans() {
 }
 
 // Lien vers le PDF d'un bilan (adresse demandée au moment du clic)
-function LienPdf({ pdf }) {
+export function LienPdf({ pdf }) {
   const [erreur, setErreur] = useState('')
   async function ouvrir() {
     setErreur('')

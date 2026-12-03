@@ -4,7 +4,8 @@ import ProgrammesCoach from './ProgrammesCoach.jsx'
 import MesCoaches from './MesCoaches.jsx'
 import Exercices from './Exercices.jsx'
 import FicheExercice from './FicheExercice.jsx'
-import { Bilans, Ensemble, Notes, Photos, Stats } from './OngletsCoache.jsx'
+import { Ensemble, Photos, Stats } from './OngletsCoache.jsx'
+import BilansCoache from './BilansCoache.jsx'
 import EditeurModeleSeance from './EditeurModeleSeance.jsx'
 import EditeurProgramme from './EditeurProgramme.jsx'
 import { PageCoache } from './EnteteCoache.jsx'
@@ -36,11 +37,12 @@ export default function EspaceCoach({ profil }) {
           <Route index element={<Ensemble />} />
           <Route path="programme" element={<EditeurProgramme />} />
           <Route path="historique" element={<Navigate to=".." replace />} />
-          <Route path="bilans" element={<Bilans />} />
+          <Route path="bilans" element={<BilansCoache />} />
           <Route path="stats" element={<Stats />} />
           <Route path="photos" element={<Photos />} />
           <Route path="messages" element={<Navigate to=".." replace />} />
-          <Route path="notes" element={<Notes />} />
+          {/* Notes privées retirées (3 décembre 2026, Marie ne s'en sert pas) : les notes restent enregistrées */}
+          <Route path="notes" element={<Navigate to=".." replace />} />
           <Route path="seance/:programmeId/:seanceId" element={<SeancePresentiel />} />
           <Route path="mesures" element={<Navigate to="../stats" replace />} />
         </Route>

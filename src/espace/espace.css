@@ -2585,3 +2585,38 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .rappels-reglage li { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 4px 6px; align-items: center; }
 .rappels-reglage__nom { grid-column: 1 / -1; font-size: 14px; font-weight: 700; }
 .rappels-reglage .champ { min-height: 38px; padding: 0 8px; font-size: 13.5px; }
+
+/* ---------- Bilans : bilan initial et fins de bloc (3 décembre 2026) ---------- */
+.bilans2__titre { margin: 8px 0 -4px; font: 800 20px/1.2 var(--font-sans); letter-spacing: -.02em; }
+.bilan-carte, .bilan-form { display: grid; gap: 14px; }
+.bilan-carte__tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.bilan-carte__date { font-size: 13px; font-weight: 700; color: var(--gris-chaud); }
+.bilan-carte__faire { justify-self: start; }
+.bilan-carte__partie h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+.bilan-lecture { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px 18px; }
+.bilan-lecture div { padding: 8px 10px; border-radius: 10px; background: #f7f5f1; }
+.bilan-lecture dt { font-size: 12px; font-weight: 700; color: var(--gris-chaud); }
+.bilan-lecture dd { margin: 2px 0 0; font-size: 14.5px; font-weight: 600; white-space: pre-line; }
+.bilan-partie { margin: 0; padding: 14px 16px; border: 1px solid #e6e2da; border-radius: 16px; display: grid; gap: 10px; }
+.bilan-partie legend { padding: 0 6px; font-size: 15px; font-weight: 800; }
+.bilan-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px 16px; align-items: start; }
+.bilan-champ textarea.champ { min-height: 64px; resize: vertical; }
+.bilan-champ--note .champ { max-width: 90px; text-align: center; }
+.bilan-champ--date { max-width: 220px; }
+.bilan-sante { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bilan-sante li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px; background: #f7f5f1; font-size: 14px; font-weight: 600; }
+.bilan-sante__choix { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid #d9d5cd; border-radius: 999px; background: #fff; font-weight: 700; cursor: pointer; }
+.bilan-sante__choix.est-choisi { border-color: var(--encre); background: var(--encre); color: #fff; }
+.bilan-sante__choix input { position: absolute; opacity: 0; pointer-events: none; }
+.bilan-sante__choix:focus-within { outline: 2px solid var(--encre); outline-offset: 2px; }
+.bilan-sante--lecture li { grid-template-columns: minmax(0, 1fr) auto; }
+.bilan-sante--lecture b.est-oui { color: #c2370f; }
+.bilan-precisions { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: #fcefc4; font-size: 14px; font-weight: 600; white-space: pre-line; }
+.bilan-taux { margin: 0; font-size: 15px; font-weight: 600; }
+.bilan-taux b { font-size: 22px; font-weight: 900; }
+.bilan-figer { display: grid; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #fcefc4; }
+.bilan-figer p { margin: 0; font-size: 14px; }
+.bilan-suppr { justify-self: start; margin: 0; font-size: 13px; color: var(--gris-chaud); }
+.bilan-anciens { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.bilan-anciens p { margin: 4px 0 0; font-size: 14px; white-space: pre-line; }
+@media (max-width: 600px) { .bilan-sante li { grid-template-columns: 1fr 1fr; } .bilan-sante li > span { grid-column: 1 / -1; } }

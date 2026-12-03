@@ -689,3 +689,11 @@ export async function ecrirePresentiel(client, programmeId, seanceId, action, do
     throw e
   }
 }
+
+// Bilan initial et bilans de fin de bloc (3 décembre 2026) : un document figé de la collection des bilans (coach seulement)
+export function enregistrerBilanFige(uid, bilan) {
+  return addDoc(collection(db, 'utilisateurs', uid, 'bilans'), { ...bilan, creeLe: serverTimestamp() })
+}
+export function supprimerBilanFige(uid, id) {
+  return deleteDoc(doc(db, 'utilisateurs', uid, 'bilans', id))
+}
