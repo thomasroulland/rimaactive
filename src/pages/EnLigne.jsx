@@ -37,7 +37,7 @@ export const PAGE = {
       accent: true,
       infos: 'Réglé au mois',
       couleurInfos: 'jaune', // en jaune (Marie, 3 décembre 2026)
-      tarifs: [{ montant: '79\u00a0€', apres: 'par mois' }],
+      tarifs: [{ montant: '70\u00a0€', apres: 'par mois' }], // 70 € au lieu de 79 € (Marie, décembre 2026)
       points: ['Programme personnalisé ajusté chaque semaine', 'Bilan et retour détaillé chaque semaine', 'Suivi sur votre espace personnel'],
       sombre: true,
     },
