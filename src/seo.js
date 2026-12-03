@@ -13,7 +13,7 @@ export const PAGES = {
   },
   '/offres': {
     titre: 'Mes formules · Coaching individuel, en ligne, en groupe et en entreprise | Rimaactive',
-    description: 'Coaching sportif à domicile ou en salle, en ligne, en duo ou en groupe et en entreprise, autour de Houdan (78) : renforcement et mobilité avec Marie Sillas, coach diplômée d’État.',
+    description: 'Coaching sportif à domicile, en ligne, en duo ou en groupe et en entreprise, autour de Houdan (78) : renforcement et mobilité avec Marie Sillas, coach diplômée d’État.',
   },
   '/contact': {
     titre: 'Contact · Marie Sillas, coach sportive à Houdan (78) | Rimaactive',

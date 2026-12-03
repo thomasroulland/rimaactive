@@ -20,8 +20,8 @@ const ARTICLES = [
     titre: 'Champ d’application',
     contenu: (
       <p>
-        Ces CGV s’appliquent à toutes mes prestations de coaching sportif : séances individuelles (à domicile ou en salle),
-        coaching en ligne, séances en petit groupe et séances en entreprise. Toute réservation vaut acceptation des CGV.
+        Ces CGV s’appliquent à toutes mes prestations de coaching sportif : séances individuelles à domicile,
+        programme et coaching en ligne, séances en petit groupe et séances en entreprise. Toute réservation vaut acceptation des CGV.
       </p>
     ),
   },
@@ -53,8 +53,8 @@ const ARTICLES = [
       <>
         <ul>
           <li>Séance ponctuelle : à la réservation.</li>
-          <li>Coaching régulier (domicile ou salle) : en début de mois, engagement minimum de 2 mois.</li>
-          <li>Coaching en ligne : en début de mois, engagement minimum de 2 mois.</li>
+          <li>Coaching régulier à domicile : en début de mois, engagement minimum de 2 mois.</li>
+          <li>Programme en ligne et coaching en ligne : en début de mois, engagement minimum de 2 mois.</li>
           <li>Groupes : à la réservation.</li>
           <li>
             Entreprises : selon le devis, à 30 jours à réception de facture. En cas de retard : pénalités au taux légal x3 et
@@ -76,7 +76,7 @@ const ARTICLES = [
         <li>Annulation plus de 24 h avant : la séance est reportée.</li>
         <li>Annulation moins de 24 h avant ou absence : la séance est due.</li>
         <li>Séance en extérieur : en cas de météo défavorable, je préviens au plus tard 2 heures avant et la séance est reportée sans frais.</li>
-        <li>Coaching régulier et en ligne : après les 2 premiers mois, arrêt possible en prévenant au moins 7 jours avant la fin du mois.</li>
+        <li>Coaching régulier, programme et coaching en ligne : après les 2 premiers mois, arrêt possible en prévenant au moins 7 jours avant la fin du mois.</li>
       </ul>
     ),
   },

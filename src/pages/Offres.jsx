@@ -9,7 +9,7 @@ import { PAGE as EN_LIGNE } from './EnLigne.jsx'
 
 // Page unique « Mes offres » (Marie, 10 novembre 2026) : une rubrique par offre, l'une sous l'autre.
 // Les bulles du haut restent visibles et amènent à chaque rubrique. Individuel garde les boutons
-// deux cartes visibles à la fois (« À domicile » / « À la salle », remis le 14 novembre 2026) ; les autres offres ont leur photo à côté de leur carte.
+// deux cartes visibles à la fois (seulement à domicile depuis le 3 décembre 2026) ; les autres offres ont leur photo à côté de leur carte.
 // Le bouton d'une carte, « Choisir cette formule », mène au formulaire de contact (plus de fenêtre de détail depuis le 16 novembre 2026).
 // Les formules et prix viennent des fichiers des pages.
 // Ordre de Marie (16 novembre 2026) : Individuel, En ligne, Groupes, Entreprises ; seulement le nom de l'offre en titre (plus de sous-titre)
