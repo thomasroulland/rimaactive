@@ -37,7 +37,7 @@ export const PAGE = {
       puce: 'kettlebell',
       surtitre: 'Sur la durée',
       accent: true, // surtitre et ligne sous le prix en jaune (Marie, 17 novembre 2026)
-      infos: 'Minimum 2\u00a0mois',
+      infos: 'Réglé au mois', // au lieu de « Minimum 2 mois » (Marie, 3 décembre 2026)
       tarifs: [{ montant: '50\u00a0€', apres: 'la séance', detail: '200 à 250\u00a0€ / mois pour 4 à 5\u00a0séances' }],
       points: ['1 séance individuelle par semaine', 'Programme d’entraînement sur mesure', 'Suivi sur votre espace personnel'],
       sombre: true,
