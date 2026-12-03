@@ -21,6 +21,7 @@ export const PAGE = {
       surtitre: '100\u00a0% à distance',
       couleurSurtitre: 'vermillon',
       infos: 'Réglé au mois',
+      couleurInfos: 'vermillon', // en rouge (Marie, 3 décembre 2026)
       tarifs: [{ montant: '45\u00a0€', apres: 'par mois' }],
       // trois puces de Marie, au « vous », comme les autres cartes (3 décembre 2026)
       points: ['Programme personnalisé mis à jour chaque mois', 'Bilan et ajustements chaque mois', 'Suivi sur votre espace personnel'],
@@ -35,6 +36,7 @@ export const PAGE = {
       surtitre: '100\u00a0% à distance', // seulement ça, en jaune (Marie, 3 décembre 2026)
       accent: true,
       infos: 'Réglé au mois',
+      couleurInfos: 'jaune', // en jaune (Marie, 3 décembre 2026)
       tarifs: [{ montant: '79\u00a0€', apres: 'par mois' }],
       points: ['Programme personnalisé ajusté chaque semaine', 'Bilan et retour détaillé chaque semaine', 'Suivi sur votre espace personnel'],
       sombre: true,

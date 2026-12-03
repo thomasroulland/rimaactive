@@ -83,7 +83,7 @@ export function CarteOffre({ f, grisee, onOuvrir, contexte, direct = false }) {
         <Picto nom={f.picto} taille={24} />
       </div>
       <h3 className="titre titre--tuile">{f.titre ?? f.nom}</h3>
-      {f.infos && <p className="offre__infos">{f.infos}</p>}
+      {f.infos && <p className={`offre__infos${f.couleurInfos ? ` offre__couleur--${f.couleurInfos}` : ''}`}>{f.infos}</p>}
       {/* Tarifs masqués pour le moment (Marie, 6 novembre 2026) : remettre AFFICHER_TARIFS à true pour les réafficher */}
       {AFFICHER_TARIFS && <div className={`offre__tarifs offre__tarifs--${f.tarifs.length}`}>
         {f.tarifs.map((t) => (
