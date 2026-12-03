@@ -9,7 +9,7 @@ export const PAGE = {
   image: photoEnLigne,
   cadrage: '50% 30%',
   note: 'TVA non applicable, art. 293\u00a0B du CGI.',
-  // deux formules, textes et prix de Marie (3 décembre 2026) ; « Réglé au mois » sous le prix, plus de « Minimum 2 mois » ; la seconde mise en avant en noir, comme « Coaching régulier »
+  // deux formules, textes et prix de Marie (3 décembre 2026) ; « Réglé au mois » sous le nom (comme Coaching régulier), plus de « Minimum 2 mois » ; la seconde mise en avant en noir, comme « Coaching régulier »
   cartes: [
     {
       nom: 'Programme en ligne',
@@ -20,7 +20,8 @@ export const PAGE = {
       puce: 'haltere',
       surtitre: '100\u00a0% à distance',
       couleurSurtitre: 'vermillon',
-      tarifs: [{ montant: '45\u00a0€', apres: 'par mois', detail: 'Réglé au mois' }],
+      infos: 'Réglé au mois',
+      tarifs: [{ montant: '45\u00a0€', apres: 'par mois' }],
       // trois puces de Marie, au « vous », comme les autres cartes (3 décembre 2026)
       points: ['Programme personnalisé mis à jour chaque mois', 'Bilan et ajustements chaque mois', 'Suivi sur votre espace personnel'],
     },
@@ -33,7 +34,8 @@ export const PAGE = {
       puce: 'haltere',
       surtitre: '100\u00a0% à distance', // seulement ça, en jaune (Marie, 3 décembre 2026)
       accent: true,
-      tarifs: [{ montant: '79\u00a0€', apres: 'par mois', detail: 'Réglé au mois', accent: true }],
+      infos: 'Réglé au mois',
+      tarifs: [{ montant: '79\u00a0€', apres: 'par mois' }],
       points: ['Programme personnalisé ajusté chaque semaine', 'Bilan et retour détaillé chaque semaine', 'Suivi sur votre espace personnel'],
       sombre: true,
     },
