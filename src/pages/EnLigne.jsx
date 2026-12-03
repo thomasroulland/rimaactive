@@ -22,8 +22,8 @@ export const PAGE = {
       couleurSurtitre: 'vermillon',
       infos: 'Minimum 2\u00a0mois',
       tarifs: [{ montant: '45\u00a0€', apres: 'par mois', detail: 'soit 90\u00a0€ les 2\u00a0mois' }],
-      // trois puces courtes, au « vous », comme les autres cartes (Marie, 3 décembre 2026)
-      points: ['Programme personnalisé, mis à jour chaque mois', 'Adapté à votre niveau et à votre matériel', 'Réponse à vos questions sous 48\u00a0h'],
+      // trois puces de Marie, au « vous », comme les autres cartes (3 décembre 2026)
+      points: ['Programme personnalisé mis à jour chaque mois', 'Bilan et ajustements chaque mois', 'Suivi sur votre espace personnel'],
     },
     {
       nom: 'Coaching en ligne',
@@ -32,11 +32,11 @@ export const PAGE = {
       bouton: 'Commencer mon suivi',
       picto: 'laptop',
       puce: 'haltere',
-      surtitre: '100\u00a0% à distance · Suivi personnalisé',
+      surtitre: '100\u00a0% à distance', // seulement ça, en jaune (Marie, 3 décembre 2026)
       accent: true,
       infos: 'Minimum 2\u00a0mois',
       tarifs: [{ montant: '79\u00a0€', apres: 'par mois', detail: 'soit 158\u00a0€ les 2\u00a0mois', accent: true }],
-      points: ['Programme personnalisé, ajusté chaque semaine', 'Bilan et retour détaillé chaque semaine', 'Réponse par message sous 24\u00a0h'],
+      points: ['Programme personnalisé ajusté chaque semaine', 'Bilan et retour détaillé chaque semaine', 'Suivi sur votre espace personnel'],
       sombre: true,
     },
   ],
