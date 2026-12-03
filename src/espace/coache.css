@@ -2323,3 +2323,5 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 
 /* Photos d'exercices (3 décembre 2026) : la photo entière dans le cadre 4:3, rien de coupé, fond beige clair autour */
 .ec-fiche__img, .ec-s2-photo__img, .ec-s5-photo__img, .ec-s5-photo img, .ec-sexo__img, .ec-s3-photo img { object-fit: contain; background: #f4ede8; }
+.ec-st-photo__img { overflow: hidden; background: #f4ede8; }
+.ec-st-photo__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
