@@ -2325,3 +2325,18 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-fiche__img, .ec-s2-photo__img, .ec-s5-photo__img, .ec-s5-photo img, .ec-sexo__img, .ec-s3-photo img { object-fit: contain; background: #f4ede8; }
 .ec-st-photo__img { overflow: hidden; background: #f4ede8; }
 .ec-st-photo__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+/* Séance du coaché : exercices en lignes avec une petite vignette (Marie, choix B, 3 décembre 2026).
+   On touche la ligne pour ouvrir la fiche avec la grande photo entière. */
+.ec-st-photos, .ec-st-photos--1, .ec-st-photos--3 { grid-template-columns: minmax(0, 1fr) !important; gap: 8px; justify-content: stretch; }
+.ec-st-photo { grid-template-columns: 60px minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 8px 40px 8px 8px; min-height: 76px; }
+.ec-st-photos .ec-st-photo__img, .ec-seance--large .ec-st-photos .ec-st-photo__img { grid-row: 1; grid-column: 1; width: 60px; height: 60px !important; aspect-ratio: 1 !important; border-radius: 10px; }
+.ec-st-photo__img img { object-fit: contain; }
+.ec-st-photo > .ec-st-code.sur-photo { left: 4px; top: 4px; transform: scale(.72); transform-origin: top left; }
+.ec-st-photo__nom, .ec-seance--large .ec-st-photo__nom { grid-row: 1; grid-column: 2; padding: 0 !important; font-size: 15.5px; }
+.ec-st-photo__nom small, .ec-seance--large .ec-st-photo__nom small { font-size: 13px; }
+.ec-st-photo__vide { font-size: 9.5px !important; line-height: 1.15; text-align: center; padding: 4px; }
+.ec-st-photo::after { content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border: solid #a8a29a; border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
+.ec-st-photo:has(.ec-st-photo__note)::after { display: none; }
+.ec-st-photo__note, .ec-seance--large .ec-st-photo__note { top: 50%; right: 8px; transform: translateY(-50%); width: 28px; height: 28px; }
+@media (min-width: 900px) { .ec-seance--large .ec-st-photo { border-radius: 16px; min-height: 84px; } .ec-seance--large .ec-st-photos .ec-st-photo__img { width: 68px; height: 68px !important; } .ec-seance--large .ec-st-photo { grid-template-columns: 68px minmax(0, 1fr); } }
