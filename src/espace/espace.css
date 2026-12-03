@@ -2225,10 +2225,10 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .choix-filtres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .choix-filtre, .choix-filtre select { width: 100%; }
 .choix-filtre select { padding-left: 12px; white-space: nowrap; overflow: hidden; }
-/* « + » de la banque : seulement sur téléphone et tablette (pas de glisser-déposer au doigt) ; la poignée seulement à la souris */
-.es2__banque .espace-choix__ligne .espace-choix__ajout { display: none; }
+/* « Ajouter » de la banque : partout depuis le 3 décembre 2026 (Marie ne pouvait plus ajouter d'exercice : glisser seul ne
+   prenait pas sur son ordinateur) ; à la souris, on peut toujours glisser avec la poignée ; au doigt, seulement le bouton */
+.es2__banque .espace-choix__ligne .espace-choix__ajout { display: block; }
 @media (max-width: 900px), (pointer: coarse) {
-  .es2__banque .espace-choix__ligne .espace-choix__ajout { display: block; }
   .es2__banque .espace-choix__poignee { display: none; }
 }
 .choix-titre--doigt { display: none; }
@@ -2574,3 +2574,8 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .es2-presentiel b { font-size: 14px; font-weight: 800; }
 .es2-presentiel small { font-size: 11.5px; color: var(--gris-chaud); font-weight: 600; }
 .gp-presentiel { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--jaune); color: var(--encre); font-size: 10.5px; font-weight: 800; letter-spacing: .04em; vertical-align: middle; }
+/* « Ajouter » puis le bloc (3 décembre 2026) */
+.es2__banque .espace-choix__ligne { flex-wrap: wrap; }
+.espace-choix__blocs { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0 2px 46px; font-size: 12.5px; font-weight: 700; color: var(--gris-chaud); }
+.espace-choix__blocs button { min-width: 36px; height: 32px; padding: 0 10px; border: 1px solid var(--encre); border-radius: 999px; background: #fff; font: 800 13px/1 var(--font-sans); color: var(--encre); cursor: pointer; }
+.espace-choix__blocs button:hover { background: var(--jaune); border-color: var(--jaune); }

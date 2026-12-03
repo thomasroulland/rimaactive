@@ -305,7 +305,7 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
 
       {seance.type !== 'course' && !verrou && (
         <aside className="es2__banque" aria-label="Banque d’exercices">
-          <ChoixExercice exercices={exercices} ajouter={(exo) => ajouter(dernier, exo)} laterale />
+          <ChoixExercice exercices={exercices} ajouter={(exo, lettre) => ajouter(lettre ?? dernier, exo)} laterale cibles={blocs.map((b) => ({ lettre: b.lettre, nom: nomBloc(b) }))} />
         </aside>
       )}
       {aRemplacer && (
