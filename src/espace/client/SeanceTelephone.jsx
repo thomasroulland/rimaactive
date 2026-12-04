@@ -170,14 +170,16 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
     const cases = (
       <>
         <span className={`ec-st-kg${el.parCote ? ' est-par-main' : ''}`}>
+          {enCours && <span className="ec-st-ex__lab" aria-hidden="true">{duree ? nomMesure(el) : 'Reps'}</span>}
           <input id={`st-${el.id}-${t}`} className={`ec-st-champ${alerte === `${el.id}-${t}` ? ' est-a-remplir' : ''}`} type="text" inputMode={duree ? 'text' : 'numeric'} autoComplete="off"
             aria-label={`${el.nom}, série ${t + 1}, ${duree ? nomMesure(el).toLowerCase() : 'répétitions faites'}${el.parCote ? ' par côté' : ''}`} value={l[cle] ?? ''} placeholder={precedente?.[cle] || (duree ? (nomMesure(el) === 'Distance' ? 'm' : 's') : '')}
             onFocus={(ev) => ev.target.select()} onChange={(ev) => { setAlerte(''); actions.valeur(el, t, cle, ev.target.value) }} />
           {el.parCote && <small aria-hidden="true">par côté</small>}
         </span>
-        {!sansCharge && (!chargeANoterSerie(el) ? <span className="ec-st-champ est-neutre" aria-hidden="true">–</span> : (
+        {!sansCharge && (!chargeANoterSerie(el) ? <span className={`ec-st-champ est-neutre${enCours ? ' ec-st-ex__neutre' : ''}`} aria-hidden="true">{enCours && <span className="ec-st-ex__lab">Kg</span>}–</span> : (
           // « par main » sous la case des kilos, au moment de remplir (Marie, 26 novembre 2026)
           <span className={`ec-st-kg${chargeParMainEl(el) ? ' est-par-main' : ''}`}>
+            {enCours && <span className="ec-st-ex__lab" aria-hidden="true">Kg</span>}
             <input className="ec-st-champ" type="text" inputMode="decimal" autoComplete="off" aria-label={`${el.nom}, série ${t + 1}, kilos${chargeParMainEl(el) ? ' par main' : ''}`}
               value={l.charge ?? ''} placeholder={precedente?.charge || ''} onFocus={(ev) => ev.target.select()} onChange={(ev) => actions.valeur(el, t, 'charge', ev.target.value)} />
             {chargeParMainEl(el) && <small aria-hidden="true">par main</small>}
@@ -221,12 +223,6 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
   const entete = (
     <div className={`ec-st-tl ec-st-tl--tete${sansCharge ? ' sans-charge' : ''}`} aria-hidden="true">
       <span /><span /><span>{groupe.some(({ el }) => !enDuree(el)) ? 'Reps' : nomMesure(groupe[0].el)}</span>{!sansCharge && <span>Kg</span>}
-    </div>
-  )
-  // série en cours : les mêmes intitulés, au-dessus des colonnes de cases
-  const enteteEx = (
-    <div className={`ec-st-ex ec-st-ex--tete${sansCharge ? ' sans-charge' : ''}`} aria-hidden="true">
-      <div className="ec-st-ex__cases"><span>{groupe.some(({ el }) => !enDuree(el)) ? 'Reps' : nomMesure(groupe[0].el)}</span>{!sansCharge && <span>Kg</span>}</div>
     </div>
   )
   return (
@@ -283,7 +279,6 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
         <section className="ec-st-carte ec-st-serie" aria-label={`Série ${actuelle + 1} sur ${nb}`}>
           {/* « SÉRIE 1 SUR 3 · Repos 1 min » sur une ligne, même taille (Marie, 26 novembre 2026) */}
           <p className="ec-st-serie__tete"><span>Série {actuelle + 1} sur {nb}{reposSerie && <span className="ec-st-serie__repos"> · Repos {reposSerie}</span>}</span></p>
-          {enteteEx}
           {lignesSerie(actuelle, true)}
           {alerte && <p className="ec-st-alerte" role="alert">Notez le nombre de répétitions faites.</p>}
           <button type="button" className="ec-st__gros ec-st-serie__ok" onClick={() => valider(actuelle)}>Terminé <Coche taille={18} /></button>
