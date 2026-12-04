@@ -704,9 +704,13 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
         {els.map((el, k) => (
           <li key={el.id} className={`${actif === k ? 'est-actif' : ''}${voirCharges && avecChargeSeule(bloc, el) ? ' avec-charge' : ''}`}>
             <button type="button" onClick={() => voirConsignes(el)} aria-label={`${el.nom} : voir les photos et consignes`}>
-              {(el.photos ?? []).filter(Boolean)[0]
-                ? <span className="ec-st-mini"><PhotoStockee chemin={el.photos.filter(Boolean)[0]} alt="" /></span>
-                : <span className="ec-st-code">{bloc.lettre}{k + 1}</span>}
+              {/* toujours une vignette, avec son code dans le coin, comme en séries (Marie, 4 décembre 2026) */}
+              <span className="ec-st-mini">
+                {(el.photos ?? []).filter(Boolean)[0]
+                  ? <PhotoStockee chemin={el.photos.filter(Boolean)[0]} alt="" />
+                  : <span className="ec-st-photo__vide">Photos à venir</span>}
+                <span className="ec-st-code">{bloc.lettre}{k + 1}</span>
+              </span>
               {/* le matériel sous le nom, comme en Renforcement (Marie, 27 novembre 2026) */}
               {voirCharges && avecChargeSeule(bloc, el)
                 // avec la case de charge à droite : ce qui est prévu passe sous le nom, avec le matériel

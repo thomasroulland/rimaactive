@@ -2436,3 +2436,11 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
   .ec-st-minuteur .ec-st-repos__temps b, .ec-st-fract .ec-st-repos__temps b { font-size: 22px; }
   .ec-st-minuteur .ec-st-repos__temps small, .ec-st-fract .ec-st-repos__temps small { font-size: 10px; }
 }
+
+/* Circuits (Marie, 4 décembre 2026) : toujours une vignette, code en pastille dans le coin comme en séries ;
+   « Démarrer » en jaune plein, et « Bloc fait » discret tant que le chrono n'est pas fini */
+.ec-st-exos .ec-st-mini { position: relative; }
+.ec-st-exos .ec-st-mini .ec-st-photo__vide { position: absolute; inset: 0; display: grid; place-items: center; padding: 4px; font: 700 11px/1.2 var(--font-sans); color: var(--ec-gris, #57534e); text-align: center; }
+.ec-st-exos .ec-st-mini .ec-st-code { position: absolute; left: 4px; top: 4px; transform: scale(.78); transform-origin: top left; }
+.ec-st-repos__boutons .ec-st-pas.ec-st-demarrer, .ec-st-repos__boutons .ec-st-pas.ec-st-demarrer:hover { background: var(--ec-jaune, #f2c230); }
+.ec-st-carte:has(.ec-st-repos__boutons) ~ .ec-st__gros { background: transparent; border: 1.5px solid #d9d3c9; color: var(--ec-gris, #57534e); }
