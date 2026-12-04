@@ -64,8 +64,6 @@ export default function EditeurProgramme() {
   const [envoi, setEnvoi] = useState(false)
   const [confirmation, setConfirmation] = useState(null)
   const [gestion, setGestion] = useState(false) // fenêtre « Gérer le programme »
-  // retouches envoyées sans notification, sauf si Marie coche « Prévenir … » (4 décembre 2026)
-  const [prevenir, setPrevenir] = useState(false)
   const [renommer, setRenommer] = useState(false) // nom du programme en cours de modification
   // brouillon d'un programme déjà envoyé (30 novembre 2026) : undefined = pas encore lu, null = aucun
   const [brouillon, setBrouillon] = useState(undefined)
@@ -278,7 +276,8 @@ export default function EditeurProgramme() {
       if (version.current === v) setModifie(false)
     } catch (e) { setErreur(messageErreur(e.code)) }
   }
-  async function envoyerModifications() {
+  // « Enregistrer » : le coaché voit la nouvelle version sans notification ; « Envoyer à … » le prévient (Marie, 4 décembre 2026)
+  async function envoyerModifications(prevenir = true) {
     if (!prog.nom.trim()) { setErreur('Donnez un nom au programme avant d’envoyer.'); return }
     const v = version.current
     if (verrous === null) { setErreur('Vérification des séances déjà faites en cours : réessayez dans un instant.'); return }
@@ -290,10 +289,9 @@ export default function EditeurProgramme() {
       await enregistrerProgramme(sansBlocsVides(aEcrire))
       await supprimerBrouillon(prog.id)
       if (prevenir) notifierModification(prog.id)
-      setPrevenir(false)
       const envoyeLocal = sansBlocsVides(aEcrire)
       if (version.current === v) { setProg(envoyeLocal); setModifie(false) }
-      setMessage(`Envoyé : ${client?.prenom ?? 'votre coaché'} voit la nouvelle version.`)
+      setMessage(prevenir ? `Envoyé : ${client?.prenom ?? 'votre coaché'} a reçu une notification et voit la nouvelle version.` : `Enregistré : ${client?.prenom ?? 'votre coaché'} voit la nouvelle version, sans notification.`)
     } catch (e) { setErreur(messageErreur(e.code)) }
     setEnvoi(false)
   }
@@ -516,13 +514,8 @@ export default function EditeurProgramme() {
               {changements > 0 && (
                 <button type="button" className="bouton bouton--secondaire" disabled={envoi} onClick={annulerModifications}>Annuler mes changements</button>
               )}
-              {changements > 0 && (
-                <label className="espace-barre__prevenir">
-                  <input type="checkbox" checked={prevenir} onChange={(e) => setPrevenir(e.target.checked)} />
-                  Prévenir {client?.prenom || 'votre coaché'}
-                </label>
-              )}
-              <button type="button" className="bouton bouton--principal" disabled={envoi || changements === 0} onClick={envoyerModifications}>
+              <button type="button" className="bouton bouton--secondaire" disabled={envoi || changements === 0} onClick={() => envoyerModifications(false)}>Enregistrer</button>
+              <button type="button" className="bouton bouton--principal" disabled={envoi || changements === 0} onClick={() => envoyerModifications(true)}>
                 {envoi ? 'Envoi…' : `Envoyer à ${client?.prenom || 'votre coaché'}`}
               </button>
             </>
