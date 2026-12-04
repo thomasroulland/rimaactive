@@ -2374,3 +2374,6 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-st-ex__txt { justify-content: flex-start; }
 .ec-st-ex__lien { position: absolute; left: 57px; top: 100%; height: 14px; margin: 0; }
 @media (min-width: 900px) { .ec-seance--large .ec-st-ex { grid-template-columns: 150px minmax(0, 1fr); } .ec-seance--large .ec-st-ex__lien { left: 74px; } }
+/* toujours la même hauteur que « Soulevé de terre sumo » avec tempo et RPE, même quand ils sont vides (Marie, 4 décembre 2026) */
+.ec-st-ex:not(.ec-st-ex--tete) .ec-st-ex__txt { min-height: 65px; }
+@media (min-width: 900px) { .ec-seance--large .ec-st-ex:not(.ec-st-ex--tete) .ec-st-ex__txt { min-height: 74px; } }
