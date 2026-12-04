@@ -16,12 +16,10 @@ describe('lireTemps', () => {
 })
 
 describe('questionTours', () => {
-  it('pose la bonne question selon l’exercice', async () => {
+  it('suit « Se mesure en » de l’exercice', async () => {
     const { questionTours } = await import('../../src/espace/donnees/tours.js')
-    expect(questionTours({ nom: 'Course', mesure: 'distance', reps: '500' })).toBe('Combien de temps ?')
-    expect(questionTours({ nom: 'Burpees', reps: '20' })).toBe('Combien de temps ?')
-    expect(questionTours({ nom: 'SkiErg', materiel: 'Ergomètre', mesure: 'duree', reps: '6 min' })).toBe('Combien de mètres ?')
-    expect(questionTours({ nom: 'Rameur', mesure: 'duree' })).toBe('Combien de mètres ?')
-    expect(questionTours({ nom: 'Burpees', materiel: 'Poids du corps', mesure: 'duree' })).toBe('Combien de répétitions ?')
+    expect(questionTours({ nom: 'Course', mesure: 'distance' })).toBe('Combien de mètres ?')
+    expect(questionTours({ nom: 'SkiErg', mesure: 'duree' })).toBe('Combien de temps ?')
+    expect(questionTours({ nom: 'Burpees', mesure: '' })).toBe('Combien de répétitions ?')
   })
 })

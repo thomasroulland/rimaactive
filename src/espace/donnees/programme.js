@@ -70,8 +70,9 @@ export function ajouterElement(programme, { s, se, b }, exercice) {
 
 export const LETTRES = ['A', 'B', 'C', 'D', 'E', 'F']
 
-export function nouvelleSemaine(parSemaine) {
-  return nouveauProgramme({ client: '', nom: '', debut: '', semaines: 1, parSemaine }).semaines[0]
+// Une semaine ajoutée est vide : Marie y ajoute elle-même ses séances (4 décembre 2026)
+export function nouvelleSemaine() {
+  return { id: nouvelId(), mot: '', rpe: '', seances: [] }
 }
 
 export function nouvelleSeance(type = 'force') {
@@ -138,7 +139,7 @@ export function nouveauModeleProgramme(nom = '') {
 // Nombre de semaines : en ajoute (vides, à la fin) ou en retire (les dernières) ; `faites` = séances déjà faites, jamais retirées
 export function reglerNbSemaines(programme, n, faites = new Set()) {
   const p = structuredClone(programme)
-  while (p.semaines.length < n) p.semaines.push(nouvelleSemaine(p.parSemaine))
+  while (p.semaines.length < n) p.semaines.push(nouvelleSemaine())
   while (p.semaines.length > n && p.semaines.length > 1) {
     const derniere = p.semaines[p.semaines.length - 1]
     if (derniere.seances.some((x) => faites.has(x.id))) break

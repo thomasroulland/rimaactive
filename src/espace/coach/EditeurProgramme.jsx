@@ -334,7 +334,7 @@ export default function EditeurProgramme() {
   function ajouterSemaine() {
     if (nbSem >= MAX_SEMAINES) { setErreur(`Un programme compte ${MAX_SEMAINES} semaines au plus.`); return }
     setErreur('')
-    muter((p) => { p.semaines.push(nouvelleSemaine(p.parSemaine)) })
+    muter((p) => { p.semaines.push(nouvelleSemaine()) })
     setMessage(`Semaine S${nbSem + 1} ajoutée.`)
   }
 

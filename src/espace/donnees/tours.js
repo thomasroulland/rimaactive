@@ -76,10 +76,10 @@ export function lireTemps(texte) {
   return s > 0 ? s : null
 }
 
-// La question posée pour noter un exercice (Marie, 4 décembre 2026) :
-// chronométré → « Combien de temps ? » ; en durée, sur une machine ou en course → « Combien de mètres ? », sinon « Combien de répétitions ? »
-const EN_METRES = /course|courir|run|rameur|ski|v[ée]lo|bike|ergom|row|nage|natation|tapis|marche|assault|airbike|echo/i
+// La question posée pour noter un exercice, selon « Se mesure en » de l'exercice (Marie, 4 décembre 2026) :
+// distance → « Combien de mètres ? », durée → « Combien de temps ? », répétitions → « Combien de répétitions ? »
 export function questionTours(el) {
-  if (modeExo(el) === 'chrono') return 'Combien de temps ?'
-  return EN_METRES.test(`${el?.nom ?? ''} ${el?.materiel ?? ''}`) ? 'Combien de mètres ?' : 'Combien de répétitions ?'
+  if (el?.mesure === 'distance') return 'Combien de mètres ?'
+  if (el?.mesure === 'duree') return 'Combien de temps ?'
+  return 'Combien de répétitions ?'
 }
