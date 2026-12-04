@@ -2443,4 +2443,4 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-st-exos .ec-st-mini .ec-st-photo__vide { position: absolute; inset: 0; display: grid; place-items: center; padding: 4px; font: 700 11px/1.2 var(--font-sans); color: var(--ec-gris, #57534e); text-align: center; }
 .ec-st-exos .ec-st-mini .ec-st-code { position: absolute; left: 4px; top: 4px; transform: scale(.78); transform-origin: top left; }
 .ec-st-repos__boutons .ec-st-pas.ec-st-demarrer, .ec-st-repos__boutons .ec-st-pas.ec-st-demarrer:hover { background: var(--ec-jaune, #f2c230); }
-.ec-st-carte:has(.ec-st-repos__boutons) ~ .ec-st__gros { background: transparent; border: 1.5px solid #d9d3c9; color: var(--ec-gris, #57534e); }
+.ec-st-carte:has(.ec-st-repos__boutons) ~ .ec-st__gros { background: rgba(242, 194, 48, .3); border: 1.5px solid var(--ec-jaune, #f2c230); color: var(--ec-encre); }
