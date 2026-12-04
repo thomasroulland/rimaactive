@@ -13,7 +13,7 @@ import BlocSeries, { TableauSeries } from './BlocSeries.jsx'
 import Consignes from './Consignes.jsx'
 import FinDeSeance from './FinDeSeance.jsx'
 import { BandeauBloc, BlocOrdinateur, BoutonBloc, EnteteOrdi, useMobile } from './SeanceGuidee.jsx'
-import BlocTelephone from './SeanceTelephone.jsx'
+import BlocTelephone, { ObjectifRepliable } from './SeanceTelephone.jsx'
 
 const DELAI = 600 // ms entre la dernière frappe et l'enregistrement
 
@@ -263,7 +263,6 @@ function EcranSeance({ programmeId, seanceId, programmes, seances, presentiel = 
 
   const infos = [
     seance.lieu && { picto: 'map-pin', libelle: 'Lieu', texte: seance.lieu },
-    seance.objectif && { picto: 'check-square', libelle: 'Objectif', texte: seance.objectif },
     !course && rpeVise && { picto: 'barbell', libelle: 'Effort visé', texte: `RPE ${rpeVise}` },
   ].filter(Boolean)
   const allure = allureVitesse(sortie.distance, sortie.temps)
@@ -364,6 +363,8 @@ function EcranSeance({ programmeId, seanceId, programmes, seances, presentiel = 
           ))}
         </ul>
       )}
+      {/* l'objectif repliable, comme dans les autres séances (Marie, 4 décembre 2026) */}
+      {String(seance.objectif ?? '').trim() && <ObjectifRepliable texte={seance.objectif} />}
       {refus && <p className="ec-erreur" role="alert">{refus}</p>}
 
       <div className="ec-seance__corps">

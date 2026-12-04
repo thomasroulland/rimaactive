@@ -4,7 +4,7 @@ import { nomBloc } from '../donnees/programme.js'
 import { avecChargeSeule, chargeANoterSerie, champsResultat, etapesChrono, enDuree, nomMesure, estEnSeries, estFourchette, fr, lignesExercice, resumeFormat, allureVitesse, secondesRepos, texteDuree, texteRepos, texteReps } from '../donnees/seances.js'
 import { chargeParMainEl, libelleMateriel } from '../donnees/banque.js'
 import { installee } from '../../components/installation.js'
-import { cleTour, etapeAReprendre, etapesTours, lireTemps, mmss as hms, nbTours } from '../donnees/tours.js'
+import { cleTour, etapeAReprendre, etapesTours, lireTemps, mmss as hms, nbTours, questionTours } from '../donnees/tours.js'
 import { TableauTours } from '../coach/SeanceFaiteCoach.jsx'
 
 // Séance sur téléphone (maquette « B » validée par Marie, 22 novembre 2026) :
@@ -18,6 +18,16 @@ const Coche = ({ taille = 20 }) => (
 )
 const vide = (v) => !String(v ?? '').trim()
 const texteRpe = (v) => fr(String(v ?? '').replace('.', ','))
+
+// L'objectif de la séance, repliable une fois lu (Marie, 4 décembre 2026) : toutes les séances sauf l'échauffement
+export function ObjectifRepliable({ texte }) {
+  return (
+    <details className="ec-fiche__carte ec-fiche__carte--mot ec-st-objectif" open>
+      <summary className="ec-fiche__lab">Objectif</summary>
+      <p>{String(texte).trim()}</p>
+    </details>
+  )
+}
 
 export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes, resultats, actions, voirConsignes, aller, finir, retour, lecture = false, objectif = '' }) {
   const [plan, setPlan] = useState(false)
@@ -64,11 +74,7 @@ export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes,
       )}
       {/* l'objectif de la séance écrit par Marie, sur le premier bloc (30 novembre 2026) */}
       {String(objectif ?? '').trim() && (
-        // repliable une fois lu (Marie, 4 décembre 2026)
-        <details className="ec-fiche__carte ec-fiche__carte--mot ec-st-objectif" open>
-          <summary className="ec-fiche__lab">Objectif</summary>
-          <p>{String(objectif).trim()}</p>
-        </details>
+        <ObjectifRepliable texte={objectif} />
       )}
       {/* seulement le nom du bloc de Marie, sans « Biset », « Séries »… (23 novembre 2026) */}
       <div className="ec-st__ligne">
@@ -634,7 +640,7 @@ function ToursChrono({ bloc, resultat, actions, voirConsignes, ouvrir, lecture, 
                 ev.preventDefault()
                 if (saisie === 'temps') { if (lireTemps(valeur) !== null) noter(lireTemps(valeur)) } else if (valeur.trim()) noter(valeur.trim())
               }}>
-                <label htmlFor={`tours-${bloc.id}`}>{saisie === 'temps' ? 'Votre temps ?' : `${saisie === 'main' ? '' : 'Temps écoulé ! '}Combien de mètres (ou de répétitions) ?`}</label>
+                <label htmlFor={`tours-${bloc.id}`}>{questionTours(el)}</label>
                 <input id={`tours-${bloc.id}`} className="ec-st-champ" type="text" inputMode={saisie === 'temps' ? 'text' : 'decimal'} autoComplete="off" autoFocus
                   placeholder={saisie === 'temps' ? 'min:s' : ''} value={valeur} onChange={(ev) => setValeur(ev.target.value)} />
                 <button type="submit" className="ec-st__gros" disabled={saisie === 'temps' ? lireTemps(valeur) === null : !valeur.trim()}>Valider <Coche taille={18} /></button>
