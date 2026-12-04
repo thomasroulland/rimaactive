@@ -2368,3 +2368,9 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
   .ec-seance--large .ec-st-ex__cases { max-width: 360px; }
   .ec-seance--large .ec-st-ex--tete .ec-st-ex__cases { font-size: 11px; }
 }
+/* la vignette prend toute la hauteur de l'exercice : du nom jusqu'au bas des cases (Marie, 4 décembre 2026) */
+.ec-st-ex { position: relative; grid-template-columns: 116px minmax(0, 1fr); }
+.ec-st-ex__vig { grid-row: 1 / span 2; }
+.ec-st-ex__txt { justify-content: flex-start; }
+.ec-st-ex__lien { position: absolute; left: 57px; top: 100%; height: 14px; margin: 0; }
+@media (min-width: 900px) { .ec-seance--large .ec-st-ex { grid-template-columns: 150px minmax(0, 1fr); } .ec-seance--large .ec-st-ex__lien { left: 74px; } }
