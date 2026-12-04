@@ -61,3 +61,17 @@ export function tableauTours(bloc, resultat) {
 
 // Nombre de tours entièrement notés
 export const toursFaits = (bloc, resultat) => tableauTours(bloc, resultat).filter((l) => l.valeurs.every(Boolean)).length
+
+// Temps tapé à la main (« Sans chrono », Marie, 4 décembre 2026) : « 1:45 », « 1'45 », « 1 min 45 », « 1h02:30 »
+// ou un nombre seul, en minutes (« 2 », « 2,5 »). Rend des secondes, ou null si on ne comprend pas.
+export function lireTemps(texte) {
+  const t = String(texte ?? '').trim().replace(',', '.')
+  if (!t) return null
+  if (/^\d+(\.\d+)?$/.test(t)) return Math.round(parseFloat(t) * 60) || null
+  const parts = t.match(/\d+/g)
+  if (!parts || parts.length > 3 || !/^\d+\s*(h|:|'|min|m)\s*\d/.test(t)) return null
+  const n = parts.map(Number)
+  if (n.slice(1).some((x) => x > 59)) return null
+  const s = n.reduce((acc, x) => acc * 60 + x, 0)
+  return s > 0 ? s : null
+}

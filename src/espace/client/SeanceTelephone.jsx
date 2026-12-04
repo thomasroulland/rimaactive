@@ -4,7 +4,7 @@ import { nomBloc } from '../donnees/programme.js'
 import { avecChargeSeule, chargeANoterSerie, champsResultat, etapesChrono, enDuree, nomMesure, estEnSeries, estFourchette, fr, lignesExercice, resumeFormat, allureVitesse, secondesRepos, texteDuree, texteRepos, texteReps } from '../donnees/seances.js'
 import { chargeParMainEl, libelleMateriel } from '../donnees/banque.js'
 import { installee } from '../../components/installation.js'
-import { cleTour, etapeAReprendre, etapesTours, mmss as hms, nbTours } from '../donnees/tours.js'
+import { cleTour, etapeAReprendre, etapesTours, lireTemps, mmss as hms, nbTours } from '../donnees/tours.js'
 import { TableauTours } from '../coach/SeanceFaiteCoach.jsx'
 
 // Séance sur téléphone (maquette « B » validée par Marie, 22 novembre 2026) :
@@ -64,10 +64,11 @@ export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes,
       )}
       {/* l'objectif de la séance écrit par Marie, sur le premier bloc (30 novembre 2026) */}
       {String(objectif ?? '').trim() && (
-        <section className="ec-fiche__carte ec-fiche__carte--mot ec-st-objectif" aria-label="Objectif de la séance">
-          <h2 className="ec-fiche__lab">Objectif</h2>
+        // repliable une fois lu (Marie, 4 décembre 2026)
+        <details className="ec-fiche__carte ec-fiche__carte--mot ec-st-objectif" open>
+          <summary className="ec-fiche__lab">Objectif</summary>
           <p>{String(objectif).trim()}</p>
-        </section>
+        </details>
       )}
       {/* seulement le nom du bloc de Marie, sans « Biset », « Séries »… (23 novembre 2026) */}
       <div className="ec-st__ligne">
@@ -590,18 +591,19 @@ function ToursChrono({ bloc, resultat, actions, voirConsignes, ouvrir, lecture, 
     }, 250)
     return () => clearInterval(id)
   }, [debut, indice]) // eslint-disable-line react-hooks/exhaustive-deps
-  const aller = (i) => {
+  // lancer = false : l'exercice suivant attend « Démarrer », le temps d'aller à la machine (Marie, 4 décembre 2026)
+  const aller = (i, lancer = true) => {
     setSaisie(false); setValeur(''); setPause(null)
     if (i >= etapes.length || i < 0) { setIndice(-1); setDebut(null); blocFait(); return }
     setIndice(i)
-    if (etapes[i].type === 'repos') { setDebut(null); return }
+    if (etapes[i].type === 'repos' || !lancer) { setDebut(null); return }
     bip(); setDebut(Date.now())
   }
   // le dernier résultat part avec « bloc fait » : deux écritures de suite liraient un état pas encore à jour
   const noter = (v) => {
     const val = { [cleTour(etape.tour, el.id)]: String(v) }
     if (indice + 1 >= etapes.length) { setSaisie(false); setValeur(''); setPause(null); setIndice(-1); setDebut(null); blocFait(val); return }
-    actions.blocValeurs(bloc.id, val); aller(indice + 1)
+    actions.blocValeurs(bloc.id, val); aller(indice + 1, false)
   }
   const ecoule = pause ?? (debut ? Date.now() - debut : 0)
   const affiche = etape?.mode === 'compte' ? Math.max(0, etape.secondes - ecoule / 1000) : ecoule / 1000
@@ -622,24 +624,33 @@ function ToursChrono({ bloc, resultat, actions, voirConsignes, ouvrir, lecture, 
         ))}
       </ul>
       {!lecture && etape && (etape.type === 'repos'
-        ? <ChronoRepos key={indice} titre={`Repos avant le tour ${etape.tour}`} prevu={etape.secondes} auto finir={() => aller(indice + 1)} />
+        ? <ChronoRepos key={indice} titre={`Repos avant le tour ${etape.tour}`} prevu={etape.secondes} auto finir={() => aller(indice + 1, false)} />
         : (
           <div className={`ec-tours__direct${debut ? ' est-lance' : ''}`}>
-            <p className="ec-tours__sur">Tour {etape.tour} sur {n} · {bloc.lettre}{etape.exo + 1}</p>
+            <p className="ec-tours__sur">Tour {etape.tour} sur {n}</p>
             <p className="ec-tours__nom">{el.nom}{cible && ` ${cible}`}</p>
             {saisie ? (
-              <form className="ec-tours__saisie" onSubmit={(ev) => { ev.preventDefault(); if (valeur.trim()) noter(valeur.trim()) }}>
-                <label htmlFor={`tours-${bloc.id}`}>Temps écoulé ! Combien de mètres (ou de répétitions) ?</label>
-                <input id={`tours-${bloc.id}`} className="ec-st-champ" type="text" inputMode="decimal" autoComplete="off" autoFocus value={valeur} onChange={(ev) => setValeur(ev.target.value)} />
-                <button type="submit" className="ec-st__gros" disabled={!valeur.trim()}>Valider <Coche taille={18} /></button>
+              <form className="ec-tours__saisie" onSubmit={(ev) => {
+                ev.preventDefault()
+                if (saisie === 'temps') { if (lireTemps(valeur) !== null) noter(lireTemps(valeur)) } else if (valeur.trim()) noter(valeur.trim())
+              }}>
+                <label htmlFor={`tours-${bloc.id}`}>{saisie === 'temps' ? 'Votre temps ?' : `${saisie === 'main' ? '' : 'Temps écoulé ! '}Combien de mètres (ou de répétitions) ?`}</label>
+                <input id={`tours-${bloc.id}`} className="ec-st-champ" type="text" inputMode={saisie === 'temps' ? 'text' : 'decimal'} autoComplete="off" autoFocus
+                  placeholder={saisie === 'temps' ? 'min:s' : ''} value={valeur} onChange={(ev) => setValeur(ev.target.value)} />
+                <button type="submit" className="ec-st__gros" disabled={saisie === 'temps' ? lireTemps(valeur) === null : !valeur.trim()}>Valider <Coche taille={18} /></button>
               </form>
             ) : (
               <>
                 <p className="ec-tours__temps" aria-live="off">{hms(affiche)}</p>
-                <p className="ec-tours__aide">{etape.mode === 'compte' ? (debut || pause !== null ? 'reste' : 'compte à rebours') : (debut || pause !== null ? 'le chrono tourne' : 'chronométré')}</p>
                 <div className="ec-st-repos__boutons">
                   {!debut && pause === null
-                    ? <button type="button" className="ec-st-pas ec-st-demarrer" onClick={() => { preparerSon(); aller(indice) }}>Démarrer ▶</button>
+                    ? (
+                      <>
+                        <button type="button" className="ec-st-pas ec-st-demarrer" onClick={() => { preparerSon(); aller(indice) }}>Démarrer ▶</button>
+                        {/* fait en différé : on note son résultat sans le chrono (Marie, 4 décembre 2026) */}
+                        <button type="button" className="ec-st-pas" onClick={() => { setValeur(''); setSaisie(etape.mode === 'chrono' ? 'temps' : 'main') }}>Sans chrono</button>
+                      </>
+                    )
                     : (
                       <>
                         {pause !== null

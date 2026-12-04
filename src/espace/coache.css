@@ -2444,3 +2444,10 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-st-exos .ec-st-mini .ec-st-code { position: absolute; left: 4px; top: 4px; transform: scale(.78); transform-origin: top left; }
 .ec-st-repos__boutons .ec-st-pas.ec-st-demarrer, .ec-st-repos__boutons .ec-st-pas.ec-st-demarrer:hover { background: var(--ec-jaune, #f2c230); }
 .ec-st-carte:has(.ec-st-repos__boutons) ~ .ec-st__gros { background: rgba(242, 194, 48, .3); border: 1.5px solid var(--ec-jaune, #f2c230); color: var(--ec-encre); }
+
+/* Objectif repliable (Marie, 4 décembre 2026) : on touche « Objectif » pour le ranger */
+.ec-st-objectif summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; margin: 0; }
+.ec-st-objectif summary::-webkit-details-marker { display: none; }
+.ec-st-objectif summary::after { content: ''; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-135deg) translate(-2px, -2px); transition: transform .2s; }
+.ec-st-objectif:not([open]) summary::after { transform: rotate(45deg) translate(-2px, -2px); }
+.ec-st-objectif[open] summary { margin-bottom: 8px; }
