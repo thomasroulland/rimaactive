@@ -2637,3 +2637,8 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 
 /* Photos d'exercices (3 décembre 2026) : la photo entière dans le cadre 4:3, rien de coupé (les petites vignettes restent pleines) */
 .espace-exo__photo, .espace-photo__image { object-fit: contain; background: #f4ede8; }
+
+/* « Prévenir … » à côté de « Envoyer à … » : sans coche, les retouches arrivent sans notification (Marie, 4 décembre 2026) */
+.espace-barre .espace-actions { align-items: center; }
+.espace-barre__prevenir { display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1.2 var(--font-sans); color: var(--ec-encre, #161514); cursor: pointer; white-space: nowrap; }
+.espace-barre__prevenir input { width: 18px; height: 18px; accent-color: var(--ec-encre, #161514); }

@@ -5,7 +5,12 @@ import { secondesRepos } from './seances.js'
 
 export const MAX_TOURS = 20
 export const nbTours = (bloc) => Math.min(MAX_TOURS, Math.max(1, parseInt(bloc?.tours, 10) || 1))
-export const modeExo = (el) => (el?.mesure === 'duree' ? 'compte' : 'chrono')
+// Compte à rebours si l'exercice est en durée ou si ce qui est prévu est un temps (« 6 min » au SkiErg réglé en Distance) ;
+// sinon chronométré (« 500 m », « 20 reps » : le chrono monte) (Marie, 4 décembre 2026)
+const prevuEnTemps = (v) => /\d\s*(min|mn|'|"|s\b|sec)|\d:\d/i.test(String(v ?? ''))
+export const modeExo = (el) => (el?.mesure === 'duree' || prevuEnTemps(el?.reps) ? 'compte' : 'chrono')
+// Ce que le coaché note en plus de son temps sur un exercice chronométré : ses mètres ou ses répétitions (clé « …_n »)
+export const cleNombre = (tour, elId) => `${cleTour(tour, elId)}_n`
 export const cleTour = (tour, elId) => `t${tour}_${elId}`
 
 // « 6 min », « 6' », « 6:00 », « 360 s » → secondes ; un nombre seul : des secondes (comme « 45 s » dans l'éditeur)
@@ -54,7 +59,11 @@ export function tableauTours(bloc, resultat) {
     valeurs: els.map((el) => {
       const v = String(resultat?.[cleTour(i + 1, el.id)] ?? '').trim()
       if (!v) return ''
-      return modeExo(el) === 'chrono' ? mmss(v) : v.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+      if (modeExo(el) !== 'chrono') return v.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+      // mètres ou répétitions notés à la main : affichés seulement s'ils diffèrent de ce qui était prévu
+      const n = String(resultat?.[cleNombre(i + 1, el.id)] ?? '').trim()
+      const prevu = String(el.reps ?? '').replace(/[^\d]/g, '')
+      return n && n.replace(/[^\d]/g, '') !== prevu ? `${mmss(v)} · ${n}${el.mesure === 'distance' ? ' m' : ' reps'}` : mmss(v)
     }),
   }))
 }
@@ -76,8 +85,9 @@ export function lireTemps(texte) {
   return s > 0 ? s : null
 }
 
-// La question posée pour noter un exercice, selon « Se mesure en » de l'exercice (Marie, 4 décembre 2026) :
-// distance → « Combien de mètres ? », durée → « Combien de temps ? », répétitions → « Combien de répétitions ? »
+// Les questions pour noter un exercice, selon « Se mesure en » (Marie, 4 décembre 2026) :
+// distance → « Combien de mètres ? », durée → « Combien de temps ? », répétitions → « Combien de répétitions ? ».
+// Un exercice chronométré noté sans chrono demande aussi son temps (500 m : on veut savoir en combien de temps).
 export function questionTours(el) {
   if (el?.mesure === 'distance') return 'Combien de mètres ?'
   if (el?.mesure === 'duree') return 'Combien de temps ?'

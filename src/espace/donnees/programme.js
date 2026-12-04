@@ -68,7 +68,7 @@ export function ajouterElement(programme, { s, se, b }, exercice) {
 
 // ---------- Éditeur de programme (tâche 8) ----------
 
-export const LETTRES = ['A', 'B', 'C', 'D', 'E', 'F']
+export const LETTRES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'] // 12 blocs (Marie, 4 décembre 2026 : 6 ne suffisaient pas)
 
 // Une semaine ajoutée est vide : Marie y ajoute elle-même ses séances (4 décembre 2026)
 export function nouvelleSemaine() {

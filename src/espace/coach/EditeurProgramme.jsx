@@ -64,6 +64,8 @@ export default function EditeurProgramme() {
   const [envoi, setEnvoi] = useState(false)
   const [confirmation, setConfirmation] = useState(null)
   const [gestion, setGestion] = useState(false) // fenêtre « Gérer le programme »
+  // retouches envoyées sans notification, sauf si Marie coche « Prévenir … » (4 décembre 2026)
+  const [prevenir, setPrevenir] = useState(false)
   const [renommer, setRenommer] = useState(false) // nom du programme en cours de modification
   // brouillon d'un programme déjà envoyé (30 novembre 2026) : undefined = pas encore lu, null = aucun
   const [brouillon, setBrouillon] = useState(undefined)
@@ -287,7 +289,8 @@ export default function EditeurProgramme() {
       const aEcrire = rafraichirExercices(garderSeancesFaites(prog, serveur, verrous), exercices)
       await enregistrerProgramme(sansBlocsVides(aEcrire))
       await supprimerBrouillon(prog.id)
-      notifierModification(prog.id)
+      if (prevenir) notifierModification(prog.id)
+      setPrevenir(false)
       const envoyeLocal = sansBlocsVides(aEcrire)
       if (version.current === v) { setProg(envoyeLocal); setModifie(false) }
       setMessage(`Envoyé : ${client?.prenom ?? 'votre coaché'} voit la nouvelle version.`)
@@ -512,6 +515,12 @@ export default function EditeurProgramme() {
             <>
               {changements > 0 && (
                 <button type="button" className="bouton bouton--secondaire" disabled={envoi} onClick={annulerModifications}>Annuler mes changements</button>
+              )}
+              {changements > 0 && (
+                <label className="espace-barre__prevenir">
+                  <input type="checkbox" checked={prevenir} onChange={(e) => setPrevenir(e.target.checked)} />
+                  Prévenir {client?.prenom || 'votre coaché'}
+                </label>
               )}
               <button type="button" className="bouton bouton--principal" disabled={envoi || changements === 0} onClick={envoyerModifications}>
                 {envoi ? 'Envoi…' : `Envoyer à ${client?.prenom || 'votre coaché'}`}

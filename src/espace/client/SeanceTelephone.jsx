@@ -4,7 +4,7 @@ import { nomBloc } from '../donnees/programme.js'
 import { avecChargeSeule, chargeANoterSerie, champsResultat, etapesChrono, enDuree, nomMesure, estEnSeries, estFourchette, fr, lignesExercice, resumeFormat, allureVitesse, secondesRepos, texteDuree, texteRepos, texteReps } from '../donnees/seances.js'
 import { chargeParMainEl, libelleMateriel } from '../donnees/banque.js'
 import { installee } from '../../components/installation.js'
-import { cleTour, etapeAReprendre, etapesTours, lireTemps, mmss as hms, nbTours, questionTours } from '../donnees/tours.js'
+import { cleNombre, cleTour, etapeAReprendre, etapesTours, lireTemps, mmss as hms, nbTours, questionTours } from '../donnees/tours.js'
 import { TableauTours } from '../coach/SeanceFaiteCoach.jsx'
 
 // Séance sur téléphone (maquette « B » validée par Marie, 22 novembre 2026) :
@@ -586,6 +586,7 @@ function ToursChrono({ bloc, resultat, actions, voirConsignes, ouvrir, lecture, 
   const [pause, setPause] = useState(null) // millisecondes déjà faites pendant une pause
   const [saisie, setSaisie] = useState(false) // compte à rebours fini : le coaché note son résultat
   const [valeur, setValeur] = useState('')
+  const [nombre, setNombre] = useState('') // « Sans chrono » d'un exercice chronométré : mètres ou répétitions
   const [, battre] = useState(0)
   const etape = indice >= 0 ? etapes[indice] : null
   const el = etape?.type === 'exo' ? els[etape.exo] : null
@@ -606,8 +607,8 @@ function ToursChrono({ bloc, resultat, actions, voirConsignes, ouvrir, lecture, 
     bip(); setDebut(Date.now())
   }
   // le dernier résultat part avec « bloc fait » : deux écritures de suite liraient un état pas encore à jour
-  const noter = (v) => {
-    const val = { [cleTour(etape.tour, el.id)]: String(v) }
+  const noter = (v, n = '') => {
+    const val = { [cleTour(etape.tour, el.id)]: String(v), ...(n ? { [cleNombre(etape.tour, el.id)]: n } : {}) }
     if (indice + 1 >= etapes.length) { setSaisie(false); setValeur(''); setPause(null); setIndice(-1); setDebut(null); blocFait(val); return }
     actions.blocValeurs(bloc.id, val); aller(indice + 1, false)
   }
@@ -638,11 +639,23 @@ function ToursChrono({ bloc, resultat, actions, voirConsignes, ouvrir, lecture, 
             {saisie ? (
               <form className="ec-tours__saisie" onSubmit={(ev) => {
                 ev.preventDefault()
-                if (saisie === 'temps') { if (lireTemps(valeur) !== null) noter(lireTemps(valeur)) } else if (valeur.trim()) noter(valeur.trim())
+                if (saisie === 'temps') { if (lireTemps(valeur) !== null) noter(lireTemps(valeur), nombre.trim()) } else if (valeur.trim()) noter(valeur.trim())
               }}>
-                <label htmlFor={`tours-${bloc.id}`}>{questionTours(el)}</label>
-                <input id={`tours-${bloc.id}`} className="ec-st-champ" type="text" inputMode={saisie === 'temps' ? 'text' : 'decimal'} autoComplete="off" autoFocus
-                  placeholder={saisie === 'temps' ? 'min:s' : ''} value={valeur} onChange={(ev) => setValeur(ev.target.value)} />
+                {/* chronométré noté sans chrono : son temps, puis ses mètres ou ses répétitions (Marie, 4 décembre 2026) */}
+                {saisie === 'temps' ? (
+                  <>
+                    <label htmlFor={`tours-${bloc.id}`}>Combien de temps ?</label>
+                    <input id={`tours-${bloc.id}`} className="ec-st-champ" type="text" autoComplete="off" autoFocus placeholder="min:s" value={valeur} onChange={(ev) => setValeur(ev.target.value)} />
+                    <label htmlFor={`tours-${bloc.id}-n`}>{questionTours(el)}</label>
+                    <input id={`tours-${bloc.id}-n`} className="ec-st-champ" type="text" inputMode="decimal" autoComplete="off" value={nombre} onChange={(ev) => setNombre(ev.target.value)} />
+                  </>
+                ) : (
+                  <>
+                    <label htmlFor={`tours-${bloc.id}`}>{questionTours(el)}</label>
+                    <input id={`tours-${bloc.id}`} className="ec-st-champ" type="text" inputMode={el.mesure === 'duree' ? 'text' : 'decimal'} autoComplete="off" autoFocus
+                      placeholder={el.mesure === 'duree' ? 'min:s' : ''} value={valeur} onChange={(ev) => setValeur(ev.target.value)} />
+                  </>
+                )}
                 <button type="submit" className="ec-st__gros" disabled={saisie === 'temps' ? lireTemps(valeur) === null : !valeur.trim()}>Valider <Coche taille={18} /></button>
               </form>
             ) : (
@@ -654,7 +667,7 @@ function ToursChrono({ bloc, resultat, actions, voirConsignes, ouvrir, lecture, 
                       <>
                         <button type="button" className="ec-st-pas ec-st-demarrer" onClick={() => { preparerSon(); aller(indice) }}>Démarrer ▶</button>
                         {/* fait en différé : on note son résultat sans le chrono (Marie, 4 décembre 2026) */}
-                        <button type="button" className="ec-st-pas" onClick={() => { setValeur(''); setSaisie(etape.mode === 'chrono' ? 'temps' : 'main') }}>Sans chrono</button>
+                        <button type="button" className="ec-st-pas" onClick={() => { setValeur(''); setNombre(String(el.reps ?? '').replace(/[^\d,.]/g, '')); setSaisie(etape.mode === 'chrono' ? 'temps' : 'main') }}>Sans chrono</button>
                       </>
                     )
                     : (

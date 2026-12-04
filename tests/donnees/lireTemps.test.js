@@ -23,3 +23,17 @@ describe('questionTours', () => {
     expect(questionTours({ nom: 'Burpees', mesure: '' })).toBe('Combien de répétitions ?')
   })
 })
+
+describe('modeExo et tableau', () => {
+  it('compte à rebours pour un temps prévu, chrono sinon ; les mètres notés à côté du temps', async () => {
+    const { modeExo, tableauTours } = await import('../../src/espace/donnees/tours.js')
+    expect(modeExo({ mesure: 'distance', reps: '500' })).toBe('chrono')
+    expect(modeExo({ mesure: 'distance', reps: '500 m' })).toBe('chrono')
+    expect(modeExo({ mesure: 'distance', reps: '6 min' })).toBe('compte')
+    expect(modeExo({ mesure: 'duree', reps: '30' })).toBe('compte')
+    expect(modeExo({ mesure: '', reps: '20' })).toBe('chrono')
+    const bloc = { tours: '1', elements: [{ id: 'a', mesure: 'distance', reps: '500' }] }
+    expect(tableauTours(bloc, { t1_a: '125', t1_a_n: '500' })[0].valeurs[0]).toBe('2:05')
+    expect(tableauTours(bloc, { t1_a: '125', t1_a_n: '480' })[0].valeurs[0]).toBe('2:05 · 480 m')
+  })
+})
