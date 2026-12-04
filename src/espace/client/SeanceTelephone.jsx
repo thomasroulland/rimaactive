@@ -128,6 +128,18 @@ function Series({ bloc, lignes, notes, actions, voirConsignes, ouvrir, lecture }
   ))
 }
 
+// photo principale, « Barre · 4 × 4 · 107,5 kg », tempo et RPE (plus de pastille Repos, Marie 25 novembre 2026),
+// et s'il y a un mot de Marie (il se lit en touchant la photo)
+function infosExo(el) {
+  const { prescription, details } = lignesExercice(el, true)
+  return {
+    photo: (el.photos ?? []).filter(Boolean)[0],
+    prescription: [materielDe(el), prescription.replace(' · charge libre', '')].filter(Boolean).join(' · '),
+    reperes: details.split(' · ').filter((d) => d && !d.startsWith('Repos')),
+    commentaire: Boolean((el.commentaire ?? '').trim()),
+  }
+}
+
 function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsignes, ouvrir, actif, lecture }) {
   const [alerte, setAlerte] = useState('')
   const [ouverte, setOuverte] = useState(-1) // série faite rouverte pour la corriger
@@ -155,10 +167,8 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
     const duree = enDuree(el)
     const cle = duree ? 'duree' : 'reps'
     const precedente = t > 0 ? lignes(el)[t - 1] : null
-    return (
-      <div key={el.id} className={`ec-st-tl${sansCharge ? ' sans-charge' : ''}`} role="group" aria-label={`Série ${t + 1}, ${el.nom}`}>
-        <span className={`ec-st-code${enCours && k === 0 ? ' est-actif' : ''}`}>{code}</span>
-        <span className="ec-st-tl__nom">{el.nom}</span>
+    const cases = (
+      <>
         <span className={`ec-st-kg${el.parCote ? ' est-par-main' : ''}`}>
           <input id={`st-${el.id}-${t}`} className={`ec-st-champ${alerte === `${el.id}-${t}` ? ' est-a-remplir' : ''}`} type="text" inputMode={duree ? 'text' : 'numeric'} autoComplete="off"
             aria-label={`${el.nom}, série ${t + 1}, ${duree ? nomMesure(el).toLowerCase() : 'répétitions faites'}${el.parCote ? ' par côté' : ''}`} value={l[cle] ?? ''} placeholder={precedente?.[cle] || (duree ? (nomMesure(el) === 'Distance' ? 'm' : 's') : '')}
@@ -173,6 +183,37 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
             {chargeParMainEl(el) && <small aria-hidden="true">par main</small>}
           </span>
         ))}
+      </>
+    )
+    if (enCours) {
+      // série en cours : la vignette (hauteur du texte) à gauche, le nom, la prescription, tempo / RPE, puis les cases
+      // dessous ; un trait relie les exercices enchaînés (Marie, 4 décembre 2026)
+      const { photo, prescription, reperes, commentaire } = infosExo(el)
+      return (
+        <div key={el.id} className={`ec-st-ex${sansCharge ? ' sans-charge' : ''}`} role="group" aria-label={`Série ${t + 1}, ${el.nom}`}>
+          <button type="button" className="ec-st-ex__vig" onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
+            {photo ? <PhotoStockee chemin={photo} alt="" /> : <span className="ec-st-photo__vide">Photos à venir</span>}
+            <span className={`ec-st-code${k === 0 ? ' est-actif' : ''}`}>{code}</span>
+          </button>
+          <div className="ec-st-ex__txt">
+            <span className="ec-st-ex__nom">{el.nom}{commentaire && (
+              <span className="ec-st-ex__note" title="Un mot de Marie : touchez l’image">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11h7M8.5 14.5h4.5" /></svg>
+              </span>
+            )}</span>
+            <small>{prescription}</small>
+            {reperes.length > 0 && <span className="ec-st-reperes">{reperes.map((r) => <span key={r}>{r}</span>)}</span>}
+          </div>
+          {k < groupe.length - 1 && <span className="ec-st-ex__lien" aria-hidden="true" />}
+          <div className="ec-st-ex__cases">{cases}</div>
+        </div>
+      )
+    }
+    return (
+      <div key={el.id} className={`ec-st-tl${sansCharge ? ' sans-charge' : ''}`} role="group" aria-label={`Série ${t + 1}, ${el.nom}`}>
+        <span className="ec-st-code">{code}</span>
+        <span className="ec-st-tl__nom">{el.nom}</span>
+        {cases}
       </div>
     )
   })
@@ -182,18 +223,17 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
       <span /><span /><span>{groupe.some(({ el }) => !enDuree(el)) ? 'Reps' : nomMesure(groupe[0].el)}</span>{!sansCharge && <span>Kg</span>}
     </div>
   )
+  // série en cours : les mêmes intitulés, au-dessus des colonnes de cases
+  const enteteEx = (
+    <div className={`ec-st-ex ec-st-ex--tete${sansCharge ? ' sans-charge' : ''}`} aria-hidden="true">
+      <div className="ec-st-ex__cases"><span>{groupe.some(({ el }) => !enDuree(el)) ? 'Reps' : nomMesure(groupe[0].el)}</span>{!sansCharge && <span>Kg</span>}</div>
+    </div>
+  )
   return (
     <div className="ec-st-groupe">
-      <div className={`ec-st-photos ec-st-photos--${Math.min(groupe.length, 3)}`}>
+      {!(actif && actuelle >= 0) && <div className={`ec-st-photos ec-st-photos--${Math.min(groupe.length, 3)}`}>
         {groupe.map(({ el, code }) => {
-          const photo = (el.photos ?? []).filter(Boolean)[0]
-          const { prescription, details } = lignesExercice(el, true)
-          const prevu = prescription.replace(' · charge libre', '')
-          // tempo, RPE et repos à suivre, seulement s'ils sont remplis ; le commentaire de Marie se lit en touchant la photo,
-          // un petit picto en haut à droite le signale (Marie, 23 novembre 2026)
-          // plus de pastille Repos (Marie, 25 novembre 2026) : seulement tempo et RPE
-          const reperes = details.split(' · ').filter((d) => d && !d.startsWith('Repos'))
-          const commentaire = Boolean((el.commentaire ?? '').trim())
+          const { photo, prescription, reperes, commentaire } = infosExo(el)
           return (
             <button key={el.id} type="button" className="ec-st-photo" onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
               <span className="ec-st-photo__img">{photo ? <PhotoStockee chemin={photo} alt="" /> : <span className="ec-st-photo__vide">Photos à venir</span>}</span>
@@ -203,13 +243,13 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11h7M8.5 14.5h4.5" /></svg>
                 </span>
               )}
-              <span className="ec-st-photo__nom">{el.nom}<small>{[materielDe(el), prevu].filter(Boolean).join(' · ')}</small>
+              <span className="ec-st-photo__nom">{el.nom}<small>{prescription}</small>
                 {reperes.length > 0 && <span className="ec-st-reperes">{reperes.map((r) => <span key={r}>{r}</span>)}</span>}
               </span>
             </button>
           )
         })}
-      </div>
+      </div>}
       {lecture && Array.from({ length: nb }, (_, t) => t).map((t) => (
         // séance terminée, relue (25 novembre 2026) : chaque série sur une ligne avec ce qui a été noté
         <div key={t} className={`ec-st-faite ec-st-faite--lecture${serieFaite(t) ? '' : ' est-sautee'}`}>
@@ -243,7 +283,7 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
         <section className="ec-st-carte ec-st-serie" aria-label={`Série ${actuelle + 1} sur ${nb}`}>
           {/* « SÉRIE 1 SUR 3 · Repos 1 min » sur une ligne, même taille (Marie, 26 novembre 2026) */}
           <p className="ec-st-serie__tete"><span>Série {actuelle + 1} sur {nb}{reposSerie && <span className="ec-st-serie__repos"> · Repos {reposSerie}</span>}</span></p>
-          {entete}
+          {enteteEx}
           {lignesSerie(actuelle, true)}
           {alerte && <p className="ec-st-alerte" role="alert">Notez le nombre de répétitions faites.</p>}
           <button type="button" className="ec-st__gros ec-st-serie__ok" onClick={() => valider(actuelle)}>Terminé <Coche taille={18} /></button>

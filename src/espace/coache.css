@@ -2340,3 +2340,31 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-st-photo:has(.ec-st-photo__note)::after { display: none; }
 .ec-st-photo__note, .ec-seance--large .ec-st-photo__note { top: 50%; right: 8px; transform: translateY(-50%); width: 28px; height: 28px; }
 @media (min-width: 900px) { .ec-seance--large .ec-st-photo { border-radius: 16px; min-height: 84px; } .ec-seance--large .ec-st-photos .ec-st-photo__img { width: 68px; height: 68px !important; } .ec-seance--large .ec-st-photo { grid-template-columns: 68px minmax(0, 1fr); } }
+
+/* Série en cours (Marie, 4 décembre 2026) : vignette à gauche, de la hauteur du texte (nom, prescription, tempo / RPE),
+   les cases dessous ; un trait relie les exercices enchaînés. La vignette ouvre la fiche (grande photo entière). */
+.ec-st-ex { display: grid; grid-template-columns: 92px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 8px; }
+.ec-st-ex + .ec-st-ex { margin-top: 14px; }
+.ec-st-ex__vig { position: relative; grid-row: 1; grid-column: 1; align-self: stretch; min-height: 56px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #f4ede8; cursor: pointer; }
+.ec-st-ex__vig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.ec-st-ex__vig .ec-st-code { position: absolute; left: 4px; top: 4px; transform: scale(.78); transform-origin: top left; }
+.ec-st-ex__vig .ec-st-photo__vide { font-size: 10px !important; line-height: 1.15; text-align: center; padding: 4px; }
+.ec-st-ex__txt { grid-row: 1; grid-column: 2; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.ec-st-ex__nom { font: 800 16px/1.2 var(--font-sans); overflow-wrap: anywhere; }
+.ec-st-ex__txt small { display: block; margin-top: 3px; font: 700 13.5px/1.25 var(--font-sans); color: #3d3934; }
+.ec-st-ex__txt .ec-st-reperes { margin-top: 6px; }
+.ec-st-ex__note { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 6px; vertical-align: -3px; border-radius: 50%; background: var(--ec-jaune, #f2c230); color: var(--ec-encre); }
+.ec-st-ex__lien { grid-row: 2; grid-column: 1; justify-self: center; width: 2px; margin: -2px 0 -20px; border-radius: 2px; background: #d9d3c9; }
+.ec-st-ex__cases { grid-row: 2; grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ec-st-ex.sans-charge .ec-st-ex__cases { grid-template-columns: 1fr 1fr; }
+.ec-st-ex__cases .ec-st-champ { width: 100%; height: 44px; font-size: 16px; }
+.ec-st-ex--tete { row-gap: 0; margin-bottom: 4px; }
+.ec-st-ex--tete .ec-st-ex__cases { grid-row: 1; font: 800 10px/1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ec-gris, #6b665f); text-align: center; }
+.ec-st-ex--tete + .ec-st-ex { margin-top: 0; }
+@media (min-width: 900px) {
+  .ec-seance--large .ec-st-ex { grid-template-columns: 120px minmax(0, 1fr); column-gap: 16px; }
+  .ec-seance--large .ec-st-ex__nom { font-size: 19px; }
+  .ec-seance--large .ec-st-ex__txt small { font-size: 15px; }
+  .ec-seance--large .ec-st-ex__cases { max-width: 360px; }
+  .ec-seance--large .ec-st-ex--tete .ec-st-ex__cases { font-size: 11px; }
+}
