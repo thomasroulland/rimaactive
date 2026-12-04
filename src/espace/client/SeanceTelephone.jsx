@@ -276,7 +276,8 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
       )}
       {actif && actuelle >= 0 && repos === 'fini' && <p className="ec-st-reparti" role="status">C’est reparti&nbsp;!</p>}
       {actif && actuelle >= 0 && (!repos || repos === 'fini') && (
-        <section className="ec-st-carte ec-st-serie" aria-label={`Série ${actuelle + 1} sur ${nb}`}>
+        // la pile vermillon sous la carte : les séries qui restent après celle-ci (2 bandes au plus) (Marie, 4 décembre 2026)
+        <section className={`ec-st-carte ec-st-serie ec-st-pile--${Math.min(2, nb - actuelle - 1)}`} aria-label={`Série ${actuelle + 1} sur ${nb}`}>
           {/* « SÉRIE 1 SUR 3 · Repos 1 min » sur une ligne, même taille (Marie, 26 novembre 2026) */}
           <p className="ec-st-serie__tete"><span>Série {actuelle + 1} sur {nb}{reposSerie && <span className="ec-st-serie__repos"> · Repos {reposSerie}</span>}</span></p>
           {lignesSerie(actuelle, true)}

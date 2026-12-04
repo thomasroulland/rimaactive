@@ -2382,3 +2382,8 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-st-ex__lab { position: absolute; left: 0; right: 0; top: 5px; z-index: 1; text-align: center; pointer-events: none; font: 800 9.5px/1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ec-gris, #6b665f); }
 .ec-st-ex__cases .ec-st-champ { height: 48px; padding-top: 14px; }
 .ec-st-ex__neutre { position: relative; display: grid; place-items: center; }
+/* Pile vermillon sous la série en cours : une bande par série qui reste (2 au plus), plus rien à la dernière (Marie, 4 décembre 2026) */
+.ec-st-serie.ec-st-pile--1 { box-shadow: 0 14px 0 -7px #ff4a1c; margin-bottom: 14px; }
+.ec-st-serie.ec-st-pile--2 { box-shadow: 0 14px 0 -7px #ff4a1c, 0 28px 0 -14px rgba(255, 74, 28, .4); margin-bottom: 28px; }
+/* sans tempo ni RPE : le nom et la charge centrés en hauteur à côté de l'image */
+.ec-st-ex:not(.ec-st-ex--tete) .ec-st-ex__txt { justify-content: center; }
