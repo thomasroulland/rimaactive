@@ -451,3 +451,8 @@ body { min-height: 100vh; min-height: 100dvh; isolation: isolate; } /* dvh : sur
   .entete--rangee .nav__lien[aria-current="page"], .entete--rangee .nav__lien[aria-current="page"]:hover,
   .entete--rangee .nav__lien[aria-current="page"]:focus, .entete--rangee .nav__lien[aria-current="page"]:active { background: #161514 !important; color: #f4f3ef !important; }
 }
+/* les quatre cartes des services à la même hauteur, « Découvrir la formule » aligné en bas (Marie, 7 décembre 2026) */
+.services4 { align-items: stretch; }
+.services4 > li { display: flex; }
+.services4__corps { flex: 1; display: flex; flex-direction: column; }
+.services4__corps .services4__bas { margin-top: auto; }

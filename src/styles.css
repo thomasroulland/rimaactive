@@ -2354,7 +2354,6 @@ html:has(.ecran-plein) { scroll-snap-type: none !important; }
   .offres--2 > .offre:has(.offre__lieu) { grid-template-rows: auto auto auto auto auto 1fr auto auto; }
   .offres--2 > .offre > .offre__lieu { grid-column: 1; grid-row: 3; }
   .offres--2 > .offre:has(.offre__lieu) > .offre__infos { grid-row: 4; margin-top: 4px; }
-  .offres--2 > .offre:has(.offre__lieu) > .offre__tarifs { grid-row: 2 / 5; }
   .offres--2 > .offre:has(.offre__lieu) > .offre__titre-points { grid-row: 5; }
   .offres--2 > .offre:has(.offre__lieu) > .offre__points { grid-row: 6; }
   .offres--2 > .offre:has(.offre__lieu) > .offre__bouton, .offres--2 > .offre:has(.offre__lieu) > .offre__actions { grid-row: 7; }
