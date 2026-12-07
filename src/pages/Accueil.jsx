@@ -17,10 +17,10 @@ const SERVICES = [
   {
     to: '/offres#individuel',
     titre: 'Coaching individuel',
-    pourQui: 'À domicile',
+    pourQui: 'À domicile ou en salle',
     photo: 'Barre olympique chargée et kettlebell posées sur un sol de salle',
     image: photoEnLigne,
-    texte: 'Des séances adaptées à votre niveau et vos objectifs chez vous ou en extérieur.',
+    texte: 'Des séances adaptées à votre niveau et vos objectifs, chez vous, en extérieur ou en salle.',
   },
   // tuile ajoutée le 9 novembre 2026, photo envoyée par Marie
   {

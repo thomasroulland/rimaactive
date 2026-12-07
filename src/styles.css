@@ -2360,3 +2360,10 @@ html:has(.ecran-plein) { scroll-snap-type: none !important; }
   .offres--2 > .offre > .offre__mention { grid-row: 8; margin-top: 10px; }
 }
 .offre__lieu { margin-top: 2px; }
+/* « Réglé au mois selon le nombre de séances » sur la même ligne que « À domicile ou en salle » (Marie, 7 décembre 2026) */
+@media (min-width: 900px) {
+  .offres--2 > .offre:has(.offre__lieu) > .offre__tarifs, .offres--2 > .offre:has(.offre__lieu) .offre__tarif { display: contents; }
+  .offres--2 > .offre:has(.offre__lieu) .offre__prix { grid-column: 2; grid-row: 2; align-self: end; margin: 0; }
+  .offres--2 > .offre:has(.offre__lieu) .offre__detail { grid-column: 2; grid-row: 3; align-self: baseline; margin: 0; text-align: right; }
+  .offres--2 > .offre > .offre__lieu { align-self: baseline; margin: 0; line-height: 20px; }
+}
