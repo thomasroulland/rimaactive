@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
   ajouterBilan, ajouterNoteCoach, ecouterBilans, ecouterMesMesures, ecouterMesPhotos, ecouterNotesCoach,
   majProfilSportif, supprimerBilan, supprimerNoteCoach, urlPdf, ecouterExercices, commenterSeance, effacerSeanceEnCours,
@@ -17,9 +17,8 @@ import { frNombre } from '../donnees/resume.js'
 import { records } from '../donnees/records.js'
 import { messageErreur } from '../erreurs.js'
 import { useCoache } from './EnteteCoache.jsx'
-import ChoixChiffres from './ChoixChiffres.jsx'
 import SemaineCartes from './SemaineCartes.jsx'
-import { Courbe, DialogueSuppression, Ecarts, SeanceFaite, trouverSeance } from './FicheClient.jsx'
+import { Courbe, Ecarts, SeanceFaite, trouverSeance } from './FicheClient.jsx'
 import { comparerSeance } from '../donnees/ecarts.js'
 import PhotoStockee from './PhotoStockee.jsx'
 
@@ -37,9 +36,7 @@ const Carte = ({ titre, id, children, classe = '' }) => (
 // Refonte du 30 novembre 2026 (maquette validée par Marie) : le calendrier avec la semaine en cours encadrée (séances faites,
 // restantes, alerte) ; à côté l'objectif, les mesures et « Ma progression ». Tient sur un écran d'ordinateur.
 export function Ensemble() {
-  const { client, uid, programmes, seances, progEnCours, erreur, majClient, vuAvant } = useCoache()
-  const navigate = useNavigate()
-  const [suppression, setSuppression] = useState(false)
+  const { client, uid, programmes, seances, progEnCours, erreur, vuAvant } = useCoache()
   const [mesures, setMesures] = useState([])
   const [photos, setPhotos] = useState([])
   useEffect(() => ecouterMesMesures(uid, setMesures, () => setMesures([])), [uid])
@@ -47,33 +44,20 @@ export function Ensemble() {
   const aujourdhui = aujourdhuiIso()
   const semaine = semaineCoache({ programme: progEnCours, seances, aujourdhui, suite: aUneSuite(progEnCours, programmes), actif: client.statut === 'actif' })
 
+  // tout sur un écran (maquette du 7 décembre 2026) : semaines, puis calendrier + mesures ;
+  // objectif et 1RM dans Statistiques, rappels et « Ce que voit … » dans « Réglages » (en-tête)
   return (
     <div className="onglet-pile ens">
       <p className="espace-message espace-message--erreur" role="alert">{erreur}</p>
-      <div className="ens-cols">
-        <Calendrier3Semaines programme={progEnCours} semaine={semaine} mesures={mesures} photos={photos} />
-        <aside className="ens-cote" aria-label="Résumé">
-          <Carte titre="Objectif et 1RM" id="t-profil">
-            <ProfilSportif client={client} uid={uid} />
-          </Carte>
-          <CarteMesures mesures={mesures} photos={photos} vu={vuAvant} />
-          <CarteRappels client={client} uid={uid} majClient={majClient} />
-          <ChoixChiffres uid={uid} client={client} majClient={majClient} programme={progEnCours} programmes={programmes} seances={seances}
-            faites={new Set((seances ?? []).filter((s) => s.statut === 'terminée' && s.programme === progEnCours?.id).map((s) => s.seance))} />
-          <SeancesEnCours prenom={client.prenom} programmes={programmes} seances={seances} />
-        </aside>
-      </div>
-
-      {programmes !== null && (
-        <p className="ens-supprimer"><button type="button" className="lien-souligne" onClick={() => setSuppression(true)}>Supprimer ce client et ses données</button></p>
-      )}
-      {suppression && <DialogueSuppression client={client} uid={uid} fermer={() => setSuppression(false)} fini={() => navigate('/espace/coach', { replace: true })} />}
+      <Calendrier3Semaines programme={progEnCours} semaine={semaine} mesures={mesures} photos={photos}
+        cote={<CarteMesures mesures={mesures} photos={photos} vu={vuAvant} lien={`/espace/coach/clients/${uid}/photos`} />} />
+      <SeancesEnCours prenom={client.prenom} programmes={programmes} seances={seances} />
     </div>
   )
 }
 
 // Mesures : valeur actuelle et écart depuis le début ; photos ajoutées depuis la dernière visite (30 novembre 2026)
-function CarteMesures({ mesures, photos, vu }) {
+function CarteMesures({ mesures, photos, vu, lien }) {
   const ligne = (champ, nom, unite) => {
     const vals = [...mesures].filter((m) => typeof m[champ] === 'number').sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
     if (!vals.length) return null
@@ -95,6 +79,7 @@ function CarteMesures({ mesures, photos, vu }) {
           {lignes.length > 0 && <p className="ens-mes__aide">Écart depuis la première mesure</p>}
         </div>
       ) : <p className="espace-aide">Pas encore de mesure.</p>}
+      {lien && <Link to={lien} className="lien-souligne ens-mes__lien">Voir toutes les mesures</Link>}
     </Carte>
   )
 }
@@ -137,7 +122,7 @@ function SeancesEnCours({ prenom, programmes, seances }) {
 }
 
 // Rappels au coaché (3 décembre 2026) : pesée, mensurations, photos ; un rythme et un jour pour chacun, enregistrés tout de suite
-function CarteRappels({ client, uid, majClient }) {
+export function CarteRappels({ client, uid, majClient }) {
   const [erreur, setErreur] = useState('')
   const rappels = client.rappels ?? {}
   const changer = async (type, cle, valeur) => {
@@ -259,7 +244,7 @@ const Fleche = ({ vers }) => (
   </svg>
 )
 
-function Calendrier3Semaines({ programme = null, semaine = null, mesures = [], photos = [] }) {
+function Calendrier3Semaines({ programme = null, semaine = null, mesures = [], photos = [], cote = null }) {
   const { client, uid, programmes, seances } = useCoache()
   const [bilans, setBilans] = useState([])
   useEffect(() => ecouterBilans(uid, setBilans, () => setBilans([])), [uid])
@@ -301,6 +286,8 @@ function Calendrier3Semaines({ programme = null, semaine = null, mesures = [], p
   return (
     <div className="ens-gauche">
     <SemaineCartes programme={programme} seances={seances} semaine={semaine} ouvrir={setChoisi} uid={uid} prenom={client.prenom} />
+    {/* calendrier et mesures sur la même ligne (7 décembre 2026) */}
+    <div className="ens-ligne2">
     <section className="cal3 cal3--points" aria-labelledby="t-cal3">
       <div className="cal3__tete">
         <h2 id="t-cal3" className="espace-sous-titre">Calendrier</h2>
@@ -368,6 +355,8 @@ function Calendrier3Semaines({ programme = null, semaine = null, mesures = [], p
           jours={joursDetail} aller={setChoisi} fermer={() => setChoisi(null)} />
       )}
     </section>
+    {cote}
+    </div>
     </div>
   )
 }
@@ -600,7 +589,7 @@ export function LienPdf({ pdf }) {
 
 // ---------- Statistiques ----------
 export function Stats() {
-  const { programmes, seances, progEnCours } = useCoache()
+  const { client, uid, programmes, seances, progEnCours } = useCoache()
   const terminees = (seances ?? []).filter((s) => s.statut === 'terminée')
   const faites = new Set(terminees.filter((s) => progEnCours && s.programme === progEnCours.id).map((s) => s.seance))
   const reg = progEnCours ? regularite(progEnCours, faites) : []
@@ -616,6 +605,10 @@ export function Stats() {
 
   return (
     <div className="onglet-pile">
+      {/* Objectif et 1RM, venus de la Vue d'ensemble (7 décembre 2026) */}
+      <Carte titre="Objectif et 1RM" id="t-profil">
+        <ProfilSportif client={client} uid={uid} />
+      </Carte>
       <div className="fiche-grille">
         <Carte titre="Régularité" id="t-reg">
           {reg.length ? (

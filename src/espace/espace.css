@@ -2638,3 +2638,31 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 /* Photos d'exercices (3 décembre 2026) : la photo entière dans le cadre 4:3, rien de coupé (les petites vignettes restent pleines) */
 .espace-exo__photo, .espace-photo__image { object-fit: contain; background: #f4ede8; }
 
+
+/* Vue d'ensemble sur un écran (maquette validée par Marie, 7 décembre 2026) */
+.sc-pile--deux { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: stretch; }
+.sc__lab { margin: 0 0 4px; font: 800 11px/1 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--gris-chaud); }
+.sc--passee { background: rgba(232, 229, 222, .7); box-shadow: none; }
+.sc--passee .sc__case { background: transparent; }
+.sc--venir { border-top: 4px solid #ff4a1c; }
+.sc--venir .sc__lab { color: #ff4a1c; }
+.sc--venir .sc__cases { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+@media (max-width: 980px) { .sc-pile--deux { grid-template-columns: minmax(0, 1fr); } }
+.ens-ligne2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 16px; align-items: stretch; }
+.ens-ligne2 > .fiche-carte { padding: 18px 20px; }
+.ens-mes__lien { justify-self: start; width: max-content; margin-top: 12px; }
+@media (max-width: 980px) {
+  .ens-ligne2 { grid-template-columns: minmax(0, 1fr); }
+  .sc-pile--deux .sc--venir { order: -1; } /* téléphone, tablette : cette semaine d'abord */
+}
+.reglages-coache__bouton { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1.5px solid var(--encre); border-radius: 999px; background: #fff; color: var(--encre); font: 700 14px/1 var(--font-sans); cursor: pointer; white-space: nowrap; }
+.reglages-coache__bouton:hover { background: var(--craie); }
+.reglages-coache__bouton:focus-visible, .reglages-coache__fermer:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
+.reglages-coache { width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; }
+.reglages-coache[open] { display: grid; gap: 16px; }
+.reglages-coache__tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.reglages-coache__tete h2 { margin: 0; }
+.reglages-coache__fermer { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--filet, #dcd9d2); background: #fff; font-size: 16px; cursor: pointer; }
+.reglages-coache .fiche-carte { box-shadow: none; border: 1px solid var(--filet, #dcd9d2); padding: 16px 18px; }
+.reglages-coache__supprimer { margin: 0; }
+.sc-pile--deux .sc { align-content: start; }

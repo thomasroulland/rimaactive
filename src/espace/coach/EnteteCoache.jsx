@@ -1,4 +1,5 @@
 import PhotoCoache from './PhotoCoache.jsx'
+import ReglagesCoache from './ReglagesCoache.jsx'
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { derniereVisite, noterVisite } from './vus.js'
 import { createPortal } from 'react-dom'
@@ -106,6 +107,7 @@ function Tete({ client, uid, onglet, enCours, emplacement, majClient }) {
         </span>
         {client.statut !== 'actif' && <span className="espace-statut espace-statut--autre">{STATUTS[client.statut] ?? client.statut}</span>}
         <div className="coache-tete__actions" ref={emplacement} />
+        <ReglagesCoache />
       </header>
       <nav className="onglets-coache ec-glisse" aria-label={`Fiche de ${nom}`} ref={glisse}>
         {ONGLETS.map(([id, libelle]) => <NavLink key={id || 'ensemble'} to={id ? `${base}/${id}` : base} end={!id}>{libelle}</NavLink>)}

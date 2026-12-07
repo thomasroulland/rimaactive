@@ -41,10 +41,11 @@ function Cases({ semaine, passee, ouvrir }) {
   )
 }
 
-function Carte({ titre, semaine, children }) {
+function Carte({ titre, semaine, children, genre = '', lab = '' }) {
   return (
-    <section className="sc">
+    <section className={`sc${genre ? ` sc--${genre}` : ''}`}>
       <div className="sc__tete">
+        {lab && <p className="sc__lab">{lab}</p>}
         <h2 className="sc__titre">{titre}</h2>
         {semaine && <p className="sc__info">{jourMois(semaine.lundi)} – {jourMois(semaine.dimanche)}{semaine.rpeVise && ` · RPE visé ${semaine.rpeVise}`}</p>}
       </div>
@@ -108,19 +109,22 @@ export default function SemaineCartes({ programme, seances, semaine, ouvrir, uid
   const enCours = semaine.semaine >= 1 && !semaine.fini ? seancesDeSemaine(programme, seances, semaine.semaine) : null
   const nPassee = semaine.fini ? semaine.nbSemaines : semaine.semaine - 1
   const passee = nPassee >= 1 ? seancesDeSemaine(programme, seances, nPassee) : null
+  // « x séances sur y » dans le titre de chaque semaine (maquette du 7 décembre 2026)
+  const compte = (w) => { const x = w.liste.filter((s) => s.date).length; return `${x} séance${x > 1 ? 's' : ''} sur ${w.liste.length}` }
+  // semaine passée (discrète) puis cette semaine (mise en avant), côte à côte
   return (
-    <div className="sc-pile">
+    <div className={`sc-pile${enCours && passee ? ' sc-pile--deux' : ''}`}>
       {semaine.semaine === 0 && <Carte titre={`Le programme commence le ${dateSeance(programme.debut)}`} />}
       {semaine.fini && <Carte titre="Programme terminé">{alerte}</Carte>}
-      {enCours && (
-        <Carte titre={`Cette semaine · semaine ${enCours.n} sur ${semaine.nbSemaines}`} semaine={enCours}>
-          <Cases semaine={enCours} ouvrir={ouvrir} />
-          {alerte}
+      {passee && (
+        <Carte genre="passee" lab={semaine.fini ? 'Dernière semaine' : 'Semaine passée'} titre={`Semaine ${passee.n} · ${compte(passee)}`} semaine={passee}>
+          <Cases semaine={passee} passee ouvrir={ouvrir} />
         </Carte>
       )}
-      {passee && (
-        <Carte titre={semaine.fini ? `Dernière semaine · semaine ${passee.n}` : 'Semaine passée'} semaine={passee}>
-          <Cases semaine={passee} passee ouvrir={ouvrir} />
+      {enCours && (
+        <Carte genre="venir" lab="Cette semaine" titre={`Semaine ${enCours.n} sur ${semaine.nbSemaines} · ${compte(enCours)}`} semaine={enCours}>
+          <Cases semaine={enCours} ouvrir={ouvrir} />
+          {alerte}
         </Carte>
       )}
     </div>
