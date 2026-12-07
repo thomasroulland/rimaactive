@@ -18,14 +18,13 @@ export const PAGE = {
       // « Pour qui ? » repris des informations du site (provisoire : à remplacer par le texte de Marie)
       pourQui: 'Une personne, chez vous, quel que soit votre niveau.',
       titre: 'Séance ponctuelle',
-      lieu: 'À domicile ou en salle',
+      lieu: 'À domicile ou en salle', // seule ligne sous le titre (Marie, 7 décembre 2026)
       mention: 'En salle, l’accès à la salle reste à votre charge',
       bouton: 'Réserver une séance',
       picto: 'house',
       puce: 'kettlebell',
       surtitre: 'À la carte',
       couleurSurtitre: 'vermillon', // essai du 17 novembre 2026
-      infos: '60\u00a0min • Sans engagement',
       tarifs: [{ montant: '65\u00a0€', apres: 'la séance' }],
       points: ['Séance personnalisée', 'Mobilité & renforcement musculaire', 'Accompagnement individuel'],
     },
@@ -41,7 +40,6 @@ export const PAGE = {
       puce: 'kettlebell',
       surtitre: 'Sur la durée',
       accent: true, // surtitre et ligne sous le prix en jaune (Marie, 17 novembre 2026)
-      infos: 'Réglé au mois', // au lieu de « Minimum 2 mois » (Marie, 3 décembre 2026)
       tarifs: [{ montant: '50\u00a0€', apres: 'la séance', detail: 'Réglé au mois selon le nombre de séances' }],
       points: ['1 séance individuelle par semaine', 'Programme d’entraînement sur mesure', 'Suivi sur votre espace personnel'],
       sombre: true,
