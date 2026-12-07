@@ -161,7 +161,7 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
   const rpeDe = (el) => lignes(el).map((l) => l.rpe).find((v) => !vide(v))
   // super set : le RPE de chaque exercice, « A1 7 · A2 8 »
   const rpe = groupe.length > 1
-    ? groupe.filter(({ el }) => rpeDe(el)).map(({ el, code }) => `${code} ${texteRpe(rpeDe(el))}`).join(' · ')
+    ? groupe.filter(({ el }) => rpeDe(el)).map(({ el }) => texteRpe(rpeDe(el))).join(' · ')
     : (rpeDe(groupe[0].el) ? texteRpe(rpeDe(groupe[0].el)) : '')
   const note = notes[noteId] ?? ''
   const sansCharge = groupe.every(({ el }) => !chargeANoterSerie(el))
@@ -866,7 +866,7 @@ function FeuilleEffort({ feuille, bloc, lignes, notes, resultat, actions, libSui
         <span className="ec-tuto__poignee" aria-hidden="true" />
         {avecRpe && !parExo && <EchelleRpe id="st-rpe" titre="Effort ressenti (RPE)" valeur={rpe} changer={setRpe} />}
         {parExo && els.map((e, k) => (
-          <EchelleRpe key={e.id} id={`st-rpe-${e.id}`} titre={<>RPE <b>{bloc.lettre}{k + 1}</b> {e.nom}</>} valeur={rpes[e.id]} legende={k === 0}
+          <EchelleRpe key={e.id} id={`st-rpe-${e.id}`} titre={`RPE ${e.nom}`} valeur={rpes[e.id]} legende={k === 0}
             changer={(v) => setRpes((r) => ({ ...r, [e.id]: v }))} />
         ))}
         <label className="ec-st-feuille__lab" htmlFor="st-note">Note</label>
