@@ -20,7 +20,7 @@ const ARTICLES = [
     titre: 'Champ d’application',
     contenu: (
       <p>
-        Ces CGV s’appliquent à toutes mes prestations de coaching sportif : séances individuelles à domicile ou en extérieur,
+        Ces CGV s’appliquent à toutes mes prestations de coaching sportif : séances individuelles à domicile, en extérieur ou en salle partenaire,
         coaching en ligne, séances en petit groupe et séances en entreprise. Toute réservation vaut acceptation des CGV.
       </p>
     ),
@@ -31,7 +31,7 @@ const ARTICLES = [
     contenu: (
       <>
         <p>
-          Les prestations et tarifs en vigueur sont indiqués sur le site rimaactive.fr. Une séance dure 60 minutes. Le matériel
+          Les prestations et tarifs en vigueur sont indiqués sur le site rimaactive.fr. Une séance dure 60 minutes. Une séance individuelle coûte le même prix à domicile ou en salle partenaire. En salle, l’accès à la salle reste à la charge du client. Le matériel
           est fourni. Les déplacements sont compris jusqu’à 20 km autour de Houdan ; au-delà, un devis est établi. Pour les
           entreprises, un devis gratuit est envoyé sous 48 h.
         </p>
@@ -74,8 +74,7 @@ const ARTICLES = [
           </li>
         </ul>
         <p>
-          Moyens acceptés : virement bancaire ou espèces. Un reçu ou une facture est remis pour chaque paiement. Pour les séances à domicile ouvrant droit au crédit d’impôt, le
-          paiement se fera via l’avance immédiate de l’URSSAF (une fois la déclaration services à la personne obtenue).
+          Moyens acceptés : virement bancaire ou espèces. Un reçu ou une facture est remis pour chaque paiement. Une fois ma déclaration de services à la personne obtenue, seules les séances au domicile du client ouvriront droit au crédit d’impôt de 50 %.
         </p>
       </>
     ),
@@ -178,7 +177,7 @@ export default function Cgv() {
   return (
     <PageJuridique
       titre="Conditions générales de vente"
-      ligne="Mis à jour le 3 décembre 2026"
+      ligne="Mis à jour le 7 décembre 2026"
       sommaire={ARTICLES}
       sections={[{
         id: 'cgv',
