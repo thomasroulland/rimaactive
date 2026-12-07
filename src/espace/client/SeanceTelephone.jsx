@@ -137,6 +137,9 @@ function Series({ bloc, lignes, notes, actions, voirConsignes, ouvrir, lecture }
 
 // photo principale, « Barre · 4 × 4 · 107,5 kg », tempo et RPE (plus de pastille Repos, Marie 25 novembre 2026),
 // et s'il y a un mot de Marie (il se lit en touchant la photo)
+// la bulle jaune « un mot de Marie », posée sur la photo (Marie, 7 décembre 2026)
+const BULLE = <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11h7M8.5 14.5h4.5" /></svg>
+
 function infosExo(el) {
   const { prescription, details } = lignesExercice(el, true)
   return {
@@ -155,7 +158,11 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
   const serieFaite = (t) => groupe.every(({ el }) => !lignes(el)[t] || lignes(el)[t].fait)
   const actuelle = Array.from({ length: nb }, (_, t) => t).find((t) => !serieFaite(t)) ?? -1
   const toutFait = nb > 0 && actuelle < 0
-  const rpe = groupe.flatMap(({ el }) => lignes(el).map((l) => l.rpe)).find((v) => !vide(v))
+  const rpeDe = (el) => lignes(el).map((l) => l.rpe).find((v) => !vide(v))
+  // super set : le RPE de chaque exercice, « A1 7 · A2 8 »
+  const rpe = groupe.length > 1
+    ? groupe.filter(({ el }) => rpeDe(el)).map(({ el, code }) => `${code} ${texteRpe(rpeDe(el))}`).join(' · ')
+    : (rpeDe(groupe[0].el) ? texteRpe(rpeDe(groupe[0].el)) : '')
   const note = notes[noteId] ?? ''
   const sansCharge = groupe.every(({ el }) => !chargeANoterSerie(el))
   const valider = (t) => {
@@ -203,13 +210,10 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
           <button type="button" className="ec-st-ex__vig" onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
             {photo ? <PhotoStockee chemin={photo} alt="" /> : <span className="ec-st-photo__vide">Photos à venir</span>}
             <span className={`ec-st-code${k === 0 ? ' est-actif' : ''}`}>{code}</span>
+            {commentaire && <span className="ec-st-photo__note" title="Un mot de Marie : touchez l’image">{BULLE}</span>}
           </button>
           <div className="ec-st-ex__txt">
-            <span className="ec-st-ex__nom">{el.nom}{commentaire && (
-              <span className="ec-st-ex__note" title="Un mot de Marie : touchez l’image">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11h7M8.5 14.5h4.5" /></svg>
-              </span>
-            )}</span>
+            <span className="ec-st-ex__nom">{el.nom}</span>
             <small>{prescription}</small>
             {reperes.length > 0 && <span className="ec-st-reperes">{reperes.map((r) => <span key={r}>{r}</span>)}</span>}
           </div>
@@ -239,13 +243,9 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
           const { photo, prescription, reperes, commentaire } = infosExo(el)
           return (
             <button key={el.id} type="button" className="ec-st-photo" onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
-              <span className="ec-st-photo__img">{photo ? <PhotoStockee chemin={photo} alt="" /> : <span className="ec-st-photo__vide">Photos à venir</span>}</span>
+              <span className="ec-st-photo__img">{photo ? <PhotoStockee chemin={photo} alt="" /> : <span className="ec-st-photo__vide">Photos à venir</span>}
+                {commentaire && <span className="ec-st-photo__note" title="Un mot de Marie : touchez la photo">{BULLE}</span>}</span>
               <span className="ec-st-code sur-photo">{code}</span>
-              {commentaire && (
-                <span className="ec-st-photo__note" title="Un mot de Marie : touchez la photo">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11h7M8.5 14.5h4.5" /></svg>
-                </span>
-              )}
               <span className="ec-st-photo__nom">{el.nom}<small>{prescription}</small>
                 {reperes.length > 0 && <span className="ec-st-reperes">{reperes.map((r) => <span key={r}>{r}</span>)}</span>}
               </span>
@@ -294,12 +294,12 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
       )}
       {/* plus de « Séries 2 · 3 à venir » (Marie, 23 novembre 2026) : le plan suffit */}
       {lecture && (rpe || note) && (
-        <p className="ec-st-relu">{rpe && <span>RPE {texteRpe(rpe)}</span>}{note && <span>{note}</span>}</p>
+        <p className="ec-st-relu">{rpe && <span>RPE {rpe}</span>}{note && <span>{note}</span>}</p>
       )}
       {!lecture && toutFait && (
         <div className="ec-st-pastilles">
           {/* une seule bulle « RPE » : elle ouvre l'effort et la note (Marie, 23 novembre 2026) */}
-          <button type="button" className={rpe || note ? 'est-rempli' : ''} onClick={() => ouvrir(fin === 'exo' ? { type: 'exo', id: noteId, correction: true } : { type: 'superset', correction: true })}>{rpe ? `RPE ${texteRpe(rpe)}` : 'RPE'}</button>
+          <button type="button" className={rpe || note ? 'est-rempli' : ''} onClick={() => ouvrir(fin === 'exo' ? { type: 'exo', id: noteId, correction: true } : { type: 'superset', correction: true })}>{rpe ? `RPE ${rpe}` : 'RPE'}</button>
         </div>
       )}
     </div>
@@ -792,6 +792,26 @@ const ECHELLE = [
   ['6', 'Un peu dur'], ['7', 'Dur'], ['8', 'Très dur'], ['9', 'Très très dur'], ['10', 'Maximal'],
 ]
 
+// une échelle 0 … 10 (une par exercice dans un super set)
+function EchelleRpe({ id, titre, valeur, changer, legende = true }) {
+  return (
+    <>
+      <p className="ec-st-feuille__lab" id={id}>{titre}</p>
+      {legende && <p className="ec-st-legende" aria-hidden="true"><span>Facile</span><span>Maximal</span></p>}
+      {/* l'échelle de Marie (22 novembre 2026) : 0 aucun effort … 10 maximal, chaque chiffre avec sa couleur */}
+      <div className="ec-st-rpe" role="radiogroup" aria-labelledby={id}>
+        {ECHELLE.map(([v, texte]) => (
+          <button key={v} type="button" role="radio" className={`rpe-${v}`} aria-checked={String(valeur) === v} aria-label={`${v} : ${texte}`}
+            onClick={() => changer(String(valeur) === v ? '' : v)}>{v}</button>
+        ))}
+      </div>
+      <p className={`ec-st-rpe__texte${valeur !== '' ? ` rpe-${valeur}` : ''}`} aria-live="polite">
+        {ECHELLE.find(([v]) => v === String(valeur))?.[1] ?? ''}
+      </p>
+    </>
+  )
+}
+
 function FeuilleEffort({ feuille, bloc, lignes, notes, resultat, actions, libSuivant, fermer, blocSuivant }) {
   const ref = useRef(null)
   const els = bloc.elements ?? []
@@ -803,6 +823,10 @@ function FeuilleEffort({ feuille, bloc, lignes, notes, resultat, actions, libSui
       : feuille.type === 'bloc' ? { rpe: resultat?.rpe ?? '', note: resultat?.note ?? '' }
         : { rpe: '', note: notes[feuille.id] ?? '' }
   const [rpe, setRpe] = useState(String(depart.rpe ?? ''))
+  // super set : un effort par exercice, ce n'est pas le même (Marie, 7 décembre 2026)
+  const parExo = feuille.type === 'superset' && els.length > 1
+  const departExos = Object.fromEntries(els.map((e) => [e.id, String(premierRpe([e]))]))
+  const [rpes, setRpes] = useState(departExos)
   const [note, setNote] = useState(String(depart.note ?? ''))
   useEffect(() => {
     const d = ref.current
@@ -820,7 +844,7 @@ function FeuilleEffort({ feuille, bloc, lignes, notes, resultat, actions, libSui
       if (String(rpe) !== String(depart.rpe ?? '')) actions.rpeExercice(el, rpe)
       if (note !== String(depart.note ?? '')) actions.note(el.id, note)
     } else if (feuille.type === 'superset') {
-      if (String(rpe) !== String(depart.rpe ?? '')) els.forEach((e) => actions.rpeExercice(e, rpe))
+      els.forEach((e) => { if (rpes[e.id] !== departExos[e.id]) actions.rpeExercice(e, rpes[e.id]) })
       if (note !== String(depart.note ?? '')) actions.note(bloc.id, note)
     } else if (feuille.type === 'bloc') {
       actions.blocValeurs(bloc.id, { rpe, note })
@@ -840,22 +864,11 @@ function FeuilleEffort({ feuille, bloc, lignes, notes, resultat, actions, libSui
       onClick={(e) => { if (e.target === e.currentTarget) fermer() }}>
       <div className="ec-tuto__corps">
         <span className="ec-tuto__poignee" aria-hidden="true" />
-        {avecRpe && (
-          <>
-            <p className="ec-st-feuille__lab" id="st-rpe">Effort ressenti (RPE)</p>
-            <p className="ec-st-legende" aria-hidden="true"><span>Facile</span><span>Maximal</span></p>
-            {/* l'échelle de Marie (22 novembre 2026) : 0 aucun effort … 10 maximal, chaque chiffre avec sa couleur */}
-            <div className="ec-st-rpe" role="radiogroup" aria-labelledby="st-rpe">
-              {ECHELLE.map(([v, texte]) => (
-                <button key={v} type="button" role="radio" className={`rpe-${v}`} aria-checked={String(rpe) === v} aria-label={`${v} : ${texte}`}
-                  onClick={() => setRpe(String(rpe) === v ? '' : v)}>{v}</button>
-              ))}
-            </div>
-            <p className={`ec-st-rpe__texte${rpe !== '' ? ` rpe-${rpe}` : ''}`} aria-live="polite">
-              {ECHELLE.find(([v]) => v === String(rpe))?.[1] ?? ''}
-            </p>
-          </>
-        )}
+        {avecRpe && !parExo && <EchelleRpe id="st-rpe" titre="Effort ressenti (RPE)" valeur={rpe} changer={setRpe} />}
+        {parExo && els.map((e, k) => (
+          <EchelleRpe key={e.id} id={`st-rpe-${e.id}`} titre={<>RPE <b>{bloc.lettre}{k + 1}</b> {e.nom}</>} valeur={rpes[e.id]} legende={k === 0}
+            changer={(v) => setRpes((r) => ({ ...r, [e.id]: v }))} />
+        ))}
         <label className="ec-st-feuille__lab" htmlFor="st-note">Note</label>
         <textarea id="st-note" className="ec-st-note" rows={2} value={note} placeholder="Facultatif" onChange={(e) => setNote(e.target.value)} />
         <div className="ec-st-feuille__boutons">

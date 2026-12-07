@@ -2451,3 +2451,7 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-st-objectif summary::after { content: ''; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-135deg) translate(-2px, -2px); transition: transform .2s; }
 .ec-st-objectif:not([open]) summary::after { transform: rotate(45deg) translate(-2px, -2px); }
 .ec-st-objectif[open] summary { margin-bottom: 8px; }
+/* la bulle jaune « un mot de Marie » sur la photo, en haut à droite (Marie, 7 décembre 2026) */
+.ec-st-photo__img { position: relative; }
+.ec-st-photo__note, .ec-seance--large .ec-st-photo__note, .ec-st-ex__vig .ec-st-photo__note { position: absolute; top: 3px; right: 3px; left: auto; transform: none; width: 24px; height: 24px; z-index: 1; }
+.ec-st-photo:has(.ec-st-photo__note)::after { display: block; }
