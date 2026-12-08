@@ -650,3 +650,13 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - Champ piège invisible contre les robots ; si l'envoi échoue, la page propose d'écrire directement à l'adresse de Marie.
 - Confirmation : « Votre demande est bien arrivée, je vous réponds très vite. » (texte de Claude, à relire par Marie).
 - Resend ajouté aux prestataires de la politique de confidentialité. Tests : `tests/api/contact.test.js`.
+
+## 8 décembre 2026 — Bilan du bloc, nouveau programme vide, séance notée après coup
+
+- **Bilan du bloc** (onglet Programme → « Bilan du bloc ») : tout ce qui a été fait sur un programme, exercice par exercice et
+  semaine par semaine (`bilanBloc.js`, `BilanBloc.jsx`). En ligne.
+- **Nouveau programme** : 4 semaines vides, plus de séances « sans titre » créées d'avance. En ligne.
+- **Séance notée après coup** : « J'ai fait cette séance : Aujourd'hui · Hier · Un autre jour » en fin de séance, et
+  « Jour de la séance » quand on la corrige ; côté coach, « notée le … » si le jour de saisie diffère (`jourFait`, `noteeLe`).
+  **Règle Firestore modifiée** (`seancesFaites` update : `date` modifiable sur une séance terminée) : **à recopier dans la
+  console Firebase**, sinon seule la correction du jour après coup est refusée (le choix en fin de séance marche sans).
