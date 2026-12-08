@@ -1,0 +1,125 @@
+// Bilan du bloc (Marie, 8 décembre 2026, maquette A) : tout ce que la personne a fait sur un programme,
+// exercice par exercice et semaine par semaine, pour analyser le bloc et préparer le suivant. Calcul pur.
+import { comparerSeance } from './ecarts.js'
+import { seancesComptees } from './calculs.js'
+import { nouveauxRecords } from './records.js'
+import { enDuree, estEnSeries, exercicesDe, fr, lignesExercice, resumeFormat, texteDuree } from './seances.js'
+
+const rempli = (v) => String(v ?? '').trim() !== ''
+const nombre = (v) => (rempli(v) ? parseFloat(String(v).trim().replace(',', '.')) : NaN)
+const arrondi = (n) => Math.round(n * 10) / 10
+const repsPrevues = (reps) => { const m = /^(\d+)/.exec(String(reps ?? '').trim()); return m ? Number(m[1]) : null }
+// « 7-8 » → 8 (borne haute), « 7 » → 7
+const rpeNombre = (v) => Math.max(0, ...String(v ?? '').replace(',', '.').split(/-|–/).map(Number).filter((x) => !Number.isNaN(x)))
+
+// Une occurrence d'un exercice en séries dans une séance faite
+function caseSeries(el, lignes, rpeSemaine) {
+  const prevu = lignesExercice(el, true).prescription.replace(' · charge libre', '')
+  const rpeVise = String(el.rpe ?? '').trim() || String(rpeSemaine ?? '').trim()
+  const faites = (lignes ?? []).filter((l) => l && l.fait !== false)
+  if (!faites.length) return { prevu, fait: [], rpe: '', rpeVise, tonnage: 0, charge: NaN, pasFaite: true }
+  const duree = enDuree(el)
+  const rp = duree ? null : repsPrevues(el.reps)
+  const charges = faites.map((l) => nombre(l.charge))
+  const memeCharge = charges.every((c) => c === charges[0] || (Number.isNaN(c) && Number.isNaN(charges[0])))
+  const fait = faites.map((l, i) => {
+    const m = duree ? texteDuree(l.duree || l.reps, el) : String(l.reps ?? '').trim()
+    return { texte: m || '✓', manque: rp !== null && /^\d+$/.test(String(l.reps ?? '').trim()) && Number(l.reps) < rp, charge: memeCharge ? '' : (Number.isNaN(charges[i]) ? '' : fr(charges[i])) }
+  })
+  const n = parseInt(String(el.series ?? '').trim(), 10)
+  const seriesManquees = n > 0 && faites.length < n ? n - faites.length : 0
+  const tonnage = duree ? 0 : faites.reduce((t, l) => { const c = nombre(l.charge); const r = nombre(l.reps); return c > 0 && r > 0 ? t + c * r : t }, 0)
+  const chargesOk = charges.filter((c) => c > 0)
+  return {
+    prevu, fait, seriesManquees,
+    chargeCommune: memeCharge && charges[0] > 0 ? fr(charges[0]) : '',
+    chargeMoins: memeCharge && charges[0] > 0 && nombre(el.charge) > charges[0], // moins lourd que prévu : en vermillon
+    rpe: faites.map((l) => String(l.rpe ?? '').trim()).find(Boolean) ?? '',
+    rpeVise, tonnage: arrondi(tonnage), charge: chargesOk.length ? Math.max(...chargesOk) : NaN, pasFaite: false,
+  }
+}
+
+// { nbSemaines, resume, lignes, commentaires } — voir le plan du 8 décembre 2026
+export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
+  const semaines = programme?.semaines ?? []
+  const terminees = (seancesFaites ?? []).filter((sf) => sf.programme === programme?.id && sf.statut === 'terminée')
+  const faiteDe = new Map(terminees.map((sf) => [sf.seance, sf]))
+  const lignes = new Map() // clé → ligne
+  const commentaires = []
+  let prevues = 0; let tonnageTotal = 0; const tonnageSem = []; const efforts = []
+  const ligne = (cle, nom, sousTitre) => {
+    if (!lignes.has(cle)) lignes.set(cle, { cle, nom, sousTitre, semaines: semaines.map(() => []) })
+    return lignes.get(cle)
+  }
+
+  semaines.forEach((sem, w) => {
+    let tonSem = 0
+    const comptees = new Set(seancesComptees(sem).map((s) => s.id))
+    prevues += comptees.size
+    for (const seance of sem.seances ?? []) {
+      if (!comptees.has(seance.id)) continue
+      const sf = faiteDe.get(seance.id)
+      if (sf && Number.isFinite(sf.effort)) efforts.push(sf.effort)
+      if (sf && rempli(sf.commentaire)) commentaires.push({ semaine: w + 1, quoi: `${seance.titre || 'Séance'} · fin de séance`, texte: String(sf.commentaire).trim() })
+      const cmp = sf ? new Map(comparerSeance(seance, sf).lignes.map((l) => [l.cle, l])) : new Map()
+      for (const bloc of seance.blocs ?? []) {
+        if (estEnSeries(bloc.format)) {
+          for (const el of bloc.elements ?? []) {
+            if (!rempli(el.nom) && !el.exoId) continue
+            const l = ligne(el.exoId || `nom:${String(el.nom).trim().toLowerCase()}`, el.nom || 'Exercice', [el.materiel && el.materiel !== 'À préciser' ? el.materiel : '', rempli(el.series) ? `${el.series} séries` : ''].filter(Boolean).join(' · '))
+            const c = sf ? caseSeries(el, sf.series?.[el.id], sem.rpe) : { prevu: lignesExercice(el, true).prescription.replace(' · charge libre', ''), fait: null, rpe: '', rpeVise: String(el.rpe ?? '').trim() || String(sem.rpe ?? '').trim(), tonnage: 0, charge: NaN }
+            l.semaines[w].push(c)
+            tonSem += c.tonnage
+            const note = String(sf?.notes?.[el.id] ?? '').trim()
+            if (note) commentaires.push({ semaine: w + 1, quoi: el.nom, texte: note })
+          }
+        } else {
+          const r = cmp.get(bloc.id)
+          const l = ligne(`bloc:${bloc.format}:${(bloc.elements ?? []).map((e) => e.exoId || e.nom).join('+')}`, resumeFormat(bloc), (bloc.elements ?? []).map((e) => e.nom).filter(Boolean).join(', '))
+          l.autre = true
+          l.semaines[w].push({ prevu: resumeFormat(bloc), autre: true, fait: sf ? (r?.fait || '') : null, manque: r?.statut === 'moins', pasFaite: sf ? (!r || r.statut === 'pas-fait') : false, rpe: String(sf?.blocs?.[bloc.id]?.rpe ?? '').trim(), rpeVise: String(sem.rpe ?? '').trim(), tonnage: 0, charge: NaN })
+          const note = String(sf?.blocs?.[bloc.id]?.note ?? sf?.notes?.[bloc.id] ?? '').trim()
+          if (note) commentaires.push({ semaine: w + 1, quoi: resumeFormat(bloc), texte: note })
+        }
+      }
+    }
+    tonnageSem.push(arrondi(tonSem)); tonnageTotal += tonSem
+  })
+
+  // bilan de chaque exercice : charge de la première à la dernière semaine faite, RPE de la première à la dernière
+  for (const l of lignes.values()) {
+    const faites = l.semaines.map((cases) => cases.filter((c) => c.fait && !c.pasFaite)).filter((cases) => cases.length)
+    const premiere = faites[0]; const derniere = faites[faites.length - 1]
+    const ch = (cases) => Math.max(...cases.map((c) => c.charge).filter((x) => x > 0), -Infinity)
+    const delta = premiere && derniere && faites.length > 1 && ch(premiere) > 0 && ch(derniere) > 0 ? arrondi(ch(derniere) - ch(premiere)) : null
+    const rp = (cases) => cases.map((c) => c.rpe).find(Boolean) ?? ''
+    l.bilan = { charge: delta, rpe: premiere && derniere && faites.length > 1 && rp(premiere) && rp(derniere) ? [rp(premiere), rp(derniere)] : null }
+  }
+
+  // records battus pendant le bloc (par rapport à tout ce qui a été fait avant)
+  const { exoIdParElement, noms } = exercicesDe([programme])
+  const recs = new Set()
+  for (const sf of terminees) for (const r of nouveauxRecords(sf, toutes, exoIdParElement, noms)) recs.add(r.nom)
+
+  const avecTonnage = tonnageSem.map((t, i) => [t, i]).filter(([t]) => t > 0)
+  const evolution = avecTonnage.length > 1 && avecTonnage[0][0] > 0
+    ? { pourcent: Math.round(((avecTonnage[avecTonnage.length - 1][0] - avecTonnage[0][0]) / avecTonnage[0][0]) * 100), de: avecTonnage[0][1] + 1, a: avecTonnage[avecTonnage.length - 1][1] + 1 }
+    : null
+  const rpesVises = semaines.map((s) => String(s.rpe ?? '').trim()).filter(Boolean)
+  return {
+    nbSemaines: semaines.length,
+    resume: {
+      faites: terminees.filter((sf) => semaines.some((s) => seancesComptees(s).some((x) => x.id === sf.seance))).length,
+      prevues,
+      rpeMoyen: efforts.length ? arrondi(efforts.reduce((t, e) => t + e, 0) / efforts.length) : null,
+      rpeVise: rpesVises.length ? [rpesVises[0], rpesVises[rpesVises.length - 1]] : null,
+      tonnage: Math.round(tonnageTotal),
+      evolution,
+      records: [...recs].sort((a, b) => a.localeCompare(b, 'fr')),
+    },
+    lignes: [...lignes.values()],
+    commentaires: commentaires.sort((a, b) => b.semaine - a.semaine),
+  }
+}
+
+export { rpeNombre }

@@ -2666,3 +2666,53 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .reglages-coache .fiche-carte { box-shadow: none; border: 1px solid var(--filet, #dcd9d2); padding: 16px 18px; }
 .reglages-coache__supprimer { margin: 0; }
 .sc-pile--deux .sc { align-content: start; }
+
+/* ---------- Bilan du bloc (maquette A, Marie, 8 décembre 2026) ---------- */
+.bb { display: grid; gap: 14px; }
+.bb-tete { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.bb-surtitre { margin: 0; font: 800 11px/1 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--vermillon, #FF4A1C); }
+.bb-titre { margin: 6px 0 0; font: 900 28px/1.1 var(--font-sans); letter-spacing: -.03em; }
+.bb-dates { margin: 4px 0 0; font: 600 14px/1.3 var(--font-sans); color: var(--gris-chaud, #57534E); }
+.bb-resume { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.bb-chiffre { padding: 14px 18px; border-radius: 20px; background: #fff; }
+.bb-chiffre p { margin: 0; font: 800 11px/1 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--gris-chaud, #57534E); }
+.bb-chiffre b { display: block; margin-top: 8px; font: 900 30px/1 var(--font-sans); letter-spacing: -.03em; }
+.bb-chiffre b small { font-size: 18px; color: var(--gris-chaud, #57534E); letter-spacing: 0; }
+.bb-chiffre > small { display: block; margin-top: 4px; font: 600 13px/1.3 var(--font-sans); color: var(--gris-chaud, #57534E); }
+.bb-verm { color: var(--vermillon, #FF4A1C); }
+.bb-haut { color: #2e7d4a; font-weight: 800; }
+.bb-bas, .bb-manque { color: #d63a12; }
+.bb-tableau-cadre { overflow-x: auto; border-radius: 20px; background: #fff; padding: 18px 20px; -webkit-overflow-scrolling: touch; }
+.bb-tableau { width: 100%; min-width: 760px; border-collapse: collapse; }
+.bb-tableau thead th { padding: 0 10px 10px; text-align: center; font: 800 11px/1 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--gris-chaud, #57534E); }
+.bb-tableau thead th.bb-col-exo { text-align: left; }
+.bb-tableau td, .bb-tableau tbody th { padding: 8px 10px; border-top: 1px solid #eeebe5; font: 600 14px/1.25 var(--font-sans); vertical-align: middle; }
+.bb-groupe tr:first-child > * { border-top: 2px solid var(--encre, #161514); }
+.bb-col-exo { width: 210px; text-align: left; background: #fff; }
+.bb-tableau tbody th.bb-col-exo { font-weight: 600; }
+.bb-exo { display: block; font: 800 16px/1.2 var(--font-sans); }
+.bb-col-exo small { display: block; margin-top: 2px; font: 600 12.5px/1.3 var(--font-sans); color: var(--gris-chaud, #57534E); }
+.bb-col-lab { width: 72px; font: 700 12px/1 var(--font-sans) !important; color: var(--gris-chaud, #57534E); }
+.bb-c { text-align: center; }
+.bb-occ + .bb-occ { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e4e0d7; }
+.bb-prevu { color: var(--gris-chaud, #57534E); }
+.bb-vide { color: #a8a29a; }
+.bb-ton { color: var(--gris-chaud, #57534E); }
+.bb-rpe { display: inline-block; min-width: 32px; padding: 4px 8px; border-radius: 8px; background: #f4f3ef; font: 800 13px/1 var(--font-sans); }
+.bb-rpe--5 { background: #f4dd6e; } .bb-rpe--6 { background: #f3c66e; } .bb-rpe--7 { background: #f2b25e; } .bb-rpe--8 { background: #ee9a4e; }
+.bb-rpe--9 { background: #e8665a; color: #fff; } .bb-rpe--10 { background: #c9473b; color: #fff; }
+.bb-vise { display: block; margin-top: 3px; font: 600 11.5px/1 var(--font-sans); color: var(--gris-chaud, #57534E); }
+.bb-bilan b { display: block; font: 800 13.5px/1.2 var(--font-sans); }
+.bb-bilan small { display: block; margin-top: 3px; font: 600 12px/1.2 var(--font-sans); color: var(--gris-chaud, #57534E); }
+.bb-coms__titre { margin: 4px 0 8px; font: 800 18px/1.2 var(--font-sans); }
+.bb-coms ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.bb-coms li { padding: 12px 16px; border-left: 3px solid var(--jaune, #F2C230); border-radius: 6px 14px 14px 6px; background: #fff; font: 600 13.5px/1.4 var(--font-sans); }
+.bb-coms li i { display: block; margin-bottom: 5px; font: 700 11.5px/1.2 var(--font-sans); font-style: normal; color: var(--gris-chaud, #57534E); }
+.prog-outils__bilan { white-space: nowrap; }
+@media (max-width: 760px) {
+  .bb-resume { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bb-coms ul { grid-template-columns: minmax(0, 1fr); }
+  .bb-tableau-cadre { padding: 12px; }
+  .bb-col-exo { position: sticky; left: 0; z-index: 1; width: 130px; box-shadow: 4px 0 6px -4px rgba(22, 21, 20, .15); }
+  .bb-exo { font-size: 14.5px; }
+}

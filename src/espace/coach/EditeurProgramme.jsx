@@ -610,6 +610,8 @@ export default function EditeurProgramme() {
                 </div>
               </div>
               <div className="prog-outils__actions">
+                {/* « Bilan du bloc » : tout ce qui a été fait sur ce programme (Marie, 8 décembre 2026) */}
+                {!modele && <Link to={`bilan/${prog.id}`} className="bouton bouton--secondaire bouton--compact prog-outils__bilan">Bilan du bloc</Link>}
                 <div className="prog-pas" role="group" aria-label="Nombre de semaines">
                   <button type="button" aria-label="Une semaine de moins" disabled={nbSem <= 1} onClick={() => changerNbSemaines(nbSem - 1)}>−</button>
                   <span>{nbSem} semaine{nbSem > 1 ? 's' : ''}</span>

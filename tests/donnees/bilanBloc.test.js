@@ -1,0 +1,55 @@
+import { describe, it, expect } from 'vitest'
+import { bilanBloc } from '../../src/espace/donnees/bilanBloc.js'
+
+const el = (id, exoId, nom, reps, charge, extra = {}) => ({ id, exoId, nom, series: '3', reps, charge, materiel: 'Barre', ...extra })
+const seance = (id, els, blocs = []) => ({ id, titre: 'Séance A', type: 'force', blocs: [{ id: `${id}-A`, lettre: 'A', format: 'series', elements: els }, ...blocs] })
+const prog = {
+  id: 'p1',
+  semaines: [
+    { rpe: '7', seances: [seance('s1', [el('e1', 'squat', 'Back squat', '8', '60'), el('e2', 'fente', 'Fentes', '10', '10')])] },
+    { rpe: '8', seances: [seance('s2', [el('e3', 'squat', 'Back squat', '8', '62,5')])] },
+    { rpe: '8', seances: [seance('s3', [el('e4', 'squat', 'Back squat', '6', '65')], [{ id: 'emom', lettre: 'B', format: 'emom', duree: '10', elements: [{ id: 'b1', nom: 'Burpees', reps: '10' }] }])] },
+  ],
+}
+const s = (n, charge, rpe = '7') => ({ reps: String(n), charge, rpe, fait: true })
+const faites = [
+  { id: 'f1', programme: 'p1', seance: 's1', date: '2026-11-03', statut: 'terminée', effort: 7, commentaire: 'Bien', series: { e1: [s(8, '60'), s(8, '60'), s(7, '60')], e2: [s(10, '10', '6'), s(10, '10', '6'), s(10, '10', '6')] }, notes: { e1: 'Le dos a tiré' } },
+  { id: 'f2', programme: 'p1', seance: 's2', date: '2026-11-10', statut: 'terminée', effort: 8, series: { e3: [s(8, '62,5', '8'), s(8, '62,5', '8'), s(8, '62,5', '8')] } },
+  { id: 'f3', programme: 'p1', seance: 's3', date: '2026-11-17', statut: 'en cours', series: { e4: [s(6, '65')] } },
+]
+
+describe('bilanBloc', () => {
+  const b = bilanBloc(prog, faites)
+  it('regroupe un exercice d’une semaine à l’autre', () => {
+    const squat = b.lignes.find((l) => l.nom === 'Back squat')
+    expect(squat.semaines.map((c) => c.length)).toEqual([1, 1, 1])
+    expect(squat.semaines[0][0].fait.map((f) => f.texte)).toEqual(['8', '8', '7'])
+    expect(squat.semaines[0][0].fait[2].manque).toBe(true)
+    expect(squat.semaines[0][0].chargeCommune).toBe('60')
+    expect(squat.semaines[0][0].tonnage).toBe(1380)
+    expect(squat.bilan).toEqual({ charge: 2.5, rpe: ['7', '8'] })
+  })
+  it('séance en cours ignorée, exercice absent : case vide', () => {
+    const squat = b.lignes.find((l) => l.nom === 'Back squat')
+    expect(squat.semaines[2][0].fait).toBe(null)
+    const fentes = b.lignes.find((l) => l.nom === 'Fentes')
+    expect(fentes.semaines[1]).toEqual([])
+  })
+  it('EMOM sur une ligne', () => {
+    const emom = b.lignes.find((l) => l.autre)
+    expect(emom.semaines[2]).toHaveLength(1)
+  })
+  it('résumé et commentaires', () => {
+    expect(b.resume.faites).toBe(2)
+    expect(b.resume.prevues).toBe(3)
+    expect(b.resume.rpeMoyen).toBe(7.5)
+    expect(b.resume.rpeVise).toEqual(['7', '8'])
+    expect(b.resume.evolution).toEqual({ pourcent: -11, de: 1, a: 2 })
+    expect(b.commentaires.map((c) => c.texte)).toEqual(['Bien', 'Le dos a tiré'])
+  })
+  it('programme sans séance faite', () => {
+    const v = bilanBloc(prog, [])
+    expect(v.resume.faites).toBe(0)
+    expect(v.resume.rpeMoyen).toBe(null)
+  })
+})

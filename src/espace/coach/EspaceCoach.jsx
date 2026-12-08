@@ -1,3 +1,4 @@
+import BilanBloc from './BilanBloc.jsx'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import SeancePresentiel from './SeancePresentiel.jsx'
 import ProgrammesCoach from './ProgrammesCoach.jsx'
@@ -36,6 +37,7 @@ export default function EspaceCoach({ profil }) {
         <Route path="clients/:uid" element={<PageCoache />}>
           <Route index element={<Ensemble />} />
           <Route path="programme" element={<EditeurProgramme />} />
+          <Route path="programme/bilan/:programmeId" element={<BilanBloc />} />
           <Route path="historique" element={<Navigate to=".." replace />} />
           <Route path="bilans" element={<BilansCoache />} />
           <Route path="stats" element={<Stats />} />
