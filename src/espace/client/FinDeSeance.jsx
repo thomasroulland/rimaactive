@@ -2,7 +2,7 @@ import { frNombre } from '../donnees/resume.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { RESSENTIS, dateLongue } from '../donnees/seances.js'
-import { ajoutJours, aujourdhuiIso } from '../donnees/calculs.js'
+import { aujourdhuiIso } from '../donnees/calculs.js'
 
 // « 3 240 », « 12 345,5 » : espace insécable entre les milliers, virgule décimale
 const milliers = (n) => { const [e, d] = String(n).split('.'); return `${e.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}${d ? `,${d}` : ''}` }
@@ -85,21 +85,18 @@ export default function FinDeSeance({ course, fait, etat, envoyer, suite, vientD
   )
 }
 
-// « J'ai fait cette séance » : aujourd'hui, hier ou un autre jour (séance notée après coup, Marie, 8 décembre 2026).
+// « J'ai fait cette séance » : aujourd'hui ou un autre jour (séance notée après coup, Marie, 8 décembre 2026 ; plus de « Hier »).
 // Jamais dans le futur, jamais avant le début du programme. Rien à choisir si le programme commence aujourd'hui.
 export function ChoixJour({ valeur, changer, debut = '', titre = 'J’ai fait cette séance' }) {
   const auj = aujourdhuiIso()
-  const hier = ajoutJours(auj, -1)
-  const hierPossible = !debut || hier >= debut
-  const [autre, setAutre] = useState(valeur !== auj && valeur !== hier)
+  const [autre, setAutre] = useState(valeur !== auj)
   if (debut && debut >= auj) return null
-  const choix = autre ? 'autre' : valeur === hier ? 'hier' : 'auj'
+  const choix = autre ? 'autre' : 'auj'
   return (
     <div className="ec-st-carte ec-fin__groupe" role="group" aria-labelledby="fin-jour">
       <p id="fin-jour" className="ec-st-feuille__lab ec-fin__lab">{titre}</p>
       <div className="ec-fin__ressentis">
         <button type="button" className="ec-choix" aria-pressed={choix === 'auj'} onClick={() => { setAutre(false); changer(auj) }}>Aujourd’hui</button>
-        {hierPossible && <button type="button" className="ec-choix" aria-pressed={choix === 'hier'} onClick={() => { setAutre(false); changer(hier) }}>Hier</button>}
         <button type="button" className="ec-choix" aria-pressed={choix === 'autre'} onClick={() => setAutre(true)}>Un autre jour</button>
       </div>
       {autre && (

@@ -5,7 +5,7 @@ import {
   majProfilSportif, supprimerBilan, supprimerNoteCoach, urlPdf, ecouterExercices, commenterSeance, effacerSeanceEnCours,
 } from '../depots.js'
 import SeanceFaiteCoach from './SeanceFaiteCoach.jsx'
-import { ajoutJours, aujourdhuiIso, jourCourt, listeSeances, noteeLe, lundiDe, regularite, tonnage, tonnages } from '../donnees/calculs.js'
+import { ajoutJours, aujourdhuiIso, listeSeances, noteeLe, lundiDe, regularite, tonnage, tonnages } from '../donnees/calculs.js'
 import { comparerMesures, dateComplete, dateSeance, LIGNES_MESURES } from '../donnees/progression.js'
 import { exercicesDe } from '../donnees/seances.js'
 import { effortParSemaine } from '../donnees/alertes.js'
@@ -412,7 +412,7 @@ function JourCalendrier({ date, evts, programmes, prenom, jours, aller, fermer }
                 <button key={k} type="button" className={`jour2__item${k === actif ? ' est-actif' : ''}`} aria-current={k === actif ? 'true' : undefined} onClick={() => setActif(k)}>
                   <span className={`jour2__pastille jour2__pastille--${e.genre}`}>{e.genre === 'seance' ? 'Séance' : 'Bilan'}</span>
                   <span className="jour2__item-nom">{e.genre === 'seance' ? (s ? s.titre || 'Séance' : 'Séance retirée') : (e.b.titre || 'Bilan')}</span>
-                  {e.genre === 'seance' && <span className="jour2__item-infos">{[noteeLe(e.sf) ? `notée le ${jourCourt(noteeLe(e.sf))}` : heure(e.sf), Number.isInteger(e.sf.effort) ? `effort ${e.sf.effort}/10` : ''].filter(Boolean).join(' · ')}</span>}
+                  {e.genre === 'seance' && <span className="jour2__item-infos">{[noteeLe(e.sf) ? '' : heure(e.sf), Number.isInteger(e.sf.effort) ? `effort ${e.sf.effort}/10` : ''].filter(Boolean).join(' · ')}</span>}
                 </button>
               )
             })}

@@ -656,7 +656,10 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - **Bilan du bloc** (onglet Programme → « Bilan du bloc ») : tout ce qui a été fait sur un programme, exercice par exercice et
   semaine par semaine (`bilanBloc.js`, `BilanBloc.jsx`). En ligne.
 - **Nouveau programme** : 4 semaines vides, plus de séances « sans titre » créées d'avance. En ligne.
-- **Séance notée après coup** : « J'ai fait cette séance : Aujourd'hui · Hier · Un autre jour » en fin de séance, et
-  « Jour de la séance » quand on la corrige ; côté coach, « notée le … » si le jour de saisie diffère (`jourFait`, `noteeLe`).
+- **Séance notée après coup** : « J'ai fait cette séance : Aujourd'hui · Un autre jour » en fin de séance, et
+  « Jour de la séance » quand on la corrige ; côté coach, seulement le jour où elle a été faite (pas de « notée le … »,
+  et pas d'heure si elle a été saisie un autre jour) (`jourFait`, `noteeLe`).
+- **Page blanche après une mise en ligne** : une page ouverte avant gardait l'ancien code, qui réclamait des fichiers disparus
+  (le serveur renvoie la page HTML) : l'espace restait blanc. `src/components/nouvelleVersion.js` recharge alors une fois.
   **Règle Firestore modifiée** (`seancesFaites` update : `date` modifiable sur une séance terminée) : **à recopier dans la
   console Firebase**, sinon seule la correction du jour après coup est refusée (le choix en fin de séance marche sans).

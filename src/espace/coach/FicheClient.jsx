@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   ecouterProgrammes, ecouterSeancesClient, commenterSeance, supprimerClient, programmeEnCours,
 } from '../depots.js'
-import { aujourdhuiIso, jourCourt, meilleuresCharges, noteeLe, regularite } from '../donnees/calculs.js'
+import { aujourdhuiIso, meilleuresCharges, noteeLe, regularite } from '../donnees/calculs.js'
 import { dateCourte, dateLongue, evolutionCharges, exercicesDe, fr } from '../donnees/seances.js'
 import { messageErreur } from '../erreurs.js'
 import { nomBloc } from '../donnees/programme.js'
@@ -204,7 +204,7 @@ export function SeanceFaite({ sf, seance, prenom, nouvelle, ouvrirSiEcart = fals
   const terminee = sf.statut === 'terminée'
   const titre = seance ? seance.titre || 'Séance' : 'Séance retirée du programme'
   const meta = [
-    `${dateLongue(sf.date)}${noteeLe(sf) ? ` · notée le ${jourCourt(noteeLe(sf))}` : terminee && heure(sf.majLe) ? ` · ${heure(sf.majLe)}` : ''}`,
+    `${dateLongue(sf.date)}${terminee && heure(sf.majLe) && !noteeLe(sf) ? ` · ${heure(sf.majLe)}` : ''}`,
     terminee && Number.isInteger(sf.effort) ? `effort ${sf.effort} sur 10` : '',
     sf.commentaire ? 'a laissé un commentaire' : '',
   ].filter(Boolean).join(' · ')

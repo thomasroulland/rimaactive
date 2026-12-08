@@ -7,9 +7,10 @@ import Offres from './pages/Offres.jsx'
 import Contact from './pages/Contact.jsx'
 import InformationsLegales from './pages/InformationsLegales.jsx'
 import { EspaceZoom, SqChargementEspace } from './espace/client/Squelette.jsx'
+import { importer } from './components/nouvelleVersion.js'
 
 // L'espace client et coach (et Firebase) ne se charge que sur /espace
-const EspaceLazy = lazy(() => import('./espace/EspaceApp.jsx'))
+const EspaceLazy = lazy(importer(() => import('./espace/EspaceApp.jsx')))
 
 function RemonterEnHaut() {
   const { pathname } = useLocation()
