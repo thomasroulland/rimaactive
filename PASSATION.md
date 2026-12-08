@@ -674,3 +674,5 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - Cloudflare ajouté aux prestataires de la politique de confidentialité. Tests : `tests/api/contact.test.js` (4 de plus).
 - En local : `VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA` (clé de test Cloudflare) ; challenges.cloudflare.com est bloqué
   dans l'environnement de Claude, les captures utilisent un faux Turnstile.
+- Mise en page (demande de Thomas) : la case « Succès ! » reste visible, à gauche de « Envoyer », l'accord au-dessus ; sur
+  ordinateur les 4 formules tiennent sur une ligne, pour que la page Contact ne défile pas.

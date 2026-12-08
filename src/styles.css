@@ -2368,6 +2368,12 @@ html:has(.ecran-plein) { scroll-snap-type: none !important; }
   .offres--2 > .offre > .offre__lieu { align-self: baseline; margin: 0; line-height: 20px; }
 }
 
-/* Captcha Cloudflare Turnstile du formulaire de contact (8 décembre 2026) */
-.formulaire__captcha { display: grid; gap: 8px; }
+/* Captcha Cloudflare Turnstile du formulaire de contact (8 décembre 2026) :
+   l'accord sur sa ligne, puis la case Cloudflare (« Succès ! ») et « Envoyer » côte à côte, pour ne pas allonger la page */
+.page-contact .formulaire__fin { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 12px; }
+.formulaire__valider { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.formulaire__captcha { flex: 1 1 300px; max-width: 340px; }
 .turnstile { min-height: 65px; }
+.formulaire__valider .formulaire__envoyer { margin-left: auto; }
+/* ordinateur : les 4 formules sur une seule ligne, ce qui libère la place de la case Cloudflare (pas de défilement) */
+@media (min-width: 900px) { .page-contact .choix-offre { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
