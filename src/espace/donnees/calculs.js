@@ -146,6 +146,15 @@ export function aujourdhuiIso(date = new Date()) {
   return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`
 }
 
+// Séance notée après coup (8 décembre 2026) : le jour où elle a été enregistrée ('AAAA-MM-JJ', heure du téléphone),
+// seulement s'il diffère du jour où elle a été faite ; sinon ''.
+export function noteeLe(sf) {
+  const d = sf?.statut === 'terminée' ? (sf.finLe?.toDate?.() ?? sf.majLe?.toDate?.()) : null
+  if (!d || !sf.date) return ''
+  const jour = aujourdhuiIso(d)
+  return jour !== sf.date ? jour : ''
+}
+
 // Lundi de la semaine d'un jour 'AAAA-MM-JJ'
 export function lundiDe(iso) {
   const n = versJour(iso)

@@ -145,6 +145,13 @@ function ajouterCartes(out, donnees) {
   return out
 }
 
+// Séance notée après coup (Marie, 8 décembre 2026) : le jour choisi s'il est passé (ou aujourd'hui)
+// et pas avant le début du programme ; sinon aujourd'hui. Jours 'AAAA-MM-JJ'.
+export function jourFait(choisi, aujourdhui, debut = '') {
+  const ok = typeof choisi === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(choisi) && choisi <= aujourdhui && (!debut || choisi >= debut)
+  return ok ? choisi : aujourdhui
+}
+
 // Contenu écrit (fusion) pendant la séance : statut « en cours ».
 // `base` = { client, programme, seance, date, majLe } ; `donnees` = { series: { [elementId]: lignes } }
 // Course : `distance`, `temps`, `fc` (FC moyenne) et `zones` (Z1 à Z5), gardés au fil de la saisie quand ils sont fournis.
@@ -159,8 +166,10 @@ export function contenuNotes(base, donnees = {}) {
 
 // Correction d'une séance déjà faite (16 novembre 2026) : seulement ce que le coaché a noté (séries, notes, blocs, course),
 // jamais le statut, la date ni l'heure de fin.
-export function contenuCorrection(donnees = {}) {
+// `aujourdhui` : pour accepter un changement de jour (`donnees.date`, jamais dans le futur ni avant `donnees.debut`)
+export function contenuCorrection(donnees = {}, aujourdhui = '') {
   const out = {}
+  if (aujourdhui && donnees.date && jourFait(donnees.date, aujourdhui, donnees.debut) === donnees.date) out.date = donnees.date
   if (donnees.distance != null) out.distance = texte(donnees.distance).trim()
   if (donnees.temps != null) out.temps = texte(donnees.temps).trim()
   if (donnees.fc != null) out.fc = texte(donnees.fc).trim()
@@ -169,12 +178,13 @@ export function contenuCorrection(donnees = {}) {
 }
 
 // Contenu écrit (fusion) à la « Fin de séance » : statut « terminée », bilan du client, séries éventuelles.
+// `fin.date` : jour choisi par le coaché (séance notée après coup), `fin.debut` : début du programme (8 décembre 2026)
 export function contenuFin(base, fin = {}) {
   const out = {
     client: base.client,
     programme: base.programme,
     seance: base.seance,
-    date: base.date,
+    date: jourFait(fin.date, base.date, fin.debut),
     statut: 'terminée',
     effort: Number.isInteger(fin.effort) && fin.effort >= 5 && fin.effort <= 10 ? fin.effort : null,
     ressenti: RESSENTIS.includes(fin.ressenti) ? fin.ressenti : '',

@@ -1,7 +1,8 @@
 import { frNombre } from '../donnees/resume.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { RESSENTIS } from '../donnees/seances.js'
+import { RESSENTIS, dateLongue } from '../donnees/seances.js'
+import { ajoutJours, aujourdhuiIso } from '../donnees/calculs.js'
 
 // « 3 240 », « 12 345,5 » : espace insécable entre les milliers, virgule décimale
 const milliers = (n) => { const [e, d] = String(n).split('.'); return `${e.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}${d ? `,${d}` : ''}` }
@@ -11,9 +12,9 @@ const NOMS = { 5: 'Modéré', 6: 'Moyennement difficile', 7: 'Difficile', 8: 'Tr
 // Panneau « Fin de séance » (maquette) : effort global 5 à 10, ressenti, commentaire (« Mes sensations » en course),
 // « Enregistrer ma séance ». Séance terminée (`fait.statut === 'terminée'`) : même panneau en lecture seule.
 // `etat` : texte d'enregistrement (réseau) ; `envoyer(fin)` : { effort, ressenti, commentaire } (effort facultatif : null).
-export default function FinDeSeance({ course, fait, etat, envoyer, suite, vientDeFinir, records = [], tonnage = null }) {
+export default function FinDeSeance({ course, fait, etat, envoyer, suite, vientDeFinir, records = [], tonnage = null, debut = '' }) {
   const terminee = fait?.statut === 'terminée'
-  const [fin, setFin] = useState({ effort: null, ressenti: '', commentaire: '' })
+  const [fin, setFin] = useState(() => ({ effort: null, ressenti: '', commentaire: '', date: aujourdhuiIso() }))
   const [envoye, setEnvoye] = useState(false) // un seul envoi, même après un double appui
   const [revoir, setRevoir] = useState(false)
   const v = terminee
@@ -25,7 +26,7 @@ export default function FinDeSeance({ course, fait, etat, envoyer, suite, vientD
     e.preventDefault()
     if (envoye) return
     setEnvoye(true)
-    envoyer(fin)
+    envoyer({ ...fin, debut })
   }
 
   // Juste après « Enregistrer ma séance » : un écran de fin clair (13 novembre 2026), avec la suite du programme
@@ -39,6 +40,7 @@ export default function FinDeSeance({ course, fait, etat, envoyer, suite, vientD
     <aside className="ec-fin ec-fin--st" aria-labelledby="titre-fin">
       <form className="ec-fin__form" onSubmit={valider} noValidate>
         <h2 id="titre-fin" className="ec-st__sur ec-fin__titre">Fin de séance</h2>
+        {!terminee && <ChoixJour valeur={fin.date} changer={(d) => maj('date', d)} debut={debut} />}
         {/* des blocs simples plutôt que fieldset / legend : sur iPhone, le titre sortait de la carte blanche (23 novembre 2026) */}
         {(!terminee || v.effort) && <div className="ec-st-carte ec-fin__groupe" role="group" aria-labelledby="fin-effort">
           <p id="fin-effort" className="ec-st-feuille__lab ec-fin__lab">Effort global de la séance</p>
@@ -80,6 +82,35 @@ export default function FinDeSeance({ course, fait, etat, envoyer, suite, vientD
       )}
       {terminee && fait.commentaireCoach && <p className="ec-texte ec-fin__marie">Marie : {fait.commentaireCoach}</p>}
     </aside>
+  )
+}
+
+// « J'ai fait cette séance » : aujourd'hui, hier ou un autre jour (séance notée après coup, Marie, 8 décembre 2026).
+// Jamais dans le futur, jamais avant le début du programme. Rien à choisir si le programme commence aujourd'hui.
+export function ChoixJour({ valeur, changer, debut = '', titre = 'J’ai fait cette séance' }) {
+  const auj = aujourdhuiIso()
+  const hier = ajoutJours(auj, -1)
+  const hierPossible = !debut || hier >= debut
+  const [autre, setAutre] = useState(valeur !== auj && valeur !== hier)
+  if (debut && debut >= auj) return null
+  const choix = autre ? 'autre' : valeur === hier ? 'hier' : 'auj'
+  return (
+    <div className="ec-st-carte ec-fin__groupe" role="group" aria-labelledby="fin-jour">
+      <p id="fin-jour" className="ec-st-feuille__lab ec-fin__lab">{titre}</p>
+      <div className="ec-fin__ressentis">
+        <button type="button" className="ec-choix" aria-pressed={choix === 'auj'} onClick={() => { setAutre(false); changer(auj) }}>Aujourd’hui</button>
+        {hierPossible && <button type="button" className="ec-choix" aria-pressed={choix === 'hier'} onClick={() => { setAutre(false); changer(hier) }}>Hier</button>}
+        <button type="button" className="ec-choix" aria-pressed={choix === 'autre'} onClick={() => setAutre(true)}>Un autre jour</button>
+      </div>
+      {autre && (
+        <>
+          <label htmlFor="fin-date" className="sr-only">Jour de la séance</label>
+          <input id="fin-date" type="date" className="champ ec-fin__date" value={valeur} min={debut || undefined} max={auj}
+            onChange={(e) => { if (e.target.value) changer(e.target.value) }} />
+          <p className="ec-fin__jour">{dateLongue(valeur)}</p>
+        </>
+      )}
+    </div>
   )
 }
 

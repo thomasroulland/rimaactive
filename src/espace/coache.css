@@ -527,6 +527,12 @@ select.ec-champ { appearance: auto; min-width: 0; }
 .ec-fin__efforts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .ec-fin__aide { margin-top: 10px; }
 .ec-fin__ressentis { display: flex; flex-wrap: wrap; gap: 6px; }
+/* jour de la séance, notée après coup (8 décembre 2026) */
+.ec-correction-jour { margin: 8px 0 12px; }
+.ec-fin__date { display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin-top: 12px; padding: 0 14px;
+  border: 1px solid var(--ec-note-bord); border-radius: 12px; background: var(--ec-note-fond); color: var(--ec-encre); font: 500 16px/20px var(--font-sans); }
+.ec-fin__jour { margin: 8px 0 0; font-size: 14px; line-height: 20px; color: var(--ec-gris, #57534E); }
+.ec-fin__jour::first-letter { text-transform: uppercase; }
 .ec-fin textarea.ec-champ { resize: vertical; display: block; }
 .ec-fin .ec-bouton { width: 100%; }
 .ec-effort:disabled, .ec-choix:disabled { cursor: default; }

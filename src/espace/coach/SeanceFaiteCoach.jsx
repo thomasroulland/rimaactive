@@ -2,6 +2,7 @@ import { comparerSeance, detailSeries, bilanSeance } from '../donnees/ecarts.js'
 import { nomBloc } from '../donnees/programme.js'
 import { enDuree, estEnSeries, resumeFormat, fr, texteDuree, texteRepos } from '../donnees/seances.js'
 import { frNombre } from '../donnees/resume.js'
+import { jourCourt, noteeLe } from '../donnees/calculs.js'
 import PhotoStockee from './PhotoStockee.jsx'
 import { tableauTours } from '../donnees/tours.js'
 
@@ -118,7 +119,7 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
 
       <section className="es2__seance" aria-label="Ce qui était prévu et ce qui a été fait">
         <div className="sf-tete">
-          <p className="sf-tete__infos">{[`Faite ${date}`.trim(), semaine ? `semaine ${semaine}` : '', seance.lieu, seance.duree ? `${seance.duree} min prévues` : ''].filter(Boolean).join(' · ')}</p>
+          <p className="sf-tete__infos">{[`Faite ${date}`.trim(), noteeLe(sf) ? `notée le ${jourCourt(noteeLe(sf))}` : '', semaine ? `semaine ${semaine}` : '', seance.lieu, seance.duree ? `${seance.duree} min prévues` : ''].filter(Boolean).join(' · ')}</p>
         </div>
         {blocs.map((b) => {
           const serie = estEnSeries(b.format)

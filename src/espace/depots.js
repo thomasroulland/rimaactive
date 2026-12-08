@@ -402,9 +402,9 @@ export function noterSeance(programmeId, seanceId, donnees) {
   return setDoc(refSeance(programmeId, seanceId), contenuNotes(baseSeance(programmeId, seanceId), donnees), { merge: true })
 }
 
-// Le coaché corrige une séance déjà faite : seules ses notes changent (statut, date et heure de fin restent)
+// Le coaché corrige une séance déjà faite : ses notes, et le jour où il l'a faite (8 décembre 2026) ; statut et heure de fin restent
 export function corrigerSeance(programmeId, seanceId, donnees) {
-  const contenu = contenuCorrection(donnees)
+  const contenu = contenuCorrection(donnees, aujourdhuiIso())
   if (Object.keys(contenu).length === 0) return Promise.resolve()
   return setDoc(refSeance(programmeId, seanceId), contenu, { merge: true })
 }

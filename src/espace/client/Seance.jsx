@@ -11,7 +11,7 @@ import Picto from '../../components/Picto.jsx'
 import { Cadenas } from './Statut.jsx'
 import BlocSeries, { TableauSeries } from './BlocSeries.jsx'
 import Consignes from './Consignes.jsx'
-import FinDeSeance from './FinDeSeance.jsx'
+import FinDeSeance, { ChoixJour } from './FinDeSeance.jsx'
 import { BandeauBloc, BlocOrdinateur, BoutonBloc, EnteteOrdi, useMobile } from './SeanceGuidee.jsx'
 import BlocTelephone, { ObjectifRepliable } from './SeanceTelephone.jsx'
 
@@ -137,6 +137,8 @@ function EcranSeance({ programmeId, seanceId, programmes, seances, presentiel = 
       ? <Link className="ec-retour" to="/espace/programme"><Fleche />Mon programme</Link>
       : <Link className="ec-retour" to="/espace"><Fleche />Tableau de bord</Link>
   const finirCorrection = () => { envoyer(); setEdition(false) }
+  // le jour où la séance a été faite se corrige aussi (8 décembre 2026)
+  const changerJour = (date) => { ecrire.corriger(programmeId, seanceId, { date, debut: programme?.debut ?? '' }).catch(erreurEnvoi) }
   // séance déjà faite : on peut la rouvrir pour corriger ce qui a été noté
   const barreCorrection = avecMarie
     ? <div className="ec-correction ec-avant-debut"><span className="ec-avant-debut__picto" aria-hidden="true"><Cadenas taille={18} /></span><span>{dejaFaite ? <><b>Séance faite avec Marie.</b> Voici ce qu’elle a noté.</> : <><b>Séance en présentiel avec Marie.</b> C’est elle qui la note pendant la séance.</>}</span></div>
@@ -144,7 +146,8 @@ function EcranSeance({ programmeId, seanceId, programmes, seances, presentiel = 
     ? <div className="ec-correction ec-avant-debut"><span className="ec-avant-debut__picto" aria-hidden="true"><Cadenas taille={18} /></span><span><b>Votre programme commence {jourCourt(programme.debut).replace(/\.$/, '')}.</b> Vous pourrez commencer cette séance ce jour-là.</span></div>
     : dejaFaite && (
     edition
-      ? <div className="ec-correction est-active"><span><b>Vous corrigez cette séance.</b> Chaque changement est enregistré.</span><button type="button" className="ec-correction__bouton" onClick={finirCorrection}>J’ai fini</button></div>
+      ? <><div className="ec-correction est-active"><span><b>Vous corrigez cette séance.</b> Chaque changement est enregistré.</span><button type="button" className="ec-correction__bouton" onClick={finirCorrection}>J’ai fini</button></div>
+        {fait?.date && <div className="ec-correction-jour"><ChoixJour titre="Jour de la séance" valeur={fait.date} debut={programme?.debut ?? ''} changer={changerJour} /></div>}</>
       : <div className="ec-correction"><span><b>Séance terminée.</b> Des changements à noter ?</span><button type="button" className="ec-correction__bouton" onClick={() => { setEdition(true); setEtape(0) }} aria-label="Modifier ma séance">Modifier</button></div>
   )
   const retour = <>{lienRetour}{barreCorrection}</>
@@ -330,7 +333,7 @@ function EcranSeance({ programmeId, seanceId, programmes, seances, presentiel = 
                 {/* clé stable pendant la saisie : la première écriture (statut « en cours ») ne doit pas effacer effort, ressenti, commentaire */}
                 {avantDebut ? null : edition
                   ? <div className="ec-correction-fin"><h2 className="ec-h2">Correction terminée ?</h2><p className="ec-texte">Vos changements sont déjà enregistrés. Marie voit la séance corrigée.</p><button type="button" className="ec-s2-gros" onClick={finirCorrection}>J’ai fini ✓</button></div>
-                  : <FinDeSeance key={verrou ? 'terminee' : 'saisie'} course={false} fait={fait} etat={etatEnvoi(fait, enLigne)} envoyer={terminer}
+                  : <FinDeSeance key={verrou ? 'terminee' : 'saisie'} course={false} fait={fait} etat={etatEnvoi(fait, enLigne)} envoyer={terminer} debut={programme?.debut ?? ''}
                       suite={suiteDe(programme, seances)} vientDeFinir={termine.current} records={recordsDe(fait, programmes, seances)} tonnage={tonnageFinSeance(fait, programmes, seances)} />}
                 {nb > 0 && (
                   // retour au dernier bloc : un bouton pilule avec une flèche, comme « Plan » (Marie, 25 novembre 2026)
@@ -445,7 +448,7 @@ function EcranSeance({ programmeId, seanceId, programmes, seances, presentiel = 
         {/* clé stable pendant la saisie : la première écriture (statut « en cours ») ne doit pas effacer effort, ressenti, commentaire */}
 {avantDebut ? null : edition
           ? <div className="ec-correction-fin"><h2 className="ec-h2">Correction terminée ?</h2><p className="ec-texte">Vos changements sont déjà enregistrés. Marie voit la séance corrigée.</p><button type="button" className="ec-s2-gros" onClick={finirCorrection}>J’ai fini ✓</button></div>
-          :         <FinDeSeance key={verrou ? 'terminee' : 'saisie'} course={course} fait={fait} etat={etatEnvoi(fait, enLigne)} envoyer={terminer}
+          :         <FinDeSeance key={verrou ? 'terminee' : 'saisie'} course={course} fait={fait} etat={etatEnvoi(fait, enLigne)} envoyer={terminer} debut={programme?.debut ?? ''}
           suite={suiteDe(programme, seances)} vientDeFinir={termine.current} records={recordsDe(fait, programmes, seances)} tonnage={tonnageFinSeance(fait, programmes, seances)} />}
       </div>
 

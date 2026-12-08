@@ -158,3 +158,14 @@ describe('grilleMois', () => {
     expect(grilleMois(2027, 2)).toHaveLength(4)
   })
 })
+
+import { noteeLe } from '../../src/espace/donnees/calculs.js'
+describe('noteeLe (séance notée après coup, 8 décembre 2026)', () => {
+  const ts = (iso) => ({ toDate: () => new Date(`${iso}T20:30:00`) })
+  it('le jour d’enregistrement s’il diffère du jour de la séance', () => {
+    expect(noteeLe({ statut: 'terminée', date: '2026-12-07', majLe: ts('2026-12-09') })).toBe('2026-12-09')
+    expect(noteeLe({ statut: 'terminée', date: '2026-12-09', majLe: ts('2026-12-09') })).toBe('')
+    expect(noteeLe({ statut: 'en cours', date: '2026-12-07', majLe: ts('2026-12-09') })).toBe('')
+    expect(noteeLe({ statut: 'terminée', date: '2026-12-07' })).toBe('')
+  })
+})

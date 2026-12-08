@@ -31,7 +31,7 @@ export default async function handler(req, res) {
     const terminee = actuelle?.statut === 'terminée'
     if (action === 'corriger') {
       if (!terminee) return res.status(409).json({ code: 'pas-terminee' })
-      const contenu = contenuCorrection(donnees)
+      const contenu = contenuCorrection(donnees, aujourdhuiParis())
       if (Object.keys(contenu).length) await ref.set(contenu, { merge: true })
       return res.status(204).end()
     }

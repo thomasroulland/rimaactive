@@ -374,3 +374,29 @@ describe('chronos EMOM et TABATA', () => {
     expect(e.map((x) => `${x.type}${x.tour}-${x.exo}`)).toEqual(['effort1-0', 'repos2-1', 'effort2-1', 'repos3-0', 'effort3-0'])
   })
 })
+
+// Séance notée après coup (Marie, 8 décembre 2026) : le coaché choisit le jour où il l'a faite
+import { jourFait, contenuCorrection } from '../../src/espace/donnees/seances.js'
+describe('jour où la séance a été faite', () => {
+  it('jourFait : un jour passé, pas avant le début du programme, sinon aujourd’hui', () => {
+    expect(jourFait('2026-12-05', '2026-12-08', '2026-11-30')).toBe('2026-12-05')
+    expect(jourFait('2026-12-08', '2026-12-08', '2026-11-30')).toBe('2026-12-08')
+    expect(jourFait('2026-12-09', '2026-12-08', '2026-11-30')).toBe('2026-12-08')
+    expect(jourFait('2026-11-29', '2026-12-08', '2026-11-30')).toBe('2026-12-08')
+    expect(jourFait('2026-11-29', '2026-12-08', '')).toBe('2026-11-29')
+    expect(jourFait('5/12/2026', '2026-12-08')).toBe('2026-12-08')
+    expect(jourFait(undefined, '2026-12-08')).toBe('2026-12-08')
+  })
+  it('fin de séance : le jour choisi remplace la date du jour', () => {
+    expect(contenuFin(base, { date: '2026-11-14' }).date).toBe('2026-11-14')
+    expect(contenuFin(base, { date: '2026-11-14', debut: '2026-11-16' }).date).toBe('2026-11-16')
+    expect(contenuFin(base, { date: '2026-11-20' }).date).toBe('2026-11-16')
+    expect(contenuFin(base, {})).not.toHaveProperty('debut')
+  })
+  it('correction : le jour peut changer, jamais vers le futur', () => {
+    expect(contenuCorrection({ date: '2026-11-14' }, '2026-11-16')).toEqual({ date: '2026-11-14' })
+    expect(contenuCorrection({ date: '2026-11-20' }, '2026-11-16')).toEqual({})
+    expect(contenuCorrection({ date: '2026-11-10', debut: '2026-11-12' }, '2026-11-16')).toEqual({})
+    expect(contenuCorrection({})).toEqual({})
+  })
+})
