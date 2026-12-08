@@ -663,3 +663,6 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   (le serveur renvoie la page HTML) : l'espace restait blanc. `src/components/nouvelleVersion.js` recharge alors une fois.
   **Règle Firestore modifiée** (`seancesFaites` update : `date` modifiable sur une séance terminée) : **à recopier dans la
   console Firebase**, sinon seule la correction du jour après coup est refusée (le choix en fin de séance marche sans).
+- **Formulaire de contact, arnaques** : deux fausses demandes « Entreprises » avec un lien vers un faux site de partage. Tout
+  message contenant un lien (http, www., « site.online/… ») n'est plus envoyé ; l'expéditeur voit « envoyé » (`contientLien`,
+  `api/contact.js`). Captcha Cloudflare Turnstile proposé : en attente des clés de Marie (clé du site ; clé secrète dans Vercel).

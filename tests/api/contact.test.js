@@ -57,6 +57,21 @@ describe('formulaire de contact (Resend)', () => {
     expect(envois).toHaveLength(0)
   })
 
+  it('arnaque (lien internet dans le message ou un champ) : réponse « envoyé » sans e-mail (Marie, 8 décembre 2026)', async () => {
+    process.env.RESEND_API_KEY = 'cle-test'
+    simulerResend()
+    for (const message of ['Plus de précisions : https://je-partage.online/fr/spo/rimaactive', 'voir www.exemple.com', 'drshare.online/fr/spo']) {
+      const r = await appeler(contact, { body: { ...demande, message } })
+      expect(r.code).toBe(200)
+    }
+    await appeler(contact, { body: { ...demande, entreprise: 'https://x.fr', offre: 'Entreprises' } })
+    expect(envois).toHaveLength(0)
+    // une adresse e-mail ou un prix ne sont pas des liens
+    const r = await appeler(contact, { body: { ...demande, message: 'Écrivez-moi à lea@example.com, budget 50.5 € par séance. Merci !' } })
+    expect(r.code).toBe(200)
+    expect(envois).toHaveLength(1)
+  })
+
   it('sans clé Resend ou si Resend refuse : 503, la page propose l’adresse de Marie', async () => {
     expect((await appeler(contact, { body: demande })).code).toBe(503)
     process.env.RESEND_API_KEY = 'cle-test'

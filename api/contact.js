@@ -13,6 +13,12 @@ const texte = (v) => (typeof v === 'string' ? v.trim() : '')
 const html = (v) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const emailValide = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)
 
+// Arnaques reçues par le formulaire (8 décembre 2026) : un lien vers un faux site de partage de fichiers. Une vraie demande n'a
+// pas de lien : tout message avec un lien (http, www., ou un nom de site comme « drshare.online/… ») n'est pas envoyé.
+// Une adresse e-mail (lea@exemple.fr) n'est pas un lien.
+const LIEN = /https?:\/\/|www\.|(^|[\s(<"'])[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}\/\S/i
+export const contientLien = (d) => ['nom', 'entreprise', 'message', 'formule', 'telephone'].some((k) => LIEN.test(d[k] ?? ''))
+
 export function lireDemande(corps) {
   const c = corps && typeof corps === 'object' ? corps : {}
   const d = Object.fromEntries(Object.keys(LIMITES).map((k) => [k, texte(c[k])]))
@@ -100,6 +106,7 @@ export default async function handler(req, res) {
   if (texte(corps.site)) return res.status(200).json({ ok: true }) // robot : rien n'est envoyé
   const d = lireDemande(corps)
   if (!d) return res.status(400).json({ code: 'champs' })
+  if (contientLien(d)) return res.status(200).json({ ok: true }) // arnaque : rien n'est envoyé, le robot croit que c'est parti
   const cle = texte(process.env.RESEND_API_KEY)
   if (!cle) return res.status(503).json({ code: 'envoi' })
   try {
