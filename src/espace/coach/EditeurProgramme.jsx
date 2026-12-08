@@ -202,12 +202,12 @@ export default function EditeurProgramme() {
   useGardeSortie(modifie, (continuer) => demander({ ...QUITTER, action: continuer }))
   const estVerrou = (id) => verrous === null || verrous.has(id)
 
-  // « Nouveau programme » : plus de formulaire. Un brouillon (4 semaines de 3 séances, à partir du lundi suivant) s'ouvre aussitôt dans la grille ;
+  // « Nouveau programme » : plus de formulaire. Un brouillon (4 semaines vides, à partir du lundi suivant ; plus de séances vides, 8 décembre 2026) s'ouvre aussitôt dans la grille ;
   // le nom, la durée et la date se changent là, sans repasser par un écran de réglages.
   const creationLancee = useRef(false)
   async function creerDirect() {
     try {
-      await creer({ id: nouvelIdProgramme(), nom: 'Nouveau programme', semaines: 4, parSemaine: 3, debut: ajoutJours(lundiDe(aujourdhuiIso()), 7) })
+      await creer({ id: nouvelIdProgramme(), nom: 'Nouveau programme', semaines: 4, parSemaine: 0, debut: ajoutJours(lundiDe(aujourdhuiIso()), 7) })
     } catch (e) { setErreur(e.message) }
   }
   useEffect(() => {

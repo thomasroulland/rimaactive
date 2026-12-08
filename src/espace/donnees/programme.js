@@ -15,7 +15,8 @@ function seanceVide() {
 }
 
 export function nouveauProgramme({ client, nom, debut, semaines, parSemaine }) {
-  const nb = Math.min(Math.max(Number(parSemaine) || 1, 1), 7)
+  // 0 : semaines vides, remplies avec les séances types ou « + Séance » (Marie, 8 décembre 2026)
+  const nb = Number(parSemaine) === 0 ? 0 : Math.min(Math.max(Number(parSemaine) || 1, 1), 7)
   return {
     client, nom, debut, parSemaine, statut: 'brouillon',
     semaines: Array.from({ length: semaines }, () => ({

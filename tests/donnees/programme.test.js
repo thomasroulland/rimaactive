@@ -27,6 +27,11 @@ describe('nouveauProgramme', () => {
     expect(j(2)).toHaveLength(2)
     expect(j(7)).toHaveLength(7)
   })
+  it('« Nouveau programme » : semaines vides, sans séance (Marie, 8 décembre 2026)', () => {
+    const p = nouveauProgramme({ client: 'u', nom: 'n', debut: '2026-11-16', semaines: 4, parSemaine: 0 })
+    expect(p.semaines).toHaveLength(4)
+    expect(p.semaines.every((w) => w.seances.length === 0)).toBe(true)
+  })
 })
 
 describe('dupliquerSemaine', () => {
