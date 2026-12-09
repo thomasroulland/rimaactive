@@ -58,7 +58,9 @@ export const SECTIONS_MENTIONS = [
           <dd>Vercel Inc.</dd>
           <dt>Adresse</dt>
           <dd>440 N Barranca Ave #4133, Covina, CA 91723, États-Unis</dd>
-          {/* moyen de contact de l'hébergeur (3 décembre 2026) : Vercel ne publie pas de téléphone, son contact officiel est privacy@vercel.com */}
+          {/* téléphone de l'hébergeur demandé par la loi (Marie, 9 décembre 2026) : numéro de Vercel inscrit au registre Privacy Shield */}
+          <dt>Téléphone</dt>
+          <dd><a href="tel:+15592887060">+1 559 288 7060</a></dd>
           <dt>Contact</dt>
           <dd><a href="mailto:privacy@vercel.com">privacy@vercel.com</a></dd>
           <dt>Site</dt>
