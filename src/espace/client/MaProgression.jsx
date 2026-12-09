@@ -55,15 +55,16 @@ function Regularite({ programme, faites }) {
   return (
     <ul className="ec-regul">
       {(programme.semaines ?? []).map((sem, i) => {
-        const { prevues, faites: nf } = comptes[i]
+        const { faites: nf } = comptes[i]
         const seancesSem = seancesComptees(sem)
         return (
           <li key={sem.id ?? i} className="ec-regul__ligne">
             <span className="ec-regul__semaine">Semaine {i + 1}</span>
-            <span className="ec-regul__cases" role="img" aria-label={`Semaine ${i + 1} : ${nf} séances faites sur ${prevues}`}>
-              {seancesSem.map((s) => <span key={s.id} className={`ec-case-regul${faites.has(s.id) ? ' cochee' : ''}`} />)}
+            {/* seulement les séances faites, sans cases vides ni « sur 3 » : pas culpabilisant (Marie, 9 décembre 2026) */}
+            <span className="ec-regul__cases" role="img" aria-label={`Semaine ${i + 1} : ${nf} séance${nf > 1 ? 's' : ''} faite${nf > 1 ? 's' : ''}`}>
+              {seancesSem.filter((s) => faites.has(s.id)).map((s) => <span key={s.id} className="ec-case-regul cochee" />)}
             </span>
-            <span className="ec-petit ec-regul__txt">{nf} séance{nf > 1 ? 's' : ''} sur {prevues} faite{nf > 1 ? 's' : ''}</span>
+            <span className="ec-petit ec-regul__txt">{nf > 0 ? `${nf} séance${nf > 1 ? 's' : ''} faite${nf > 1 ? 's' : ''}` : '–'}</span>
           </li>
         )
       })}

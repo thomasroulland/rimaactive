@@ -1,5 +1,6 @@
 // « Bilan du bloc » (maquette A validée par Marie, 8 décembre 2026) : tout ce que la personne a fait sur un programme,
 // exercice par exercice et semaine par semaine, pour analyser le bloc et préparer le suivant.
+import { Fragment } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useCoache } from './EnteteCoache.jsx'
 import { bilanBloc, rpeNombre } from '../donnees/bilanBloc.js'
@@ -21,7 +22,7 @@ function Case({ c, passee }) {
       {c.fait.map((f, i) => (
         <span key={i}>{i > 0 && '-'}<span className={f.manque ? 'bb-manque' : ''}>{f.texte}{f.charge && ` × ${f.charge}`}</span></span>
       ))}
-      {c.chargeCommune && <> · <span className={c.chargeMoins ? 'bb-manque' : ''}>{c.chargeCommune}</span></>}
+      {c.chargeCommune && <> · <span className={c.chargeMoins ? 'bb-manque' : ''}>{c.chargeCommune} kg</span></>}
       {c.seriesManquees > 0 && <span className="bb-manque"> ({c.seriesManquees} série{c.seriesManquees > 1 ? 's' : ''} en moins)</span>}
     </b>
   )
@@ -52,13 +53,12 @@ export default function BilanBloc() {
       </div>
 
       <div className="bb-resume">
-        <div className="bb-chiffre"><p>Séances faites</p><b>{r.faites} <small>sur {r.prevues}</small></b></div>
-        <div className="bb-chiffre"><p>RPE moyen</p><b>{r.rpeMoyen !== null ? fr(r.rpeMoyen) : '–'}</b>
-          {r.rpeVise && <small>Visé : {r.rpeVise[0] === r.rpeVise[1] ? fr(r.rpeVise[0]) : `${fr(r.rpeVise[0])} → ${fr(r.rpeVise[1])}`}</small>}</div>
+        {/* le nombre seulement, jamais « sur 9 » ; pas de RPE visé (Marie, 9 décembre 2026) */}
+        <div className="bb-chiffre"><p>Séances faites</p><b>{r.faites}</b></div>
+        <div className="bb-chiffre"><p>RPE moyen</p><b>{r.rpeMoyen !== null ? fr(r.rpeMoyen) : '–'}</b></div>
         <div className="bb-chiffre"><p>Tonnage total</p><b>{r.tonnage > 0 ? tonnes(r.tonnage) : '–'}</b>
           {r.evolution && <small><span className={r.evolution.pourcent >= 0 ? 'bb-haut' : 'bb-bas'}>{r.evolution.pourcent >= 0 ? '▲' : '▼'} {Math.abs(r.evolution.pourcent)} %</span> de la semaine {r.evolution.de} à la semaine {r.evolution.a}</small>}</div>
-        <div className="bb-chiffre"><p>Records battus</p><b className={r.records.length ? 'bb-verm' : ''}>{r.records.length}</b>
-          {r.records.length > 0 && <small>{r.records.join(', ')}</small>}</div>
+        <div className="bb-chiffre"><p>Records battus</p><b className={r.records.length ? 'bb-verm' : ''}>{r.records.length}</b></div>
       </div>
 
       {r.faites === 0 && <p className="espace-aide">{client.prenom || 'Votre coaché'} n’a pas encore terminé de séance de ce programme.</p>}
@@ -69,10 +69,17 @@ export default function BilanBloc() {
             <tr><th scope="col" className="bb-col-exo">Exercice</th><th scope="col" className="bb-col-lab" aria-label="Ligne" />
               {sem.map((i) => <th key={i} scope="col">Semaine {i + 1}</th>)}<th scope="col">Bilan</th></tr>
           </thead>
-          {b.lignes.map((l) => {
-            const rangs = l.autre ? ['Prévu', 'Fait', 'RPE'] : ['Prévu', 'Fait', 'RPE', 'Tonnage']
+          {b.lignes.map((l, li) => {
+            // plus de ligne « Prévu » ni de RPE visé : ce qui a été fait et le RPE ressenti (Marie, 9 décembre 2026)
+            const rangs = l.autre ? ['Fait', 'RPE'] : ['Fait', 'RPE', 'Tonnage']
+            const titreSeance = b.seances[l.seance - 1]?.titre
+            const nouvelleSeance = li === 0 || b.lignes[li - 1].seance !== l.seance
             return (
-              <tbody key={l.cle} className="bb-groupe">
+              <Fragment key={l.cle}>
+              {nouvelleSeance && (
+                <tbody className="bb-seance"><tr><th scope="colgroup" colSpan={n + 3}>{titreSeance && /^séance\b/i.test(titreSeance) ? titreSeance : `Séance ${l.seance}${titreSeance ? ` · ${titreSeance}` : ''}`}</th></tr></tbody>
+              )}
+              <tbody className="bb-groupe">
                 {rangs.map((rang, k) => (
                   <tr key={rang}>
                     {k === 0 && <th scope="rowgroup" rowSpan={rangs.length} className="bb-col-exo"><span className="bb-exo">{l.nom}</span>{l.sousTitre && <small>{l.sousTitre}</small>}</th>}
@@ -84,9 +91,8 @@ export default function BilanBloc() {
                         <td key={i} className="bb-c">
                           {cases.map((c, j) => (
                             <div key={j} className="bb-occ">
-                              {rang === 'Prévu' && <span className="bb-prevu">{c.prevu || '–'}</span>}
                               {rang === 'Fait' && <Case c={c} passee={passee(i)} />}
-                              {rang === 'RPE' && (c.rpe ? <><span className={classeRpe(c.rpe)}>{fr(c.rpe)}</span>{c.rpeVise && <small className="bb-vise">visé {fr(c.rpeVise)}</small>}</> : <span className="bb-vide">–</span>)}
+                              {rang === 'RPE' && (c.rpe ? <span className={classeRpe(c.rpe)}>{fr(c.rpe)}</span> : <span className="bb-vide">–</span>)}
                               {rang === 'Tonnage' && <span className="bb-ton">{c.tonnage > 0 ? `${frNombre(Math.round(c.tonnage))} kg` : '–'}</span>}
                             </div>
                           ))}
@@ -102,6 +108,7 @@ export default function BilanBloc() {
                   </tr>
                 ))}
               </tbody>
+              </Fragment>
             )
           })}
         </table>

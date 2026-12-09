@@ -12,7 +12,7 @@ export default function CarteChiffres({ cles, ctx, etiquette }) {
       {grand.valeur === '—'
         ? <p className="ec-prog-noire__sous ec-prog-noire__attente">{grand.libelle}</p>
         : <>
-          <p className="ec-prog-noire__grand">{grand.valeur}{grand.unite && <small>{grand.cle === 'seances' ? `${grand.unite} séances` : grand.unite}</small>}</p>
+          <p className="ec-prog-noire__grand">{grand.valeur}{grand.cle === 'seances' ? <small> {grand.libelle}</small> : grand.unite && <small>{grand.unite}</small>}</p>
           {grand.cle !== 'seances' && <p className="ec-prog-noire__sous">{grand.libelle}</p>}
         </>}
       {grand.barre !== undefined && <span className="ec-prog-noire__barre" aria-hidden="true"><span style={{ width: `${Math.round(grand.barre * 100)}%` }} /></span>}

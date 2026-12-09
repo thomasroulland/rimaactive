@@ -44,7 +44,8 @@ export function valeurChiffre(cle, { programme, programmes, faites, seances, mes
   if (cle === 'seances') {
     const av = programme ? avancement(programme, faites ?? new Set()) : null
     if (!av) return { valeur: String(terminees.length), unite: '', libelle: terminees.length > 1 ? 'séances faites' : 'séance faite' }
-    return { valeur: String(av.faites), unite: `/ ${av.prevues}`, libelle: av.faites > 1 ? 'séances faites' : 'séance faite', barre: av.prevues ? av.faites / av.prevues : 0 }
+    // seulement le nombre de séances faites, jamais « sur 9 » : pas culpabilisant (Marie, 9 décembre 2026)
+    return { valeur: String(av.faites), unite: '', libelle: av.faites > 1 ? 'séances faites' : 'séance faite' }
   }
   if (cle === 'progres') {
     const p = meilleurProgres(programmes, seances)

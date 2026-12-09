@@ -22,7 +22,8 @@ describe('chiffres de « Ma progression »', () => {
     expect(chiffresChoisis({ chiffresProgression: ['poids', 'progres:squat', 'effort'] })).toEqual(['poids', 'progres:squat', 'effort'])
   })
   it('calcule chaque chiffre', () => {
-    expect(valeurChiffre('seances', ctx)).toMatchObject({ valeur: '2', unite: '/ 3', barre: 2 / 3 })
+    expect(valeurChiffre('seances', ctx)).toMatchObject({ valeur: '2', unite: '', libelle: 'séances faites' })
+    expect(valeurChiffre('seances', ctx)).not.toHaveProperty('barre')
     expect(valeurChiffre('progres:squat', ctx)).toMatchObject({ valeur: '+7,5', unite: 'kg', libelle: 'au squat' })
     expect(valeurChiffre('poids', ctx)).toMatchObject({ valeur: '−1,5', unite: 'kg' })
     expect(valeurChiffre('taille', ctx)).toMatchObject({ valeur: '−3', unite: 'cm', libelle: 'de tour de taille' })

@@ -53,3 +53,22 @@ describe('bilanBloc', () => {
     expect(v.resume.rpeMoyen).toBe(null)
   })
 })
+
+describe('bilanBloc : exercices classés par séance (9 décembre 2026)', () => {
+  const sea = (id, titre, els) => ({ id, titre, type: 'force', blocs: [{ id: `${id}-A`, lettre: 'A', format: 'series', elements: els }] })
+  const p = {
+    id: 'p2',
+    semaines: [
+      { seances: [sea('a1', 'A - Upper', [el('x1', 'tirage', 'Tirage', '8', '35')]), sea('b1', 'B - Lower', [el('x2', 'squat', 'Squat', '8', '60'), el('x3', 'tirage', 'Tirage', '8', '30')])] },
+      { seances: [sea('a2', 'A - Upper', [el('y0', 'dc', 'Développé', '8', '20'), el('y1', 'tirage', 'Tirage', '8', '37,5')]), sea('b2', 'B - Lower', [el('y2', 'squat', 'Squat', '8', '62,5')])] },
+    ],
+  }
+  const b = bilanBloc(p, [])
+  it('séance 1 d’abord, puis séance 2 ; le même exercice dans deux séances a deux lignes', () => {
+    expect(b.lignes.map((l) => `${l.seance} ${l.nom}`)).toEqual(['1 Tirage', '1 Développé', '2 Squat', '2 Tirage'])
+    expect(b.seances).toEqual([{ numero: 1, titre: 'A - Upper' }, { numero: 2, titre: 'B - Lower' }])
+  })
+  it('sous le nom : le matériel seulement', () => {
+    expect(b.lignes[0].sousTitre).toBe('Barre')
+  })
+})

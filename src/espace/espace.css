@@ -2688,6 +2688,10 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .bb-tableau thead th.bb-col-exo { text-align: left; }
 .bb-tableau td, .bb-tableau tbody th { padding: 8px 10px; border-top: 1px solid #eeebe5; font: 600 14px/1.25 var(--font-sans); vertical-align: middle; }
 .bb-groupe tr:first-child > * { border-top: 2px solid var(--encre, #161514); }
+/* titre de séance : les exercices sont classés séance par séance (Marie, 9 décembre 2026) */
+.bb-seance th { padding: 22px 10px 8px !important; border-top: 0 !important; text-align: left; font: 800 12px/1 var(--font-sans) !important;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--vermillon, #FF4A1C); background: #fff; }
+.bb-seance:first-of-type th { padding-top: 8px !important; }
 .bb-col-exo { width: 210px; text-align: left; background: #fff; }
 .bb-tableau tbody th.bb-col-exo { font-weight: 600; }
 .bb-exo { display: block; font: 800 16px/1.2 var(--font-sans); }
@@ -2695,13 +2699,11 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .bb-col-lab { width: 72px; font: 700 12px/1 var(--font-sans) !important; color: var(--gris-chaud, #57534E); }
 .bb-c { text-align: center; }
 .bb-occ + .bb-occ { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e4e0d7; }
-.bb-prevu { color: var(--gris-chaud, #57534E); }
 .bb-vide { color: #a8a29a; }
 .bb-ton { color: var(--gris-chaud, #57534E); }
 .bb-rpe { display: inline-block; min-width: 32px; padding: 4px 8px; border-radius: 8px; background: #f4f3ef; font: 800 13px/1 var(--font-sans); }
 .bb-rpe--5 { background: #f4dd6e; } .bb-rpe--6 { background: #f3c66e; } .bb-rpe--7 { background: #f2b25e; } .bb-rpe--8 { background: #ee9a4e; }
 .bb-rpe--9 { background: #e8665a; color: #fff; } .bb-rpe--10 { background: #c9473b; color: #fff; }
-.bb-vise { display: block; margin-top: 3px; font: 600 11.5px/1 var(--font-sans); color: var(--gris-chaud, #57534E); }
 .bb-bilan b { display: block; font: 800 13.5px/1.2 var(--font-sans); }
 .bb-bilan small { display: block; margin-top: 3px; font: 600 12px/1.2 var(--font-sans); color: var(--gris-chaud, #57534E); }
 .bb-coms__titre { margin: 4px 0 8px; font: 800 18px/1.2 var(--font-sans); }

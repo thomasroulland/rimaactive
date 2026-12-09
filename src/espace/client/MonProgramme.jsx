@@ -159,13 +159,13 @@ function Semaines({ bloc, nb, faites, seances }) {
 }
 
 function Bilan({ bloc, numero, faites }) {
-  const { faites: nb, prevues } = avancement(bloc.programme, faites)
+  const { faites: nb } = avancement(bloc.programme, faites)
   return (
     <section className="ec-bilan" aria-label="Bilan du bloc">
       <p className="ec-surtitre">Bloc {numero} · terminé</p>
       {bloc.programme.nom && <h2 className="ec-bilan__titre">{bloc.programme.nom}</h2>}
       <p className="ec-texte">Du {dateLongue(bloc.debut).toLowerCase()} au {dateLongue(bloc.fin).toLowerCase()}</p>
-      <p className="ec-texte"><strong>{nb} {nb > 1 ? 'séances faites' : 'séance faite'} sur {prevues}</strong></p>
+      <p className="ec-texte"><strong>{nb} {nb > 1 ? 'séances faites' : 'séance faite'}</strong></p>
       <p className="ec-petit">Le détail de vos séances faites est dans votre tableau de bord, partie « Ma progression ».</p>
     </section>
   )

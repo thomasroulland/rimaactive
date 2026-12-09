@@ -39,7 +39,7 @@ function caseSeries(el, lignes, rpeSemaine) {
   }
 }
 
-// { nbSemaines, resume, lignes, commentaires } — voir le plan du 8 décembre 2026
+// { nbSemaines, resume, lignes (triées par séance : ligne.seance = 1, 2…), seances [{ numero, titre }], commentaires } — voir le plan du 8 décembre 2026
 export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
   const semaines = programme?.semaines ?? []
   const terminees = (seancesFaites ?? []).filter((sf) => sf.programme === programme?.id && sf.statut === 'terminée')
@@ -47,42 +47,46 @@ export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
   const lignes = new Map() // clé → ligne
   const commentaires = []
   let prevues = 0; let tonnageTotal = 0; const tonnageSem = []; const efforts = []
-  const ligne = (cle, nom, sousTitre) => {
-    if (!lignes.has(cle)) lignes.set(cle, { cle, nom, sousTitre, semaines: semaines.map(() => []) })
-    return lignes.get(cle)
+  // une ligne par exercice et par séance (1re séance de la semaine, 2e…), dans l'ordre des séances (Marie, 9 décembre 2026)
+  const ligne = (rang, ordre, cle, nom, sousTitre) => {
+    const k = `${rang}|${cle}`
+    if (!lignes.has(k)) lignes.set(k, { cle: k, seance: rang + 1, ordre, nom, sousTitre, semaines: semaines.map(() => []) })
+    return lignes.get(k)
   }
+  const titresSeances = []
 
   semaines.forEach((sem, w) => {
     let tonSem = 0
-    const comptees = new Set(seancesComptees(sem).map((s) => s.id))
-    prevues += comptees.size
-    for (const seance of sem.seances ?? []) {
-      if (!comptees.has(seance.id)) continue
+    const comptees = seancesComptees(sem)
+    prevues += comptees.length
+    comptees.forEach((seance, rang) => {
+      if (!titresSeances[rang]) titresSeances[rang] = String(seance.titre ?? '').trim()
       const sf = faiteDe.get(seance.id)
       if (sf && Number.isFinite(sf.effort)) efforts.push(sf.effort)
       if (sf && rempli(sf.commentaire)) commentaires.push({ semaine: w + 1, quoi: `${seance.titre || 'Séance'} · fin de séance`, texte: String(sf.commentaire).trim() })
       const cmp = sf ? new Map(comparerSeance(seance, sf).lignes.map((l) => [l.cle, l])) : new Map()
-      for (const bloc of seance.blocs ?? []) {
+      ;(seance.blocs ?? []).forEach((bloc, nb) => {
         if (estEnSeries(bloc.format)) {
-          for (const el of bloc.elements ?? []) {
-            if (!rempli(el.nom) && !el.exoId) continue
-            const l = ligne(el.exoId || `nom:${String(el.nom).trim().toLowerCase()}`, el.nom || 'Exercice', [el.materiel && el.materiel !== 'À préciser' ? el.materiel : '', rempli(el.series) ? `${el.series} séries` : ''].filter(Boolean).join(' · '))
+          ;(bloc.elements ?? []).forEach((el, ne) => {
+            if (!rempli(el.nom) && !el.exoId) return
+            // sous le nom : le matériel seulement, les séries sont dans les semaines (Marie, 9 décembre 2026)
+            const l = ligne(rang, nb * 100 + ne, el.exoId || `nom:${String(el.nom).trim().toLowerCase()}`, el.nom || 'Exercice', el.materiel && el.materiel !== 'À préciser' ? el.materiel : '')
             const c = sf ? caseSeries(el, sf.series?.[el.id], sem.rpe) : { prevu: lignesExercice(el, true).prescription.replace(' · charge libre', ''), fait: null, rpe: '', rpeVise: String(el.rpe ?? '').trim() || String(sem.rpe ?? '').trim(), tonnage: 0, charge: NaN }
             l.semaines[w].push(c)
             tonSem += c.tonnage
             const note = String(sf?.notes?.[el.id] ?? '').trim()
             if (note) commentaires.push({ semaine: w + 1, quoi: el.nom, texte: note })
-          }
+          })
         } else {
           const r = cmp.get(bloc.id)
-          const l = ligne(`bloc:${bloc.format}:${(bloc.elements ?? []).map((e) => e.exoId || e.nom).join('+')}`, resumeFormat(bloc), (bloc.elements ?? []).map((e) => e.nom).filter(Boolean).join(', '))
+          const l = ligne(rang, nb * 100, `bloc:${bloc.format}:${(bloc.elements ?? []).map((e) => e.exoId || e.nom).join('+')}`, resumeFormat(bloc), (bloc.elements ?? []).map((e) => e.nom).filter(Boolean).join(', '))
           l.autre = true
           l.semaines[w].push({ prevu: resumeFormat(bloc), autre: true, fait: sf ? (r?.fait || '') : null, manque: r?.statut === 'moins', pasFaite: sf ? (!r || r.statut === 'pas-fait') : false, rpe: String(sf?.blocs?.[bloc.id]?.rpe ?? '').trim(), rpeVise: String(sem.rpe ?? '').trim(), tonnage: 0, charge: NaN })
           const note = String(sf?.blocs?.[bloc.id]?.note ?? sf?.notes?.[bloc.id] ?? '').trim()
           if (note) commentaires.push({ semaine: w + 1, quoi: resumeFormat(bloc), texte: note })
         }
-      }
-    }
+      })
+    })
     tonnageSem.push(arrondi(tonSem)); tonnageTotal += tonSem
   })
 
@@ -117,7 +121,8 @@ export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
       evolution,
       records: [...recs].sort((a, b) => a.localeCompare(b, 'fr')),
     },
-    lignes: [...lignes.values()],
+    lignes: [...lignes.values()].sort((a, b) => a.seance - b.seance || a.ordre - b.ordre),
+    seances: Array.from(titresSeances, (t, i) => ({ numero: i + 1, titre: t || '' })),
     commentaires: commentaires.sort((a, b) => b.semaine - a.semaine),
   }
 }
