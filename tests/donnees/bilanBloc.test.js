@@ -27,7 +27,9 @@ describe('bilanBloc', () => {
     expect(squat.semaines[0][0].fait[2].manque).toBe(true)
     expect(squat.semaines[0][0].chargeCommune).toBe('60')
     expect(squat.semaines[0][0].tonnage).toBe(1380)
-    expect(squat.bilan).toEqual({ charge: 2.5, rpe: ['7', '8'] })
+    expect(squat.bilan).toEqual({ charge: 2.5, rpe: ['7', '8'], tonnage: [1380, 1500] })
+    expect(squat.semaines[0][0].volume).toBe('23 rép.')
+    expect(squat.semaines[0][0].chargesTexte).toBe('60 kg')
   })
   it('séance en cours ignorée, exercice absent : case vide', () => {
     const squat = b.lignes.find((l) => l.nom === 'Back squat')
@@ -45,7 +47,9 @@ describe('bilanBloc', () => {
     expect(b.resume.rpeMoyen).toBe(7.5)
     expect(b.resume.rpeVise).toEqual(['7', '8'])
     expect(b.resume.evolution).toEqual({ pourcent: -11, de: 1, a: 2 })
-    expect(b.commentaires.map((c) => c.texte)).toEqual(['Bien', 'Le dos a tiré'])
+    // ordre du programme : les notes des exercices, puis le commentaire de fin de la même séance
+    expect(b.commentaires.map((c) => c.texte)).toEqual(['Le dos a tiré', 'Bien'])
+    expect(b.commentaires.map((c) => c.seance)).toEqual([1, 1])
   })
   it('record : la ligne de l’exercice est marquée', () => {
     expect(b.lignes.filter((l) => l.record).map((l) => l.nom)).toEqual(b.resume.records)
@@ -73,5 +77,22 @@ describe('bilanBloc : exercices classés par séance (9 décembre 2026)', () => 
   })
   it('sous le nom : le matériel seulement', () => {
     expect(b.lignes[0].sousTitre).toBe('Barre')
+  })
+})
+
+describe('bilanBloc : commentaires dans l’ordre du programme (9 décembre 2026)', () => {
+  it('semaine 1 avant semaine 2, séance 1 avant séance 2', () => {
+    const p = { id: 'p', semaines: [
+      { seances: [seance('a1', [el('x1', 'sq', 'Squat', '8', '50')]), seance('a2', [el('y1', 'dc', 'Développé', '8', '30')])] },
+      { seances: [seance('b1', [el('x2', 'sq', 'Squat', '8', '55')])] },
+    ] }
+    const f = (id, sid, notes) => ({ id, programme: 'p', seance: sid, statut: 'terminée', series: {}, notes })
+    const v = bilanBloc(p, [f('3', 'b1', { x2: 'S2 séance 1' }), f('2', 'a2', { y1: 'S1 séance 2' }), f('1', 'a1', { x1: 'S1 séance 1' })])
+    expect(v.commentaires.map((c) => c.texte)).toEqual(['S1 séance 1', 'S1 séance 2', 'S2 séance 1'])
+  })
+  it('volume d’un exercice en durée', () => {
+    const p = { id: 'p', semaines: [{ seances: [seance('a1', [el('g1', 'pl', 'Planche', '45', '', { mesure: 'duree' })])] }] }
+    const v = bilanBloc(p, [{ id: '1', programme: 'p', seance: 'a1', statut: 'terminée', series: { g1: [{ duree: '45', fait: true }, { duree: '45', fait: true }] } }])
+    expect(v.lignes[0].semaines[0][0].volume).toBe('1 min 30')
   })
 })

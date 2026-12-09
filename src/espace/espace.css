@@ -2718,6 +2718,7 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .bb-rpe--9 { background: #e8665a; color: #fff; } .bb-rpe--10 { background: #c9473b; color: #fff; }
 .bb-bilan b { display: block; font: 800 13.5px/1.2 var(--font-sans); }
 .bb-bilan small { display: block; margin-top: 3px; font: 600 12px/1.2 var(--font-sans); color: var(--gris-chaud, #57534E); }
+.bb-evol { font: 700 13px/1.2 var(--font-sans); color: var(--encre, #161514); white-space: nowrap; }
 .bb-coms__titre { margin: 4px 0 8px; font: 800 18px/1.2 var(--font-sans); }
 .bb-coms ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .bb-coms li { padding: 12px 16px; border-left: 3px solid var(--jaune, #F2C230); border-radius: 6px 14px 14px 6px; background: #fff; font: 600 13.5px/1.4 var(--font-sans); }

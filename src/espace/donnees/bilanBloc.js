@@ -3,13 +3,19 @@
 import { comparerSeance } from './ecarts.js'
 import { seancesComptees } from './calculs.js'
 import { nouveauxRecords } from './records.js'
-import { enDuree, estEnSeries, exercicesDe, fr, lignesExercice, resumeFormat, texteDuree } from './seances.js'
+import { enDistance, enDuree, estEnSeries, exercicesDe, fr, lignesExercice, resumeFormat, texteDuree } from './seances.js'
 
 const rempli = (v) => String(v ?? '').trim() !== ''
 const nombre = (v) => (rempli(v) ? parseFloat(String(v).trim().replace(',', '.')) : NaN)
 const arrondi = (n) => Math.round(n * 10) / 10
 const repsPrevues = (reps) => { const m = /^(\d+)/.exec(String(reps ?? '').trim()); return m ? Number(m[1]) : null }
 // « 7-8 » → 8 (borne haute), « 7 » → 7
+// volume d'un exercice en durée ou distance : « 90 s » → « 1 min 30 », mètres tels quels
+const texteVolumeDuree = (n, el) => {
+  if (enDistance(el)) return `${fr(n)} m`
+  const m = Math.floor(n / 60); const r = Math.round(n % 60)
+  return m ? `${m} min${r ? ` ${r}` : ''}` : `${fr(n)} s`
+}
 const rpeNombre = (v) => Math.max(0, ...String(v ?? '').replace(',', '.').split(/-|–/).map(Number).filter((x) => !Number.isNaN(x)))
 
 // Une occurrence d'un exercice en séries dans une séance faite
@@ -30,8 +36,12 @@ function caseSeries(el, lignes, rpeSemaine) {
   const seriesManquees = n > 0 && faites.length < n ? n - faites.length : 0
   const tonnage = duree ? 0 : faites.reduce((t, l) => { const c = nombre(l.charge); const r = nombre(l.reps); return c > 0 && r > 0 ? t + c * r : t }, 0)
   const chargesOk = charges.filter((c) => c > 0)
+  // volume = toutes les répétitions faites (ou le temps / la distance) ; charges série par série si elles changent (Marie, 9 décembre 2026)
+  const total = faites.reduce((t, l) => { const v = nombre(duree ? (l.duree || l.reps) : l.reps); return v > 0 ? t + v : t }, 0)
+  const volume = total > 0 ? (duree ? texteVolumeDuree(arrondi(total), el) : `${fr(arrondi(total))} rép.`) : ''
+  const chargesTexte = !chargesOk.length ? '' : memeCharge ? `${fr(charges[0])} kg` : `${charges.map((c) => (Number.isNaN(c) ? '–' : fr(c))).join('-')} kg`
   return {
-    prevu, fait, seriesManquees,
+    prevu, fait, seriesManquees, volume, chargesTexte,
     chargeCommune: memeCharge && charges[0] > 0 ? fr(charges[0]) : '',
     chargeMoins: memeCharge && charges[0] > 0 && nombre(el.charge) > charges[0], // moins lourd que prévu : en vermillon
     rpe: faites.map((l) => String(l.rpe ?? '').trim()).find(Boolean) ?? '',
@@ -63,7 +73,6 @@ export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
       if (!titresSeances[rang]) titresSeances[rang] = String(seance.titre ?? '').trim()
       const sf = faiteDe.get(seance.id)
       if (sf && Number.isFinite(sf.effort)) efforts.push(sf.effort)
-      if (sf && rempli(sf.commentaire)) commentaires.push({ semaine: w + 1, quoi: `${seance.titre || 'Séance'} · fin de séance`, texte: String(sf.commentaire).trim() })
       const cmp = sf ? new Map(comparerSeance(seance, sf).lignes.map((l) => [l.cle, l])) : new Map()
       ;(seance.blocs ?? []).forEach((bloc, nb) => {
         if (estEnSeries(bloc.format)) {
@@ -75,7 +84,7 @@ export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
             l.semaines[w].push(c)
             tonSem += c.tonnage
             const note = String(sf?.notes?.[el.id] ?? '').trim()
-            if (note) commentaires.push({ semaine: w + 1, quoi: el.nom, texte: note })
+            if (note) commentaires.push({ semaine: w + 1, seance: rang + 1, quoi: el.nom, texte: note })
           })
         } else {
           const r = cmp.get(bloc.id)
@@ -83,9 +92,10 @@ export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
           l.autre = true
           l.semaines[w].push({ prevu: resumeFormat(bloc), autre: true, fait: sf ? (r?.fait || '') : null, manque: r?.statut === 'moins', pasFaite: sf ? (!r || r.statut === 'pas-fait') : false, rpe: String(sf?.blocs?.[bloc.id]?.rpe ?? '').trim(), rpeVise: String(sem.rpe ?? '').trim(), tonnage: 0, charge: NaN })
           const note = String(sf?.blocs?.[bloc.id]?.note ?? sf?.notes?.[bloc.id] ?? '').trim()
-          if (note) commentaires.push({ semaine: w + 1, quoi: resumeFormat(bloc), texte: note })
+          if (note) commentaires.push({ semaine: w + 1, seance: rang + 1, quoi: resumeFormat(bloc), texte: note })
         }
       })
+      if (sf && rempli(sf.commentaire)) commentaires.push({ semaine: w + 1, seance: rang + 1, quoi: 'fin de séance', texte: String(sf.commentaire).trim() })
     })
     tonnageSem.push(arrondi(tonSem)); tonnageTotal += tonSem
   })
@@ -97,7 +107,12 @@ export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
     const ch = (cases) => Math.max(...cases.map((c) => c.charge).filter((x) => x > 0), -Infinity)
     const delta = premiere && derniere && faites.length > 1 && ch(premiere) > 0 && ch(derniere) > 0 ? arrondi(ch(derniere) - ch(premiere)) : null
     const rp = (cases) => cases.map((c) => c.rpe).find(Boolean) ?? ''
-    l.bilan = { charge: delta, rpe: premiere && derniere && faites.length > 1 && rp(premiere) && rp(derniere) ? [rp(premiere), rp(derniere)] : null }
+    const ton = (cases) => cases.reduce((t, c) => t + (c.tonnage || 0), 0)
+    l.bilan = {
+      charge: delta,
+      rpe: premiere && derniere && faites.length > 1 && rp(premiere) && rp(derniere) ? [rp(premiere), rp(derniere)] : null,
+      tonnage: premiere && derniere && faites.length > 1 && ton(premiere) > 0 && ton(derniere) > 0 ? [arrondi(ton(premiere)), arrondi(ton(derniere))] : null,
+    }
   }
 
   // records battus pendant le bloc (par rapport à tout ce qui a été fait avant)
@@ -125,7 +140,8 @@ export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
     },
     lignes: [...lignes.values()].sort((a, b) => a.seance - b.seance || a.ordre - b.ordre),
     seances: Array.from(titresSeances, (t, i) => ({ numero: i + 1, titre: t || '' })),
-    commentaires: commentaires.sort((a, b) => b.semaine - a.semaine),
+    // dans l'ordre du programme : semaine 1 séance 1, séance 2… puis semaine 2 (Marie, 9 décembre 2026)
+    commentaires: commentaires.sort((a, b) => a.semaine - b.semaine || a.seance - b.seance),
   }
 }
 

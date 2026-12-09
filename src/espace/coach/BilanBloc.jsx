@@ -13,20 +13,32 @@ const dateCourte = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('fr-F
 const classeRpe = (v) => { const n = Math.round(rpeNombre(v)); return n ? `bb-rpe bb-rpe--${Math.min(10, n)}` : 'bb-rpe' }
 const tonnes = (kg) => (kg >= 10000 ? `${fr(Math.round(kg / 100) / 10)} t` : `${frNombre(kg)} kg`)
 
-function Case({ c, passee }) {
+function Case({ c, passee, rang }) {
   // séance pas faite : « non faite » une fois sa semaine passée, sinon « pas encore faite »
   if (c.fait === null) return passee ? <span className="bb-manque">non faite</span> : <span className="bb-vide">pas encore faite</span>
   if (c.pasFaite) return <span className="bb-manque">non faite</span>
   if (c.autre) return <b className={c.manque ? 'bb-manque' : ''}>{c.fait}</b>
+  if (rang === 'Volume') return c.volume ? <span className="bb-ton">{c.volume}</span> : <span className="bb-vide">–</span>
+  if (rang === 'Charge') return c.chargesTexte ? <b className={c.chargeMoins ? 'bb-manque' : ''}>{c.chargesTexte}</b> : <span className="bb-vide">–</span>
   return (
     <b>
       {c.fait.map((f, i) => (
-        <span key={i}>{i > 0 && '-'}<span className={f.manque ? 'bb-manque' : ''}>{f.texte}{f.charge && ` × ${f.charge}`}</span></span>
+        <span key={i}>{i > 0 && '-'}<span className={f.manque ? 'bb-manque' : ''}>{f.texte}</span></span>
       ))}
-      {c.chargeCommune && <> · <span className={c.chargeMoins ? 'bb-manque' : ''}>{c.chargeCommune} kg</span></>}
       {c.seriesManquees > 0 && <span className="bb-manque"> ({c.seriesManquees} série{c.seriesManquees > 1 ? 's' : ''} en moins)</span>}
     </b>
   )
+}
+
+// colonne « Bilan » : chaque évolution sur sa ligne, de la première à la dernière semaine faite (Marie, 9 décembre 2026)
+function Evolution({ rang, bilan }) {
+  if (!bilan) return null
+  if (rang === 'Charge' && bilan.charge !== null && bilan.charge !== undefined) {
+    return <b className={bilan.charge > 0 ? 'bb-haut' : bilan.charge < 0 ? 'bb-bas' : ''}>{bilan.charge > 0 ? '▲ +' : bilan.charge < 0 ? '▼ ' : '= '}{fr(bilan.charge)} kg</b>
+  }
+  if (rang === 'RPE' && bilan.rpe) return <span className="bb-evol">{fr(bilan.rpe[0])} → {fr(bilan.rpe[1])}</span>
+  if (rang === 'Tonnage' && bilan.tonnage) return <span className="bb-evol">{frNombre(Math.round(bilan.tonnage[0]))} kg → {frNombre(Math.round(bilan.tonnage[1]))} kg</span>
+  return null
 }
 
 export default function BilanBloc() {
@@ -72,7 +84,8 @@ export default function BilanBloc() {
           </thead>
           {b.lignes.map((l, li) => {
             // plus de ligne « Prévu » ni de RPE visé : ce qui a été fait et le RPE ressenti (Marie, 9 décembre 2026)
-            const rangs = l.autre ? ['Fait', 'RPE'] : ['Fait', 'RPE', 'Tonnage']
+            // pour chaque exercice : répétitions, volume, charge, RPE, tonnage (Marie, 9 décembre 2026)
+            const rangs = l.autre ? ['Fait', 'RPE'] : ['Répétitions', 'Volume', 'Charge', 'RPE', 'Tonnage']
             const titreSeance = b.seances[l.seance - 1]?.titre
             const nouvelleSeance = li === 0 || b.lignes[li - 1].seance !== l.seance
             return (
@@ -92,7 +105,7 @@ export default function BilanBloc() {
                         <td key={i} className="bb-c">
                           {cases.map((c, j) => (
                             <div key={j} className="bb-occ">
-                              {rang === 'Fait' && <Case c={c} passee={passee(i)} />}
+                              {['Fait', 'Répétitions', 'Volume', 'Charge'].includes(rang) && (rang === 'Fait' || rang === 'Répétitions' || (c.fait !== null && !c.pasFaite) ? <Case c={c} passee={passee(i)} rang={rang} /> : <span className="bb-vide">–</span>)}
                               {rang === 'RPE' && (c.rpe ? <span className={classeRpe(c.rpe)}>{fr(c.rpe)}</span> : <span className="bb-vide">–</span>)}
                               {rang === 'Tonnage' && <span className="bb-ton">{c.tonnage > 0 ? `${frNombre(Math.round(c.tonnage))} kg` : '–'}</span>}
                             </div>
@@ -100,12 +113,7 @@ export default function BilanBloc() {
                         </td>
                       )
                     })}
-                    {k === 0 && (
-                      <td rowSpan={rangs.length} className="bb-c bb-bilan">
-                        {l.bilan?.charge !== null && l.bilan?.charge !== undefined && <b className={l.bilan.charge >= 0 ? 'bb-haut' : 'bb-bas'}>{l.bilan.charge >= 0 ? '▲ +' : '▼ '}{fr(l.bilan.charge)} kg</b>}
-                        {l.bilan?.rpe && <small>RPE {fr(l.bilan.rpe[0])} → {fr(l.bilan.rpe[1])}</small>}
-                      </td>
-                    )}
+                    <td className="bb-c bb-bilan"><Evolution rang={rang} bilan={l.bilan} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -118,7 +126,7 @@ export default function BilanBloc() {
       {b.commentaires.length > 0 && (
         <section className="bb-coms" aria-labelledby="bb-coms">
           <h3 id="bb-coms" className="bb-coms__titre">Ses commentaires</h3>
-          <ul>{b.commentaires.map((c, i) => <li key={i}><i>Semaine {c.semaine} · {c.quoi}</i>« {c.texte} »</li>)}</ul>
+          <ul>{b.commentaires.map((c, i) => <li key={i}><i>Semaine {c.semaine} · Séance {c.seance} · {c.quoi}</i>« {c.texte} »</li>)}</ul>
         </section>
       )}
     </div>
