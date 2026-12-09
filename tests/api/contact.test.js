@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import contact, { contenuEmail, lireDemande } from '../../api/contact.js'
+import contact, { captchaValide, contenuEmail, lireDemande } from '../../api/contact.js'
 import { appeler } from './aide.js'
 
 const demande = { offre: 'Individuel', formule: 'Suivi mensuel · Individuel', nom: 'Léa Martin', email: 'lea@example.com', telephone: '06 12 34 56 78', message: 'Bonjour <b>Marie</b>', accord: true }
@@ -11,7 +11,7 @@ function simulerResend(reponse = { ok: true, status: 200 }) {
     return Promise.resolve({ ...reponse, json: async () => ({}) })
   })
 }
-afterEach(() => { vi.restoreAllMocks(); delete process.env.RESEND_API_KEY; delete process.env.CONTACT_DESTINATAIRE })
+afterEach(() => { vi.restoreAllMocks(); delete process.env.RESEND_API_KEY; delete process.env.CONTACT_DESTINATAIRE; delete process.env.TURNSTILE_SECRET_KEY })
 
 describe('formulaire de contact (Resend)', () => {
   it('envoie un e-mail à Marie, « Répondre » écrit à la personne, le message est échappé', async () => {
@@ -86,5 +86,52 @@ describe('formulaire de contact (Resend)', () => {
     simulerResend()
     await appeler(contact, { body: demande })
     expect(envois[0].corps.to).toEqual(['autre@example.com'])
+  })
+})
+
+describe('captcha Cloudflare Turnstile', () => {
+  function simuler(succes) {
+    const appels = []
+    vi.spyOn(globalThis, 'fetch').mockImplementation((url, options) => {
+      appels.push({ url: String(url), corps: options.body })
+      if (String(url).includes('turnstile')) return Promise.resolve({ ok: true, json: async () => ({ success: succes }) })
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({}) })
+    })
+    return appels
+  }
+
+  it('sans clé secrète : pas de vérification, le formulaire part comme avant', async () => {
+    process.env.RESEND_API_KEY = 'cle-test'
+    const appels = simuler(false)
+    expect((await appeler(contact, { body: demande })).code).toBe(200)
+    expect(appels.some((a) => a.url.includes('turnstile'))).toBe(false)
+  })
+
+  it('avec clé secrète : jeton absent ou refusé → 403, rien n’est envoyé', async () => {
+    process.env.RESEND_API_KEY = 'cle-test'
+    process.env.TURNSTILE_SECRET_KEY = 'secret-test'
+    let appels = simuler(false)
+    expect((await appeler(contact, { body: demande })).code).toBe(403)
+    expect(appels).toHaveLength(0)
+    expect((await appeler(contact, { body: { ...demande, captcha: 'jeton' } })).code).toBe(403)
+    expect(appels.some((a) => a.url.includes('resend'))).toBe(false)
+  })
+
+  it('avec clé secrète : jeton accepté → e-mail envoyé', async () => {
+    process.env.RESEND_API_KEY = 'cle-test'
+    process.env.TURNSTILE_SECRET_KEY = 'secret-test'
+    const appels = simuler(true)
+    expect((await appeler(contact, { body: { ...demande, captcha: 'jeton' } })).code).toBe(200)
+    const verif = appels.find((a) => a.url === 'https://challenges.cloudflare.com/turnstile/v0/siteverify')
+    expect(verif.corps.get('secret')).toBe('secret-test')
+    expect(verif.corps.get('response')).toBe('jeton')
+    expect(appels.some((a) => a.url.includes('resend'))).toBe(true)
+  })
+
+  it('Cloudflare injoignable : refusé', async () => {
+    process.env.TURNSTILE_SECRET_KEY = 'secret-test'
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('réseau'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(await captchaValide('jeton')).toBe(false)
   })
 })

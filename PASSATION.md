@@ -665,4 +665,17 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   console Firebase**, sinon seule la correction du jour après coup est refusée (le choix en fin de séance marche sans).
 - **Formulaire de contact, arnaques** : deux fausses demandes « Entreprises » avec un lien vers un faux site de partage. Tout
   message contenant un lien (http, www., « site.online/… ») n'est plus envoyé ; l'expéditeur voit « envoyé » (`contientLien`,
-  `api/contact.js`). Captcha Cloudflare Turnstile proposé : en attente des clés de Marie (clé du site ; clé secrète dans Vercel).
+  `api/contact.js`), en plus du captcha Cloudflare Turnstile (voir ci-dessous).
+
+## 8 décembre 2026 — Captcha Cloudflare Turnstile sur la page Contact
+
+- `src/components/Turnstile.jsx` : case Cloudflare Turnstile (clé du site `0x4AAAAAAGmi3jv4RhK05Yop`, publique) juste avant
+  « Envoyer » ; le jeton part avec le formulaire (`captcha`). Sans jeton : « Patientez un instant… » ; si Cloudflare ne se charge
+  pas (bloqueur) : message avec l'adresse e-mail de Marie.
+- `api/contact.js` (`captchaValide`) vérifie le jeton auprès de Cloudflare avec **`TURNSTILE_SECRET_KEY`** (variable Vercel,
+  secrète, posée par Thomas) ; refusé → 403. **Sans cette variable, pas de vérification** (le formulaire marche comme avant).
+- Cloudflare ajouté aux prestataires de la politique de confidentialité. Tests : `tests/api/contact.test.js` (4 de plus).
+- En local : `VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA` (clé de test Cloudflare) ; challenges.cloudflare.com est bloqué
+  dans l'environnement de Claude, les captures utilisent un faux Turnstile.
+- Mise en page (demande de Thomas) : la case « Succès ! » reste visible, à gauche de « Envoyer », l'accord au-dessus ; sur
+  ordinateur les 4 formules tiennent sur une ligne, pour que la page Contact ne défile pas.

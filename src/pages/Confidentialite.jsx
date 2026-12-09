@@ -101,6 +101,8 @@ export const SECTIONS_CONFIDENTIALITE = [
             de Google qui peut les traiter hors de l'Union européenne, avec les garanties citées ci-dessous ;</li>
           {/* formulaire de contact et invitations branchés sur Resend (23 novembre 2026) */}
           <li><strong>Resend</strong> (Resend Inc.), aux États-Unis : envoi des e-mails du site (formulaire de contact et invitations à l'espace client) ;</li>
+          {/* captcha du formulaire de contact (8 décembre 2026) */}
+          <li><strong>Cloudflare Turnstile</strong> (Cloudflare Inc.), aux États-Unis : vérification anti-robots du formulaire de contact, sans cookie publicitaire ;</li>
           <li><strong>Microsoft Outlook</strong> (Microsoft Corporation), messagerie e-mail ;</li>
           {/* ajout de Marie (3 décembre 2026) */}
           <li><strong>Meta (Instagram, Facebook) et TikTok</strong> : si vous me contactez par message privé sur ces réseaux, vos messages sont traités par ces plateformes selon leurs propres politiques.</li>

@@ -1,7 +1,7 @@
 // POST /api/contact (sans connexion) : le formulaire « M'écrire » envoie un e-mail à Marie par Resend (23 novembre 2026).
 // Corps : { offre, formule?, nom, email, telephone, entreprise?, message?, accord, site? }
 // - `site` est un champ caché, vide pour une personne : rempli, c'est un robot (on répond « envoyé » sans rien envoyer) ;
-// - 200 { ok: true } envoyé ; 400 { code: 'champs' } champ manquant ou trop long ; 503 { code: 'envoi' } Resend absent ou en échec
+// - 200 { ok: true } envoyé ; 400 { code: 'champs' } champ manquant ou trop long ; 403 { code: 'captcha' } Turnstile refusé ; 503 { code: 'envoi' } Resend absent ou en échec
 //   (la page propose alors d'écrire directement à l'adresse de Marie).
 // « Répondre » dans la messagerie de Marie écrit directement à la personne (reply_to).
 import { CONTACT } from '../src/components/liens.js'
@@ -100,12 +100,32 @@ export function contenuEmail(d, maintenant = new Date()) {
   return { subject: `Demande de contact · ${d.offre} · ${d.nom}`.slice(0, 180), text, html: body }
 }
 
+// Captcha Cloudflare Turnstile (8 décembre 2026) : le jeton `captcha` du formulaire est vérifié auprès de Cloudflare avec
+// la clé secrète TURNSTILE_SECRET_KEY (Vercel). Sans clé secrète, pas de vérification (le formulaire marche comme avant).
+export async function captchaValide(jeton, ip) {
+  const secret = texte(process.env.TURNSTILE_SECRET_KEY)
+  if (!secret) return true
+  if (!jeton || jeton.length > 2048) return false
+  try {
+    const corps = new URLSearchParams({ secret, response: jeton })
+    if (ip) corps.set('remoteip', ip)
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: corps })
+    const d = await r.json()
+    return d?.success === true
+  } catch (e) {
+    console.error('Turnstile : vérification impossible', e?.message)
+    return false
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ code: 'methode' })
   const corps = req.body && typeof req.body === 'object' ? req.body : {}
   if (texte(corps.site)) return res.status(200).json({ ok: true }) // robot : rien n'est envoyé
   const d = lireDemande(corps)
   if (!d) return res.status(400).json({ code: 'champs' })
+  const ip = texte(String(req.headers?.['x-forwarded-for'] ?? '').split(',')[0])
+  if (!(await captchaValide(texte(corps.captcha), ip))) return res.status(403).json({ code: 'captcha' })
   if (contientLien(d)) return res.status(200).json({ ok: true }) // arnaque : rien n'est envoyé, le robot croit que c'est parti
   const cle = texte(process.env.RESEND_API_KEY)
   if (!cle) return res.status(503).json({ code: 'envoi' })

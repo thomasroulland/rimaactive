@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import Turnstile from '../components/Turnstile.jsx'
 import { Link, useSearchParams } from 'react-router-dom'
 import photoMarie from '../assets/portrait-contact.jpg'
 import PresentationContact from '../components/AppelContact.jsx'
@@ -38,6 +39,11 @@ export default function Contact() {
 
   const [envoi, setEnvoi] = useState(false)
   const [erreur, setErreur] = useState('')
+  // captcha Cloudflare Turnstile (8 décembre 2026) : le jeton part avec le formulaire, vérifié par /api/contact
+  const [jeton, setJeton] = useState('')
+  const captcha = useRef(null)
+  const [erreurCaptcha, setErreurCaptcha] = useState(false)
+  const [captchaBloque, setCaptchaBloque] = useState(false)
 
   // Envoi par le site (Resend, 23 novembre 2026) : un e-mail part chez Marie, « Répondre » écrit directement à la personne
   async function envoyer(event) {
@@ -45,6 +51,8 @@ export default function Contact() {
     if (envoi) return
     const f = new FormData(event.currentTarget)
     const champ = (n) => String(f.get(n) ?? '')
+    if (!jeton) { setErreurCaptcha(true); return }
+    setErreurCaptcha(false)
     setErreur('')
     setEnvoi(true)
     try {
@@ -53,12 +61,14 @@ export default function Contact() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           offre, formule, nom: champ('nom'), email: champ('email'), telephone: champ('telephone'), entreprise: champ('entreprise'),
-          message: champ('message'), accord: f.get('accord') === 'on', site: champ('site'),
+          message: champ('message'), accord: f.get('accord') === 'on', site: champ('site'), captcha: jeton,
         }),
       })
+      if (r.status === 403) { captcha.current?.reinitialiser(); setErreurCaptcha(true); setEnvoi(false); return }
       if (!r.ok) throw new Error(String(r.status))
       setEnvoye(true)
     } catch {
+      captcha.current?.reinitialiser()
       setErreur('Le message n’a pas pu partir. Réessayez dans un instant, ou écrivez-moi directement à ')
       setEnvoi(false)
     }
@@ -137,7 +147,8 @@ export default function Contact() {
               </label>
               <textarea id="message" name="message" className="champ" rows="3" placeholder="Vos objectifs, vos disponibilités…" />
             </div>
-            {/* Fin du formulaire : l'accord à gauche, « Envoyer » à droite sur la même ligne (téléphone : l'un sous l'autre) */}
+            {/* Fin du formulaire : l'accord, puis la vérification Cloudflare et « Envoyer » sur la même ligne
+                (8 décembre 2026 : la case « Succès ! » reste visible sans faire défiler la page) */}
             <div className="formulaire__fin pleine">
               <label className="case">
                 <input type="checkbox" name="accord" required />
@@ -146,12 +157,20 @@ export default function Contact() {
                   (<Link to="/mentions-legales#confidentialite">politique de confidentialité</Link>).
                 </span>
               </label>
-              <button type="submit" className="bouton bouton--principal formulaire__envoyer" disabled={envoi}>
-                {envoi ? 'Envoi…' : 'Envoyer'}
-                <svg aria-hidden="true" viewBox="0 0 256 256" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M72 184 184 72M88 72h96v96" />
-                </svg>
-              </button>
+              <div className="formulaire__valider">
+                <div className="formulaire__captcha">
+                  <Turnstile ref={captcha} changer={(j) => { setJeton(j); if (j) { setErreurCaptcha(false); setCaptchaBloque(false) } }} echec={() => setCaptchaBloque(true)} />
+                </div>
+                <button type="submit" className="bouton bouton--principal formulaire__envoyer" disabled={envoi}>
+                  {envoi ? 'Envoi…' : 'Envoyer'}
+                  <svg aria-hidden="true" viewBox="0 0 256 256" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M72 184 184 72M88 72h96v96" />
+                  </svg>
+                </button>
+              </div>
+              {captchaBloque
+                ? <p className="formulaire__erreur" role="alert">La vérification anti-robots ne s’affiche pas. Rechargez la page, ou écrivez-moi directement à <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.</p>
+                : erreurCaptcha && <p className="formulaire__erreur" role="alert">Patientez un instant : la vérification anti-robots n’est pas terminée.</p>}
             </div>
             {erreur && (
               <p className="formulaire__erreur pleine" role="alert">
