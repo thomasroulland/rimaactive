@@ -2695,6 +2695,8 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 .bb-col-exo { width: 210px; text-align: left; background: #fff; }
 .bb-tableau tbody th.bb-col-exo { font-weight: 600; }
 .bb-exo { display: block; font: 800 16px/1.2 var(--font-sans); }
+.bb-coupe { display: inline-flex; vertical-align: -3px; margin-left: 6px; color: var(--vermillon, #FF4A1C); }
+.bb-coupe svg { width: 18px; height: 18px; }
 .bb-col-exo small { display: block; margin-top: 2px; font: 600 12.5px/1.3 var(--font-sans); color: var(--gris-chaud, #57534E); }
 .bb-col-lab { width: 72px; font: 700 12px/1 var(--font-sans) !important; color: var(--gris-chaud, #57534E); }
 .bb-c { text-align: center; }

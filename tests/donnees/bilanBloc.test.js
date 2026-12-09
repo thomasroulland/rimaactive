@@ -47,6 +47,9 @@ describe('bilanBloc', () => {
     expect(b.resume.evolution).toEqual({ pourcent: -11, de: 1, a: 2 })
     expect(b.commentaires.map((c) => c.texte)).toEqual(['Bien', 'Le dos a tiré'])
   })
+  it('record : la ligne de l’exercice est marquée', () => {
+    expect(b.lignes.filter((l) => l.record).map((l) => l.nom)).toEqual(b.resume.records)
+  })
   it('programme sans séance faite', () => {
     const v = bilanBloc(prog, [])
     expect(v.resume.faites).toBe(0)

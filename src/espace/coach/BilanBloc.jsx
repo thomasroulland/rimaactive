@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useCoache } from './EnteteCoache.jsx'
 import { bilanBloc, rpeNombre } from '../donnees/bilanBloc.js'
 import { fr } from '../donnees/seances.js'
+import { Trophee } from '../client/FinDeSeance.jsx'
 import { frNombre } from '../donnees/resume.js'
 import { ajoutJours, aujourdhuiIso } from '../donnees/calculs.js'
 
@@ -82,7 +83,7 @@ export default function BilanBloc() {
               <tbody className="bb-groupe">
                 {rangs.map((rang, k) => (
                   <tr key={rang}>
-                    {k === 0 && <th scope="rowgroup" rowSpan={rangs.length} className="bb-col-exo"><span className="bb-exo">{l.nom}</span>{l.sousTitre && <small>{l.sousTitre}</small>}</th>}
+                    {k === 0 && <th scope="rowgroup" rowSpan={rangs.length} className="bb-col-exo"><span className="bb-exo">{l.nom}{l.record && <span className="bb-coupe" title="Record battu pendant le bloc"><Trophee /><span className="sr-only"> (record battu)</span></span>}</span>{l.sousTitre && <small>{l.sousTitre}</small>}</th>}
                     <td className="bb-col-lab">{rang}</td>
                     {sem.map((i) => {
                       const cases = l.semaines[i]

@@ -104,6 +104,8 @@ export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
   const { exoIdParElement, noms } = exercicesDe([programme])
   const recs = new Set()
   for (const sf of terminees) for (const r of nouveauxRecords(sf, toutes, exoIdParElement, noms)) recs.add(r.nom)
+  // coupe à côté de l'exercice qui a un record (Marie, 9 décembre 2026)
+  for (const l of lignes.values()) l.record = !l.autre && recs.has(l.nom)
 
   const avecTonnage = tonnageSem.map((t, i) => [t, i]).filter(([t]) => t > 0)
   const evolution = avecTonnage.length > 1 && avecTonnage[0][0] > 0
