@@ -67,17 +67,37 @@ export function TableauTours({ bloc, resultat }) {
   )
 }
 
+// Circuits et formats chronométrés (refait le 9 décembre 2026, Marie) : la même disposition que les exercices en séries,
+// « Programmé » à gauche (le format, puis les exercices), « Fait » à droite (tours, charges notées, RPE du bloc, note).
 function LigneAutre({ bloc, ligne, series, resultat }) {
-  // circuits : les charges notées par le coaché, exercice par exercice (Marie, 27 novembre 2026)
-  const charges = (bloc.elements ?? []).map((el) => [el.nom, String(series?.[el.id]?.[0]?.charge ?? '').trim()]).filter(([, c]) => c)
+  const r = resultat ?? {}
+  const els = bloc.elements ?? []
+  const prevuEl = (el) => [String(el.reps ?? '').trim() && (enDuree(el) ? texteDuree(el.reps, el) : `${String(el.reps).trim()} rép.`),
+    String(el.charge ?? '').trim() && `${fr(String(el.charge).trim())} kg`].filter(Boolean).join(' · ')
+  // les charges notées par le coaché, exercice par exercice (Marie, 27 novembre 2026)
+  const charges = els.map((el) => [el.id, el.nom, String(series?.[el.id]?.[0]?.charge ?? '').trim()]).filter(([, , c]) => c)
+  const rpe = String(r.rpe ?? '').trim()
+  const note = String(r.note ?? '').trim()
+  const fait = ligne.statut === 'pas-fait' ? 'Pas fait' : ligne.fait === 'validé' ? 'Fait en entier' : ligne.fait
   return (
-    <li className="sf-ligne">
-      <div className="sf-ligne__principal sf-ligne__principal--autre">
-        <p className="sf-ligne__nom">{ligne.nom}<small>{ligne.prevu}</small></p>
-        <span className="sf-case sf-case--neutre sf-case--large"><b>{ligne.fait || '—'}</b>{ligne.ecart && ligne.statut !== 'prevu' && <small>{ligne.ecart}</small>}</span>
-        <Pastille statut={ligne.statut} />
+    <li className="sf-ligne sf-ligne--circuit">
+      <div className="sf-duo">
+        <div className="sf-duo__case">
+          <p className="sf-duo__lib">Programmé</p>
+          <p className="sf-duo__gros">{resumeFormat(bloc)}</p>
+          {els.length > 0 && (
+            <ul className="sf-circuit">{els.map((el) => <li key={el.id}><b>{el.nom}</b>{prevuEl(el) && <span>{prevuEl(el)}</span>}</li>)}</ul>
+          )}
+        </div>
+        <div className="sf-duo__case sf-duo__case--fait">
+          <p className="sf-duo__lib sf-duo__lib--verdict">Fait <Pastille statut={ligne.statut} /></p>
+          <p className="sf-duo__gros">{fait}</p>
+          {ligne.ecart && ligne.statut === 'moins' && <p className="sf-duo__petit">{ligne.ecart}</p>}
+          {charges.length > 0 && <p className="sf-duo__series sf-circuit__charges">{charges.map(([id, n, c]) => <span key={id} className="sf-serie">{n} · {fr(c)} kg</span>)}</p>}
+          {rpe && <p className="sf-duo__petit"><b>RPE {fr(rpe)}</b></p>}
+        </div>
       </div>
-      {charges.length > 0 && <p className="sf-ligne__charges">{charges.map(([n, c]) => `${n} : ${fr(c)} kg`).join(' · ')}</p>}
+      {note && <p className="sf-detail__note">« {note} »</p>}
       {/* Tours chronométrés : le détail tour par tour (temps des exercices chronométrés, mètres ou répétitions notés) */}
       {bloc.format === 'tours' && <TableauTours bloc={bloc} resultat={resultat} />}
     </li>
@@ -109,7 +129,9 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
         </dl>
         {(sf?.ressenti || sf?.commentaire) && (
           <div className="sf-bilan__mot">
-            <em>{prenom || 'Le coaché'}{sf.ressenti ? ` · « ${sf.ressenti} »` : ''}</em>
+            {/* le ressenti en clair, pas seulement dans la petite ligne (sinon la case jaune paraît vide) */}
+            <em>{prenom || 'Le coaché'}</em>
+            {sf.ressenti && <p className="sf-bilan__ressenti">Ressenti : {sf.ressenti}</p>}
             {sf.commentaire && <p>« {sf.commentaire} »</p>}
           </div>
         )}
@@ -125,7 +147,7 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
           return (
             <section key={b.id} className="es2-bloc sf-bloc" aria-labelledby={`sfb-${b.id}`} data-format="series">
               <div className="es2-bloc__tete">
-                <div className="es2-nom"><h2 id={`sfb-${b.id}`} className="es2-nom__titre"><span className="es2-lettre" aria-hidden="true">{b.lettre}</span>{nomBloc(b)}{!serie && <small className="sf-format"> · {resumeFormat(b)}</small>}</h2></div>
+                <div className="es2-nom"><h2 id={`sfb-${b.id}`} className="es2-nom__titre"><span className="es2-lettre" aria-hidden="true">{b.lettre}</span>{nomBloc(b)}</h2></div>
                 <span className="sf-lecture">🔒 lecture seule</span>
               </div>
               <ol className="es2-lignes">
