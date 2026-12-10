@@ -9,11 +9,11 @@ export const SITE = 'https://www.rimaactive.fr'
 export const PAGES = {
   '/': {
     titre: 'Marie Sillas · Coach sportive à Houdan (78) | Rimaactive',
-    description: 'Marie Sillas, coach sportive diplômée d’État basée à Houdan (78) : séances de renforcement et de mobilité pour les particuliers, les duos et groupes et les entreprises, dans les Yvelines, l’Eure-et-Loir et l’Eure.',
+    description: 'Marie Sillas, coach sportive diplômée basée à Houdan (78) : séances de renforcement et de mobilité pour les particuliers, les duos et groupes et les entreprises, dans les Yvelines, l’Eure-et-Loir et l’Eure.',
   },
   '/offres': {
     titre: 'Mes formules · Coaching individuel, en ligne, en groupe et en entreprise | Rimaactive',
-    description: 'Coaching sportif à domicile, en ligne, en duo ou en groupe et en entreprise, autour de Houdan (78) : renforcement et mobilité avec Marie Sillas, coach diplômée d’État.',
+    description: 'Coaching sportif à domicile, en ligne, en duo ou en groupe et en entreprise, autour de Houdan (78) : renforcement et mobilité avec Marie Sillas, coach diplômée.',
   },
   '/contact': {
     titre: 'Contact · Marie Sillas, coach sportive à Houdan (78) | Rimaactive',
@@ -48,7 +48,7 @@ export const IDENTITE = {
   email: CONTACT.email,
   address: { '@type': 'PostalAddress', addressLocality: 'Houdan', postalCode: '78550', addressRegion: 'Île-de-France', addressCountry: 'FR' },
   areaServed: ['Yvelines (78)', 'Eure-et-Loir (28)', 'Eure (27)'].map((name) => ({ '@type': 'AdministrativeArea', name })),
-  founder: { '@type': 'Person', name: 'Marie Sillas', jobTitle: 'Coach sportive diplômée d’État' },
+  founder: { '@type': 'Person', name: 'Marie Sillas', jobTitle: 'Coach sportive diplômée' },
   knowsAbout: ['Renforcement musculaire', 'Mobilité', 'Coaching sportif à domicile', 'Coaching sportif en entreprise', 'Coaching en ligne'],
   sameAs: RESEAUX.map((r) => r.href),
 }

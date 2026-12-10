@@ -61,7 +61,7 @@ export default function Accueil() {
             <img src={photoHeros} alt="Marie Sillas, coach sportive, bras croisés" />
             <div className="heros4__texte">
               {/* textes de Marie du 21 novembre 2026 (PDF « Modifs à faire ») */}
-              <p className="heros4__surtitre">Coach sportive diplômée d’État</p>
+              <p className="heros4__surtitre">Coach sportive diplômée</p>
               <h1 id="heros-titre" className="heros4__titre">Marie Sillas</h1>
               <p className="heros4__ligne">Un corps fort et mobile grâce à une pratique fonctionnelle.</p>
               <div className="heros4__boutons">
@@ -129,7 +129,7 @@ export default function Accueil() {
             </div>
             <h2 id="approche-titre" className="titre titre--section">Moi c’est <span className="mot-avant">Marie</span></h2>
             <p className="texte">
-              Coach sportive diplômée d’État, je vous aide à atteindre vos objectifs grâce à une pratique adaptée à votre emploi du temps.
+              Coach sportive diplômée, je vous aide à atteindre vos objectifs grâce à une pratique adaptée à votre emploi du temps.
             </p>
             <p className="texte">
               Durant mes 6&nbsp;années de salariat, j’ai vu beaucoup de mes collègues manquer de temps pour prendre soin d’eux
