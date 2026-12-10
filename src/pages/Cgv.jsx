@@ -3,7 +3,7 @@ import PageJuridique, { Mediation } from '../components/PageJuridique.jsx'
 import useTitre from '../components/useTitre.js'
 
 // Conditions générales de vente : texte de Marie (27 novembre 2026, revu le 3 décembre 2026 : sans engagement, plus de salle), même style que les mentions légales.
-// Une seule carte ; les 13 articles numérotés sont repris dans le sommaire.
+// Une seule carte ; les 14 articles numérotés sont repris dans le sommaire.
 const ARTICLES = [
   {
     id: 'qui-suis-je',
@@ -33,7 +33,7 @@ const ARTICLES = [
         <p>
           Les prestations et tarifs en vigueur sont indiqués sur le site rimaactive.fr. Une séance dure 60 minutes. Une séance individuelle coûte le même prix à domicile ou en salle partenaire. En salle, l’accès à la salle reste à la charge du client. Le matériel
           est fourni. Les déplacements sont compris jusqu’à 20 km autour de Houdan ; au-delà, un devis est établi. Pour les
-          entreprises, un devis gratuit est envoyé sous 48 h.
+          entreprises, voir l’article 14.
         </p>
         <p>
           Le tarif applicable est celui en vigueur au moment de la réservation. Je peux faire évoluer mes tarifs : pour un
@@ -68,10 +68,7 @@ const ARTICLES = [
           <li>Coaching régulier : en début de mois, pour les séances prévues dans le mois (4 ou 5 selon le mois, au tarif de la séance). Sans engagement de durée.</li>
           <li>Coaching en ligne : en début de mois. Sans engagement de durée.</li>
           <li>Groupes : à la réservation.</li>
-          <li>
-            Entreprises : selon le devis, à 30 jours à réception de facture. En cas de retard : pénalités au taux légal x3 et
-            indemnité forfaitaire de 40 € pour frais de recouvrement.
-          </li>
+          <li>Entreprises : voir l’article 14.</li>
         </ul>
         <p>
           Moyens acceptés : virement bancaire ou espèces. Un reçu ou une facture est remis pour chaque paiement. Une fois ma déclaration de services à la personne obtenue, seules les séances au domicile du client ouvriront droit au crédit d’impôt de 50 %.
@@ -170,6 +167,52 @@ const ARTICLES = [
     titre: 'Droit applicable',
     contenu: <p>Les présentes CGV sont soumises au droit français.</p>,
   },
+  {
+    // rubrique Entreprises (Marie, 10 décembre 2026) : prestations pour les clients professionnels
+    id: 'entreprises',
+    titre: 'Entreprises',
+    contenu: (
+      <>
+        <p>
+          Cette partie s’applique aux prestations réalisées pour les entreprises, associations et autres clients professionnels.
+          La partie précédente reste applicable aux particuliers et aux groupes.
+        </p>
+        <p>
+          <strong>Séances.</strong> Une séance dure 50 minutes, échauffement et retour au calme compris. Elle a lieu dans vos locaux
+          ou en extérieur, pour 4 à 16 personnes. Le matériel est fourni et le déplacement est inclus dans un rayon de 20 km autour
+          de Houdan. Au-delà, il est facturé sur devis.
+        </p>
+        <p>
+          <strong>Devis.</strong> Un devis gratuit vous est envoyé sous 48 h. La prestation commence après la signature du devis avec
+          la mention « Bon pour accord ». Les conditions particulières du devis prévalent sur ces conditions générales.
+        </p>
+        <p><strong>Formules.</strong></p>
+        <ul>
+          <li>Séance découverte : offerte, sans engagement.</li>
+          <li>Séance à l’unité : 90 €.</li>
+          <li>Trimestre : 1 séance par semaine pendant 3 mois, au même jour et à la même heure, soit 80 € la séance (320 € par mois). L’engagement vaut pour la durée du trimestre.</li>
+          <li>Forfait annuel : 30 séances par an, 1 par semaine hors vacances scolaires, pour 2 400 €. L’engagement vaut pour l’année.</li>
+        </ul>
+        <p>
+          <strong>Report.</strong> Une séance peut être reportée sans frais si vous prévenez au moins 48 h avant. En deçà, ou en cas
+          d’absence, la séance est due.
+        </p>
+        <p>
+          <strong>Fermetures et congés.</strong> Les séances qui tombent pendant une fermeture de l’entreprise ou vos congés sont
+          reportées sans frais, à des dates convenues ensemble.
+        </p>
+        <p>
+          <strong>Facturation et paiement.</strong> Les séances sont facturées chaque mois, selon les séances réalisées dans le mois.
+          Le paiement se fait par virement, à 30 jours à réception de la facture. Il n’y a pas d’escompte pour paiement anticipé.
+        </p>
+        <p>
+          <strong>Retard de paiement.</strong> Tout retard entraîne des pénalités égales à trois fois le taux d’intérêt légal, ainsi
+          qu’une indemnité forfaitaire de 40 € pour frais de recouvrement (articles L. 441-10 et D. 441-5 du Code de commerce).
+        </p>
+        <p><strong>TVA.</strong> TVA non applicable, article 293 B du CGI.</p>
+      </>
+    ),
+  },
 ].map((a, i) => ({ ...a, titre: `${i + 1}. ${a.titre}` }))
 
 export default function Cgv() {
@@ -177,7 +220,7 @@ export default function Cgv() {
   return (
     <PageJuridique
       titre="Conditions générales de vente"
-      ligne="Mis à jour le 7 décembre 2026"
+      ligne="Mis à jour le 10 décembre 2026"
       sommaire={ARTICLES}
       sections={[{
         id: 'cgv',
