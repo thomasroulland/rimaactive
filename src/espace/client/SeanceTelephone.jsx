@@ -106,54 +106,92 @@ export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes,
   )
 }
 
-// ---------- Séries et supersets : le même écran (Marie, 23 novembre 2026) ----------
-// Les photos en haut (nom, matériel, séries × reps), puis une seule série ouverte avec « Terminé ». Les séries faites
-// tiennent sur une ligne avec ce qui a été fait ; les suivantes sont regroupées. Rien n'est rempli à la place du coaché :
-// ce qu'il note pour une série est seulement proposé dans la suivante. L'effort se note une fois, à la fin.
-// Séries classiques : un exercice après l'autre ; superset : les exercices du bloc enchaînés dans chaque série.
+// ---------- Séries et supersets : le tableau de la séance (Marie, 10 décembre 2026) ----------
+// En haut, les exercices du bloc (code, nom, prescription ; la photo s'ouvre avec la petite icône). Dessous, un tableau
+// série par série : chaque série liste ses exercices (A1, A2…). La série en cours est encadrée en vermillon, avec les cases
+// à remplir et un rond jaune en face ; les séries faites gardent ce qui a été noté et une coche verte ; les suivantes
+// montrent ce qui est prévu, en gris. Rien n'est rempli à la place du coaché : ce qu'il note est seulement proposé dans
+// la série suivante. L'effort se note une fois, à la fin.
+// Le repos : une petite horloge toujours en bas à droite, et la grande qui monte du bas après chaque série cochée.
+// Séries classiques : un exercice après l'autre (un tableau par exercice) ; superset : les exercices enchaînés dans chaque série.
 
-// « 10 × 12 kg », « 45 s », « 10 » : ce que le coaché a noté pour une série
-function texteFait(el, l) {
-  if (!l) return ''
-  const mesure = enDuree(el) ? texteDuree(l.duree || l.reps, el) : String(l.reps ?? '').trim()
-  const charge = String(l.charge ?? '').trim()
-  return [mesure, charge && `${fr(charge)} kg`].filter(Boolean).join(' × ')
-}
+// « 10 », « 45 s » : les répétitions (ou la durée) notées pour une série ; « 12 » : les kilos
+const texteMesure = (el, l) => (enDuree(el) ? texteDuree(l?.duree || l?.reps, el) : String(l?.reps ?? '').trim())
+const texteKg = (l) => (String(l?.charge ?? '').trim() ? fr(String(l.charge).trim()) : '–')
+// ce que Marie a prévu pour une série : « 8 à 10 », « 30 s » et « 35 »
+const prevuMesure = (el) => (enDuree(el) ? texteDuree(el.reps, el) : texteReps(el.reps))
+const prevuKg = (el) => (estZero(el.charge) || !String(el.charge ?? '').trim() ? '–' : fr(String(el.charge).trim()))
+const estZero = (v) => /^0+([.,]0*)?$/.test(String(v ?? '').trim())
 
 const materielDe = (el) => (el.materiel && el.materiel !== 'À préciser' ? libelleMateriel(el) : '')
 
-function Series({ bloc, lignes, notes, actions, voirConsignes, ouvrir, lecture }) {
-  const els = bloc.elements ?? []
-  if (bloc.format === 'superset') {
-    return <Enchainement bloc={bloc} groupe={els.map((el, k) => ({ el, code: `${bloc.lettre}${k + 1}` }))} lignes={lignes} notes={notes} noteId={bloc.id} fin="superset" actions={actions} voirConsignes={voirConsignes} ouvrir={ouvrir} actif={!lecture} lecture={lecture} />
-  }
-  // séries classiques : l'exercice en cours est le premier qui n'est pas fini
-  const enCours = els.findIndex((el) => lignes(el).some((l) => !l.fait))
-  return els.map((el, k) => (
-    <Enchainement key={el.id} bloc={bloc} groupe={[{ el, code: `${bloc.lettre}${k + 1}` }]} lignes={lignes} notes={notes} noteId={el.id} fin="exo" actions={actions}
-      voirConsignes={voirConsignes} ouvrir={ouvrir} actif={!lecture && k === enCours} lecture={lecture} />
-  ))
-}
-
-// photo principale, « Barre · 4 × 4 · 107,5 kg », tempo et RPE (plus de pastille Repos, Marie 25 novembre 2026),
-// et s'il y a un mot de Marie (il se lit en touchant la photo)
-// la bulle jaune « un mot de Marie », posée sur la photo (Marie, 7 décembre 2026)
+// la bulle jaune « un mot de Marie », posée sur l'icône photo (Marie, 7 décembre 2026)
 const BULLE = <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11h7M8.5 14.5h4.5" /></svg>
+const IMAGE = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="11" r="2" /><path d="M21 16l-5-5-8 8" /></svg>
 
 function infosExo(el) {
   const { prescription, details } = lignesExercice(el, true)
   return {
-    photo: (el.photos ?? []).filter(Boolean)[0],
     prescription: [materielDe(el), prescription.replace(' · charge libre', '')].filter(Boolean).join(' · '),
     reperes: details.split(' · ').filter((d) => d && !d.startsWith('Repos')),
     commentaire: Boolean((el.commentaire ?? '').trim()),
   }
 }
 
-function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsignes, ouvrir, actif, lecture }) {
+// Les exercices du bloc, dans une carte : la photo et les consignes s'ouvrent avec l'icône
+function ListeExos({ els, codes, voirConsignes }) {
+  return (
+    <ul className="ec-sl">
+      {els.map((el, k) => {
+        const { prescription, reperes, commentaire } = infosExo(el)
+        return (
+          <li key={el.id} className="ec-sl__exo">
+            <span className="ec-sl__code">{codes[k]}</span>
+            <span className="ec-sl__txt">
+              <b>{el.nom}</b>
+              <small>{prescription}</small>
+              {reperes.length > 0 && <span className="ec-st-reperes">{reperes.map((r) => <span key={r}>{r}</span>)}</span>}
+            </span>
+            <button type="button" className="ec-sl__photo" onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
+              {IMAGE}
+              {commentaire && <span className="ec-sl__mot" title="Un mot de Marie">{BULLE}</span>}
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function Series({ bloc, lignes, notes, actions, voirConsignes, ouvrir, lecture }) {
+  const els = bloc.elements ?? []
+  const codes = els.map((_, k) => `${bloc.lettre}${k + 1}`)
+  const [depart, setDepart] = useState(null) // série cochée : la grande horloge monte et le repos démarre
+  const reposDe = (groupe) => [...groupe].reverse().map(({ el }) => secondesRepos(el.repos)).find((v) => v > 0) ?? null
+  const reposer = (groupe) => { preparerSon(); setDepart({ n: Date.now(), prevu: reposDe(groupe) }) }
+  const tableaux = bloc.format === 'superset'
+    ? [<Enchainement key="superset" groupe={els.map((el, k) => ({ el, code: codes[k] }))} lignes={lignes} notes={notes} noteId={bloc.id} fin="superset" actions={actions}
+        ouvrir={ouvrir} actif={!lecture} lecture={lecture} reposer={reposer} />]
+    : (() => {
+        // séries classiques : l'exercice en cours est le premier qui n'est pas fini
+        const enCours = els.findIndex((el) => lignes(el).some((l) => !l.fait))
+        return els.map((el, k) => (
+          <Enchainement key={el.id} groupe={[{ el, code: codes[k] }]} lignes={lignes} notes={notes} noteId={el.id} fin="exo" actions={actions}
+            ouvrir={ouvrir} actif={!lecture && k === enCours} lecture={lecture} reposer={reposer} />
+        ))
+      })()
+  return (
+    <div className={`ec-sg-bloc${lecture ? '' : ' avec-horloge'}`}>
+      <ListeExos els={els} codes={codes} voirConsignes={voirConsignes} />
+      {tableaux}
+      {!lecture && <HorlogeRepos prevu={reposDe(els.map((el) => ({ el })))} depart={depart} />}
+    </div>
+  )
+}
+
+function Enchainement({ groupe, lignes, notes, noteId, fin, actions, ouvrir, actif, lecture, reposer }) {
   const [alerte, setAlerte] = useState('')
   const [ouverte, setOuverte] = useState(-1) // série faite rouverte pour la corriger
-  const [repos, setRepos] = useState(null) // chronomètre entre deux séries : { avant: n° de la série suivante } ; 'fini' quand il a sonné
   const nb = Math.max(0, ...groupe.map(({ el }) => lignes(el).length))
   const serieFaite = (t) => groupe.every(({ el }) => !lignes(el)[t] || lignes(el)[t].fait)
   const actuelle = Array.from({ length: nb }, (_, t) => t).find((t) => !serieFaite(t)) ?? -1
@@ -171,128 +209,77 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
     if (manque) { setAlerte(`${manque.el.id}-${t}`); document.getElementById(`st-${manque.el.id}-${t}`)?.focus(); return }
     setAlerte('')
     groupe.forEach(({ el }) => { if (lignes(el)[t] && !lignes(el)[t].fait) actions.terminerSerie(el, t) })
-    if (Array.from({ length: nb }, (_, k) => k).every((k) => k === t || serieFaite(k))) { setRepos(null); ouvrir(fin === 'exo' ? { type: 'exo', id: noteId } : { type: 'superset' }) }
-    else setRepos({ avant: t + 2 }) // repos avant la série suivante (Marie, 24 novembre 2026)
+    if (Array.from({ length: nb }, (_, k) => k).every((k) => k === t || serieFaite(k))) ouvrir(fin === 'exo' ? { type: 'exo', id: noteId } : { type: 'superset' })
+    else reposer(groupe) // repos avant la série suivante (Marie, 24 novembre 2026)
   }
   const decocher = (t) => { groupe.forEach(({ el }) => { if (lignes(el)[t]?.fait) actions.decocherSerie(el, t) }); setOuverte(-1) }
-  const lignesSerie = (t, enCours) => groupe.map(({ el, code }, k) => {
+  // les cases d'un exercice pour une série (série en cours, ou série faite rouverte)
+  const cases = (el, t) => {
     const l = lignes(el)[t]
-    if (!l) return null
     const duree = enDuree(el)
     const cle = duree ? 'duree' : 'reps'
     const precedente = t > 0 ? lignes(el)[t - 1] : null
-    const cases = (
+    return (
       <>
         <span className={`ec-st-kg${el.parCote ? ' est-par-main' : ''}`}>
-          {enCours && <span className="ec-st-ex__lab" aria-hidden="true">{duree ? nomMesure(el) : 'Reps'}</span>}
           <input id={`st-${el.id}-${t}`} className={`ec-st-champ${alerte === `${el.id}-${t}` ? ' est-a-remplir' : ''}`} type="text" inputMode={duree ? 'text' : 'numeric'} autoComplete="off"
-            aria-label={`${el.nom}, série ${t + 1}, ${duree ? nomMesure(el).toLowerCase() : 'répétitions faites'}${el.parCote ? ' par côté' : ''}`} value={l[cle] ?? ''} placeholder={precedente?.[cle] || (duree ? (nomMesure(el) === 'Distance' ? 'm' : 's') : '')}
+            aria-label={`${el.nom}, série ${t + 1}, ${duree ? nomMesure(el).toLowerCase() : 'répétitions faites'}${el.parCote ? ' par côté' : ''}`} value={l[cle] ?? ''}
+            placeholder={precedente?.[cle] || String(el.reps ?? '').trim() || (duree ? (nomMesure(el) === 'Distance' ? 'm' : 's') : '')}
             onFocus={(ev) => ev.target.select()} onChange={(ev) => { setAlerte(''); actions.valeur(el, t, cle, ev.target.value) }} />
           {el.parCote && <small aria-hidden="true">par côté</small>}
         </span>
-        {!sansCharge && (!chargeANoterSerie(el) ? <span className={`ec-st-champ est-neutre${enCours ? ' ec-st-ex__neutre' : ''}`} aria-hidden="true">{enCours && <span className="ec-st-ex__lab">Kg</span>}–</span> : (
+        {!sansCharge && (!chargeANoterSerie(el) ? <span className="ec-st-champ est-neutre" aria-hidden="true">–</span> : (
           // « par main » sous la case des kilos, au moment de remplir (Marie, 26 novembre 2026)
           <span className={`ec-st-kg${chargeParMainEl(el) ? ' est-par-main' : ''}`}>
-            {enCours && <span className="ec-st-ex__lab" aria-hidden="true">Kg</span>}
             <input className="ec-st-champ" type="text" inputMode="decimal" autoComplete="off" aria-label={`${el.nom}, série ${t + 1}, kilos${chargeParMainEl(el) ? ' par main' : ''}`}
-              value={l.charge ?? ''} placeholder={precedente?.charge || ''} onFocus={(ev) => ev.target.select()} onChange={(ev) => actions.valeur(el, t, 'charge', ev.target.value)} />
+              value={l.charge ?? ''} placeholder={precedente?.charge || String(el.charge ?? '').trim()} onFocus={(ev) => ev.target.select()} onChange={(ev) => actions.valeur(el, t, 'charge', ev.target.value)} />
             {chargeParMainEl(el) && <small aria-hidden="true">par main</small>}
           </span>
         ))}
       </>
     )
-    if (enCours) {
-      // série en cours : la vignette (hauteur du texte) à gauche, le nom, la prescription, tempo / RPE, puis les cases
-      // dessous ; un trait relie les exercices enchaînés (Marie, 4 décembre 2026)
-      const { photo, prescription, reperes, commentaire } = infosExo(el)
-      return (
-        <div key={el.id} className={`ec-st-ex${sansCharge ? ' sans-charge' : ''}`} role="group" aria-label={`Série ${t + 1}, ${el.nom}`}>
-          <button type="button" className="ec-st-ex__vig" onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
-            {photo ? <PhotoStockee chemin={photo} alt="" /> : <span className="ec-st-photo__vide">Photos à venir</span>}
-            <span className={`ec-st-code${k === 0 ? ' est-actif' : ''}`}>{code}</span>
-            {commentaire && <span className="ec-st-photo__note" title="Un mot de Marie : touchez l’image">{BULLE}</span>}
-          </button>
-          <div className="ec-st-ex__txt">
-            <span className="ec-st-ex__nom">{el.nom}</span>
-            <small>{prescription}</small>
-            {reperes.length > 0 && <span className="ec-st-reperes">{reperes.map((r) => <span key={r}>{r}</span>)}</span>}
-          </div>
-          {k < groupe.length - 1 && <span className="ec-st-ex__lien" aria-hidden="true" />}
-          <div className="ec-st-ex__cases">{cases}</div>
-        </div>
-      )
-    }
-    return (
-      <div key={el.id} className={`ec-st-tl${sansCharge ? ' sans-charge' : ''}`} role="group" aria-label={`Série ${t + 1}, ${el.nom}`}>
-        <span className="ec-st-code">{code}</span>
-        <span className="ec-st-tl__nom">{el.nom}</span>
-        {cases}
-      </div>
-    )
-  })
-  const reposSerie = texteRepos([...groupe].reverse().map(({ el }) => el.repos).find((v) => String(v ?? '').trim()))
-  const entete = (
-    <div className={`ec-st-tl ec-st-tl--tete${sansCharge ? ' sans-charge' : ''}`} aria-hidden="true">
-      <span /><span /><span>{groupe.some(({ el }) => !enDuree(el)) ? 'Reps' : nomMesure(groupe[0].el)}</span>{!sansCharge && <span>Kg</span>}
-    </div>
-  )
+  }
+  const libMesure = groupe.some(({ el }) => !enDuree(el)) ? 'Reps' : nomMesure(groupe[0].el)
   return (
-    <div className="ec-st-groupe">
-      {!(actif && actuelle >= 0) && <div className={`ec-st-photos ec-st-photos--${Math.min(groupe.length, 3)}`}>
-        {groupe.map(({ el, code }) => {
-          const { photo, prescription, reperes, commentaire } = infosExo(el)
+    <div className="ec-sg-groupe">
+      <div className={`ec-sg${sansCharge ? ' sans-charge' : ''}`} role="table" aria-label={`Séries : ${groupe.map(({ el }) => el.nom).join(', ')}`}>
+        <div className="ec-sg__tete" role="row"><span role="columnheader">Série</span><span aria-hidden="true" /><span role="columnheader">{libMesure}</span>{!sansCharge && <span role="columnheader">Kg</span>}<span aria-hidden="true" /></div>
+        {Array.from({ length: nb }, (_, t) => t).map((t) => {
+          const faite = serieFaite(t)
+          const enCours = actif && t === actuelle
+          const corrige = !lecture && faite && ouverte === t
+          const etat = lecture ? (faite ? 'est-faite' : 'est-sautee') : enCours ? 'est-cours' : faite ? 'est-faite' : 'est-avenir'
+          const lignesSerie = groupe.map(({ el, code }) => {
+            const l = lignes(el)[t]
+            if (!l) return null
+            return (
+              <div key={el.id} className="ec-sg__ligne" role="group" aria-label={`Série ${t + 1}, ${el.nom}`}>
+                <span className="ec-sg__code">{code}</span>
+                {enCours || corrige ? cases(el, t) : (
+                  <>
+                    <span className="ec-sg__val">{faite ? texteMesure(el, l) : lecture ? '–' : prevuMesure(el)}</span>
+                    {!sansCharge && <span className="ec-sg__val">{faite ? texteKg(l) : lecture ? '–' : prevuKg(el)}</span>}
+                  </>
+                )}
+              </div>
+            )
+          })
           return (
-            <button key={el.id} type="button" className="ec-st-photo" onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
-              <span className="ec-st-photo__img">{photo ? <PhotoStockee chemin={photo} alt="" /> : <span className="ec-st-photo__vide">Photos à venir</span>}
-                {commentaire && <span className="ec-st-photo__note" title="Un mot de Marie : touchez la photo">{BULLE}</span>}</span>
-              <span className="ec-st-code sur-photo">{code}</span>
-              <span className="ec-st-photo__nom">{el.nom}<small>{prescription}</small>
-                {reperes.length > 0 && <span className="ec-st-reperes">{reperes.map((r) => <span key={r}>{r}</span>)}</span>}
-              </span>
-            </button>
+            <div key={t} className={`ec-sg__serie ${etat}`} role="row" aria-current={enCours ? 'step' : undefined}>
+              {faite && !lecture
+                ? <button type="button" className="ec-sg__n" onClick={() => setOuverte(corrige ? -1 : t)} aria-expanded={corrige} aria-label={corrige ? `Fermer la série ${t + 1}` : `Série ${t + 1} faite. Toucher pour corriger`}>{t + 1}</button>
+                : <span className="ec-sg__n">{t + 1}</span>}
+              <div className="ec-sg__lignes">{lignesSerie}</div>
+              {enCours
+                ? <button type="button" className="ec-sg__ok" onClick={() => valider(t)} aria-label={`Série ${t + 1} terminée`}><Coche taille={20} /></button>
+                : corrige
+                  ? <button type="button" className="ec-sg__fait est-bouton" onClick={() => decocher(t)} aria-label={`Décocher la série ${t + 1}`}><Coche taille={20} /></button>
+                  : faite ? <span className="ec-sg__fait" aria-label="faite"><Coche taille={20} /></span> : <span />}
+            </div>
           )
         })}
-      </div>}
-      {lecture && Array.from({ length: nb }, (_, t) => t).map((t) => (
-        // séance terminée, relue (25 novembre 2026) : chaque série sur une ligne avec ce qui a été noté
-        <div key={t} className={`ec-st-faite ec-st-faite--lecture${serieFaite(t) ? '' : ' est-sautee'}`}>
-          <span className="ec-st-faite__ok" aria-hidden="true">{serieFaite(t) ? <Coche taille={13} /> : '–'}</span>
-          <b>Série {t + 1}</b>
-          <span className="ec-st-faite__res">
-            {serieFaite(t) ? groupe.map(({ el, code }) => <span key={el.id}>{groupe.length > 1 && <i>{code}</i>}{texteFait(el, lignes(el)[t])}</span>) : 'non faite'}
-          </span>
-        </div>
-      ))}
-      {!lecture && Array.from({ length: nb }, (_, t) => t).filter((t) => serieFaite(t)).map((t) => (
-        ouverte === t ? (
-          <section key={t} className="ec-st-carte ec-st-serie" aria-label={`Série ${t + 1}, faite`}>
-            <p className="ec-st-serie__tete est-faite"><span>Série {t + 1} · faite</span><button type="button" onClick={() => setOuverte(-1)}>Fermer</button></p>
-            {entete}
-            {lignesSerie(t, false)}
-            <button type="button" className="ec-st-lien ec-st-serie__decocher" onClick={() => decocher(t)}>Décocher cette série</button>
-          </section>
-        ) : (
-          <button key={t} type="button" className="ec-st-faite" onClick={() => setOuverte(t)} aria-label={`Série ${t + 1} faite. Toucher pour corriger`}>
-            <span className="ec-st-faite__ok" aria-hidden="true"><Coche taille={13} /></span>
-            <b>Série {t + 1}</b>
-          </button>
-        )
-      ))}
-      {actif && actuelle >= 0 && repos && repos !== 'fini' && (
-        <ChronoRepos avant={repos.avant} prevu={[...groupe].reverse().map(({ el }) => secondesRepos(el.repos)).find((v) => v > 0) ?? null} finir={(sonne) => setRepos(sonne ? 'fini' : null)} />
-      )}
-      {actif && actuelle >= 0 && repos === 'fini' && <p className="ec-st-reparti" role="status">C’est reparti&nbsp;!</p>}
-      {actif && actuelle >= 0 && (!repos || repos === 'fini') && (
-        // la pile vermillon sous la carte : les séries qui restent après celle-ci (2 bandes au plus) (Marie, 4 décembre 2026)
-        <section className={`ec-st-carte ec-st-serie ec-st-pile--${Math.min(2, nb - actuelle - 1)}`} aria-label={`Série ${actuelle + 1} sur ${nb}`}>
-          {/* « SÉRIE 1 SUR 3 · Repos 1 min » sur une ligne, même taille (Marie, 26 novembre 2026) */}
-          <p className="ec-st-serie__tete"><span>Série {actuelle + 1} sur {nb}{reposSerie && <span className="ec-st-serie__repos"> · Repos {reposSerie}</span>}</span></p>
-          {lignesSerie(actuelle, true)}
-          {alerte && <p className="ec-st-alerte" role="alert">Notez le nombre de répétitions faites.</p>}
-          <button type="button" className="ec-st__gros ec-st-serie__ok" onClick={() => valider(actuelle)}>Terminé <Coche taille={18} /></button>
-        </section>
-      )}
-      {/* plus de « Séries 2 · 3 à venir » (Marie, 23 novembre 2026) : le plan suffit */}
+      </div>
+      {alerte && <p className="ec-st-alerte" role="alert">Notez le nombre de répétitions faites.</p>}
       {lecture && (rpe || note) && (
         <p className="ec-st-relu">{rpe && <span>RPE {rpe}</span>}{note && <span>{note}</span>}</p>
       )}
@@ -303,6 +290,119 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, voirConsign
         </div>
       )}
     </div>
+  )
+}
+
+// ---------- L'horloge de repos des séries (Marie, 10 décembre 2026) ----------
+// Une petite horloge toujours en bas à droite (− 15 s, + 15 s, Passer pendant le repos) ; après chaque série cochée,
+// la grande horloge monte du bas et le repos démarre tout seul (le repos écrit par Marie, sinon la durée d'avant).
+// La flèche la réduit ; toucher la petite la rouvre. Avant de lancer, on règle la durée en glissant le rond.
+// À la fin : une vibration et un bip, puis l'horloge redescend.
+const bornerRepos = (s) => Math.min(MAX_REPOS, Math.max(PAS_REPOS, Math.round(s / PAS_REPOS) * PAS_REPOS))
+
+function HorlogeRepos({ prevu, depart }) {
+  const [duree, setDuree] = useState(() => (prevu ? bornerRepos(prevu) : lireRepos()))
+  const [fin, setFin] = useState(null) // heure de fin quand le repos tourne
+  const [grand, setGrand] = useState(false)
+  const [, battre] = useState(0)
+  const cadran = useRef(null)
+  const glisse = useRef(false)
+  useEffect(() => {
+    if (!depart) return
+    const d = depart.prevu ? bornerRepos(depart.prevu) : lireRepos()
+    setDuree(d); setFin(Date.now() + d * 1000); setGrand(true)
+  }, [depart])
+  useEffect(() => {
+    if (!fin) return undefined
+    const id = setInterval(() => {
+      battre((n) => n + 1)
+      if (Date.now() >= fin) { clearInterval(id); alerter(); setFin(null); setGrand(false) }
+    }, 250)
+    return () => clearInterval(id)
+  }, [fin])
+  useEffect(() => {
+    if (!grand) return undefined
+    const echap = (e) => { if (e.key === 'Escape') setGrand(false) }
+    window.addEventListener('keydown', echap)
+    return () => window.removeEventListener('keydown', echap)
+  }, [grand])
+  const reste = fin ? Math.max(0, (fin - Date.now()) / 1000) : duree
+  const frac = Math.max(0, Math.min(1, reste / (fin ? duree : MAX_REPOS)))
+  const regler = (ev) => {
+    const b = cadran.current?.getBoundingClientRect()
+    if (!b) return
+    const x = ev.clientX - (b.left + b.width / 2), y = ev.clientY - (b.top + b.height / 2)
+    let a = Math.atan2(x, -y) / (2 * Math.PI)
+    if (a < 0) a += 1
+    setDuree(bornerRepos(a * MAX_REPOS))
+  }
+  const lancer = () => { preparerSon(); garderRepos(duree); setFin(Date.now() + duree * 1000) }
+  const ajuster = (d) => setFin((f) => Math.max(Date.now() + 1000, f + d * 1000))
+  const passer = () => { setFin(null); setGrand(false) }
+  const boutons = fin && (
+    <>
+      <button type="button" className="ec-hr__pas" onClick={() => ajuster(-15)}>− 15 s</button>
+      <button type="button" className="ec-hr__pas" onClick={() => ajuster(15)}>+ 15 s</button>
+      <button type="button" className="ec-hr__pas" onClick={passer}>Passer</button>
+    </>
+  )
+  return (
+    <>
+      {grand && (
+        <>
+          <div className="ec-hr__voile" onClick={() => setGrand(false)} aria-hidden="true" />
+          <section className="ec-hr__feuille" role="dialog" aria-label="Repos">
+            <span className="ec-hr__poignee" aria-hidden="true" />
+            <button type="button" className="ec-hr__reduire" onClick={() => setGrand(false)} aria-label="Réduire l’horloge">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            <div ref={cadran} className={`ec-st-repos__cadran${fin ? '' : ' est-reglable'}`}
+              onPointerDown={(ev) => { if (fin) return; glisse.current = true; ev.currentTarget.setPointerCapture?.(ev.pointerId); regler(ev) }}
+              onPointerMove={(ev) => { if (glisse.current) regler(ev) }}
+              onPointerUp={() => { glisse.current = false }} onPointerCancel={() => { glisse.current = false }}>
+              <DessinCadran frac={frac} fin={fin} />
+              <div className="ec-st-repos__temps" aria-live={fin ? 'off' : 'polite'}><b>{mmss(reste)}</b></div>
+              {!fin && <input className="sr-only" type="range" min={PAS_REPOS} max={MAX_REPOS} step={PAS_REPOS} value={duree} aria-label="Durée du repos en secondes" onChange={(e) => setDuree(Number(e.target.value))} />}
+            </div>
+            <div className="ec-hr__boutons">{fin ? boutons : <button type="button" className="ec-hr__pas est-jaune" onClick={lancer}>Lancer ▶</button>}</div>
+          </section>
+        </>
+      )}
+      {!grand && (
+        <div className={`ec-hr__petite${fin ? ' est-lancee' : ''}`}>
+          <button type="button" className="ec-hr__mini" onClick={() => setGrand(true)} aria-label={`Repos ${mmss(reste)}. Agrandir l’horloge`}>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#efebe4" strokeWidth="4" />
+              {fin && frac > 0 && <path d={arcDe(frac, 24, 20)} fill="none" stroke="var(--ec-vermillon, #ff4a1c)" strokeWidth="4" strokeLinecap="round" />}</svg>
+            <b>{mmss(reste)}</b>
+          </button>
+          {boutons}
+        </div>
+      )}
+    </>
+  )
+}
+
+// l'arc d'une horloge ronde (centre c, rayon r) pour la part de temps qui reste
+function arcDe(frac, c, r) {
+  if (frac >= 0.9999) return `M${c} ${c - r} A${r} ${r} 0 1 1 ${c - 0.01} ${c - r}`
+  const ang = frac * 2 * Math.PI - Math.PI / 2
+  return `M${c} ${c - r} A${r} ${r} 0 ${frac > 0.5 ? 1 : 0} 1 ${(c + r * Math.cos(ang)).toFixed(1)} ${(c + r * Math.sin(ang)).toFixed(1)}`
+}
+
+// le cadran de la grande horloge : 60 traits, l'anneau, l'arc (jaune pour régler, vermillon quand le repos tourne)
+function DessinCadran({ frac, fin }) {
+  const R = 92, C = 110
+  const ang = frac * 2 * Math.PI - Math.PI / 2
+  return (
+    <svg viewBox="0 0 220 220" aria-hidden="true">
+      {Array.from({ length: 60 }, (_, i) => {
+        const a = (i / 60) * 2 * Math.PI - Math.PI / 2, r2 = i % 5 ? 101 : 97
+        return <line key={i} x1={C + 105 * Math.cos(a)} y1={C + 105 * Math.sin(a)} x2={C + r2 * Math.cos(a)} y2={C + r2 * Math.sin(a)} stroke="#cfc9be" strokeWidth={i % 5 ? 1 : 2} />
+      })}
+      <circle cx={C} cy={C} r={R} fill="none" stroke="#efebe4" strokeWidth="14" />
+      {frac > 0 && <path d={arcDe(frac, C, R)} fill="none" stroke={fin ? 'var(--ec-vermillon, #ff4a1c)' : 'var(--ec-jaune, #f2c230)'} strokeWidth="14" strokeLinecap="round" />}
+      {!fin && <circle cx={C + R * Math.cos(ang)} cy={C + R * Math.sin(ang)} r="13" fill="#fff" stroke="#161514" strokeWidth="3" />}
+    </svg>
   )
 }
 
