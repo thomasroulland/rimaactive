@@ -194,8 +194,8 @@ const ARTICLES = [
           <li>Forfait annuel : 30 séances par an, 1 par semaine hors vacances scolaires, pour 2 400 €. L’engagement vaut pour l’année.</li>
         </ul>
         <p>
-          <strong>Report.</strong> Une séance peut être reportée sans frais si vous prévenez au moins 48 h avant. En deçà, ou en cas
-          d’absence, la séance est due.
+          <strong>Report.</strong> Une séance peut être reportée sans frais si vous prévenez au moins 48 h avant. Si vous prévenez
+          moins de 48 h avant, ou en cas d’absence, la séance est due.
         </p>
         <p>
           <strong>Fermetures et congés.</strong> Les séances qui tombent pendant une fermeture de l’entreprise ou vos congés sont
