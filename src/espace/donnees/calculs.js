@@ -112,6 +112,7 @@ function nombre(v) {
   return parseFloat(String(v).replace(',', '.'))
 }
 
+const repsDe = (v) => { const n = parseInt(String(v ?? ''), 10); return Number.isNaN(n) ? -1 : n }
 export function meilleuresCharges(seancesFaites, exoIdParElement, exoId) {
   const out = []
   for (const sf of seancesFaites) {
@@ -124,7 +125,8 @@ export function meilleuresCharges(seancesFaites, exoIdParElement, exoId) {
         if (l.fait === false) continue // série non cochée « Fait » (sans le champ : comptée comme faite)
         const c = nombre(l.charge)
         if (Number.isNaN(c)) continue
-        if (c > max) { max = c; meilleure = l }
+        // à charge égale, la série avec le plus de répétitions (Thomas, 11 décembre 2026)
+        if (c > max || (c === max && repsDe(l.reps) > repsDe(meilleure?.reps))) { max = c; meilleure = l }
       }
     }
     if (meilleure) out.push({ date: sf.date, charge: meilleure.charge, reps: meilleure.reps })

@@ -21,6 +21,8 @@ import SemaineCartes from './SemaineCartes.jsx'
 import { Courbe, Ecarts, SeanceFaite, trouverSeance } from './FicheClient.jsx'
 import { comparerSeance } from '../donnees/ecarts.js'
 import PhotoStockee from './PhotoStockee.jsx'
+import MesSorties from '../client/MesSorties.jsx'
+import MesCircuits from '../client/MesCircuits.jsx'
 
 // Onglets de la fiche d'un coaché, d'après la maquette coach de Marie (13 novembre 2026).
 // Les données communes (coaché, programmes, séances) viennent de la page commune (useCoache).
@@ -670,6 +672,22 @@ export function Stats() {
             ))}
           </ul>
         )}
+      </section>
+      {/* Allure : les sorties notées par le coaché et ses séances de course (11 décembre 2026) */}
+      <section aria-labelledby="t-allure" className="onglet-pile">
+        <div className="suivi-titre">
+          <h2 id="t-allure" className="espace-sous-titre">Allure</h2>
+          <span className="espace-aide">course, rameur, SkiErg, vélo</span>
+        </div>
+        <MesSorties uid={uid} seances={seances ?? []} programmes={programmes ?? []} lecture />
+      </section>
+      {/* Circuits : chaque circuit comparé avec lui-même (même nom de bloc) (11 décembre 2026) */}
+      <section aria-labelledby="t-circuits" className="onglet-pile">
+        <div className="suivi-titre">
+          <h2 id="t-circuits" className="espace-sous-titre">Circuits</h2>
+          <span className="espace-aide">donnez le même nom au bloc pour comparer</span>
+        </div>
+        <MesCircuits seances={seances ?? []} programmes={programmes ?? []} lecture />
       </section>
     </div>
   )

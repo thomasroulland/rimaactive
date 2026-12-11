@@ -1,7 +1,9 @@
 import MenuFlottant from './MenuFlottant.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { nomType } from '../donnees/reglages.js'
+import { nomType, typeAChoisir } from '../donnees/reglages.js'
+import { echauffementDe } from '../donnees/calculs.js'
+import { Flamme } from '../client/Echauffement.jsx'
 import AjoutSeance from './AjoutSeance.jsx'
 import { IconeCopier, IconePoints } from './Icones.jsx'
 
@@ -10,6 +12,34 @@ import { IconeCopier, IconePoints } from './Icones.jsx'
 // le menu ⋯ fait la même chose au clavier ou au toucher. Une séance déjà faite par le coaché ne se déplace ni ne se supprime (cadenas), mais elle se copie.
 const TYPE_SEANCE = 'application/x-rimaactive-seance'
 const TYPE_MODELE = 'application/x-rimaactive-modele-seance'
+
+// l'échauffement n'est pas une séance de la semaine (Marie, 11 décembre 2026) : il a son encadré au-dessus des semaines.
+// Il reste rangé dans une semaine (là où le coaché le lit depuis le 22 novembre) ; la grille ne montre que les autres séances
+// et traduit leur place affichée en place réelle.
+const estEchauf = (x) => x?.type === 'echauffement'
+const visibles = (w) => w.seances.map((x, i) => ({ x, i })).filter(({ x }) => !estEchauf(x))
+const placeReelle = (w, k) => { const v = visibles(w); return k < v.length ? v[k].i : w.seances.length }
+
+// Encadré « Échauffement » du programme : un seul, à faire avant chaque séance, visible tout le programme par le coaché
+function EncadreEchauffement({ prog, lien, creer, attente }) {
+  const e = echauffementDe(prog)
+  const w = e ? prog.semaines.findIndex((x) => x.seances.some((y) => y.id === e.id)) : -1
+  const nb = e ? nbExos(e) : 0
+  return (
+    <section className="gp-echauf" aria-labelledby="gp-echauf-titre">
+      <span className="gp-echauf__picto" aria-hidden="true"><Flamme taille={22} /></span>
+      <div className="gp-echauf__txt">
+        <h2 id="gp-echauf-titre">Échauffement du programme</h2>
+        <p>{e
+          ? <>{e.titre || 'Sans titre'} · {nb} exercice{nb > 1 ? 's' : ''}</>
+          : 'À faire avant chaque séance. La personne le retrouve dans son onglet Échauffement.'}</p>
+      </div>
+      {e
+        ? <Link className="bouton bouton--secondaire gp-echauf__btn" to={lien(w, e.id)}>Modifier</Link>
+        : <button type="button" className="bouton bouton--secondaire gp-echauf__btn" disabled={attente} onClick={creer}>Créer l’échauffement</button>}
+    </section>
+  )
+}
 
 const nbExos = (s) => (s.blocs ?? []).reduce((t, b) => t + (b.elements ?? []).length, 0)
 
@@ -92,13 +122,13 @@ export default function GrilleProgramme({ prog, verrous, types, lien, actions, a
       const id = modeleEnCours.current
       modeleEnCours.current = null
       setModeleGlisse(false); setDepot(null)
-      actions.ajouterModele(s, id, indexDepuis(ev, s))
+      actions.ajouterModele(s, id, placeReelle(semaines[s], indexDepuis(ev, s)))
       return
     }
     const de = enCours.current
     if (!de) return
     ev.preventDefault()
-    const index = indexDepuis(ev, s)
+    const index = placeReelle(semaines[s], indexDepuis(ev, s))
     enCours.current = null
     setGlisse(null); setDepot(null)
     if (ev.altKey) actions.dupliquer(de, { vers: s, index })
@@ -107,6 +137,8 @@ export default function GrilleProgramme({ prog, verrous, types, lien, actions, a
   const quitter = (ev) => { if (!ev.currentTarget.contains(ev.relatedTarget)) setDepot(null) }
 
   return (
+    <>
+    <EncadreEchauffement prog={prog} lien={lien} attente={attente} creer={() => actions.ajouterSeance(0, 'echauffement')} />
     <div className={`gp-zone${modeles ? ' gp-zone--modeles' : ''}${modeleGlisse ? ' est-glisse-modele' : ''}`}>
       {modeles && (
         <PanneauModeles modeles={modeles} types={types} semaines={semaines} courante={courante}
@@ -142,7 +174,7 @@ export default function GrilleProgramme({ prog, verrous, types, lien, actions, a
                   onClick={() => setMots((m) => ({ ...m, [w.id]: true }))}>
                   {(w.mot ?? '').trim() ? '✎ Mot' : '＋ Mot'}
                 </button>
-                <span className="sr-only">{w.seances.length} séance{w.seances.length > 1 ? 's' : ''}</span>
+                <span className="sr-only">{visibles(w).length} séance{visibles(w).length > 1 ? 's' : ''}</span>
               </div>
               {mots[w.id] && (
                 <label className="gp-mot">Mot pour le coaché
@@ -152,31 +184,31 @@ export default function GrilleProgramme({ prog, verrous, types, lien, actions, a
                 </label>
               )}
               <ol className="gp-liste" ref={(el) => { colonnes.current[s] = el }}>
-                {w.seances.length === 0 && depot?.s !== s && <li className="gp-vide">Aucune séance</li>}
-                {w.seances.map((x, i) => {
+                {visibles(w).length === 0 && depot?.s !== s && <li className="gp-vide">Aucune séance</li>}
+                {visibles(w).map(({ x, i }, k) => {
                   const f = faite(x.id)
                   const nb = nbExos(x)
                   return (
                     <li key={x.id} className="gp-item">
-                      {depot?.s === s && depot.index === i && <span className="gp-depot" aria-hidden="true"><span>Ici : séance {i + 1}</span></span>}
+                      {depot?.s === s && depot.index === k && <span className="gp-depot" aria-hidden="true"><span>Ici : séance {k + 1}</span></span>}
                       <article className={`gp-seance${f ? ' est-faite' : ''}${glisse?.s === s && glisse.se === i ? ' est-leve' : ''}`}
                         draggable={!f && !attente}
                         onDragStart={(ev) => { ev.dataTransfer.setData(TYPE_SEANCE, `${s}:${i}`); ev.dataTransfer.effectAllowed = 'copyMove'; enCours.current = { s, se: i }; setGlisse({ s, se: i }) }}
                         onDragEnd={() => { enCours.current = null; setGlisse(null); setDepot(null) }}>
                         <div className="gp-seance__corps">
-                          <p className="gp-seance__haut"><span className="gp-num">{String(i + 1).padStart(2, '0')}</span><span>{nomType(x.type, types)}</span>{x.presentiel && <span className="gp-presentiel">Présentiel</span>}</p>
+                          <p className="gp-seance__haut"><span className="gp-num">{String(k + 1).padStart(2, '0')}</span><span>{nomType(x.type, types)}</span>{typeAChoisir(x.type) && <span className="gp-a-choisir">· type à choisir</span>}{x.presentiel && <span className="gp-presentiel">Présentiel</span>}</p>
                           <h3 className="gp-seance__titre">
-                            <Link to={lien(s, x.id)}><span className="sr-only">Séance {i + 1} : </span>{x.titre || 'Séance sans titre'}</Link>
+                            <Link to={lien(s, x.id)}><span className="sr-only">Séance {k + 1} : </span>{x.titre || 'Séance sans titre'}</Link>
                           </h3>
                           <p className="gp-seance__meta">{nb} exercice{nb > 1 ? 's' : ''}{x.duree ? ` · ${x.duree} min` : ''}</p>
                           <p className={`gp-seance__etat${f ? ' est-faite' : ''}`}>{f ? '✓ Faite · non modifiable' : 'À faire'}</p>
                         </div>
                         {!attente && (
                           <div className="gp-seance__outils">
-                            <button type="button" className="gp-dup" aria-label={`Dupliquer la séance ${i + 1} de la semaine ${s + 1}`} title="Dupliquer juste après" onClick={() => actions.dupliquer({ s, se: i }, { vers: s, index: i + 1 })}><IconeCopier /></button>
-                            <MenuSeance nom={`séance ${i + 1}, semaine ${s + 1}`} semaines={semaines} courante={s} faite={f} place={i} total={w.seances.length}
+                            <button type="button" className="gp-dup" aria-label={`Dupliquer la séance ${k + 1} de la semaine ${s + 1}`} title="Dupliquer juste après" onClick={() => actions.dupliquer({ s, se: i }, { vers: s, index: i + 1 })}><IconeCopier /></button>
+                            <MenuSeance nom={`séance ${k + 1}, semaine ${s + 1}`} semaines={semaines} courante={s} faite={f} place={k} total={visibles(w).length}
                               dupliquer={(vers) => actions.dupliquer({ s, se: i }, vers === s ? { vers, index: i + 1 } : { vers })}
-                              deplacer={(vers, index) => actions.deplacer({ s, se: i }, index === undefined ? { vers } : { vers, index })}
+                              deplacer={(vers, index) => actions.deplacer({ s, se: i }, index === undefined ? { vers } : { vers, index: placeReelle(w, index) })}
                               supprimer={() => actions.supprimer(s, i, x)} versModele={actions.versModele ? () => actions.versModele(s, i) : undefined} />
                           </div>
                         )}
@@ -184,7 +216,7 @@ export default function GrilleProgramme({ prog, verrous, types, lien, actions, a
                     </li>
                   )
                 })}
-                {depot?.s === s && depot.index >= w.seances.length && <li className="gp-item"><span className="gp-depot" aria-hidden="true"><span>Ici : séance {w.seances.length + 1}</span></span></li>}
+                {depot?.s === s && depot.index >= visibles(w).length && <li className="gp-item"><span className="gp-depot" aria-hidden="true"><span>Ici : séance {visibles(w).length + 1}</span></span></li>}
               </ol>
               <AjoutSeance types={types} ajouter={(type) => actions.ajouterSeance(s, type)} />
             </section>
@@ -198,6 +230,7 @@ export default function GrilleProgramme({ prog, verrous, types, lien, actions, a
         )}
       </div>
     </div>
+    </>
   )
 }
 

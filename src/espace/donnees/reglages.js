@@ -9,7 +9,7 @@ export const TYPES_DE_BASE = [
   // l'échauffement du coaché (22 novembre 2026) : à part, toujours visible, hors des séances comptées
   { id: 'echauffement', nom: 'Échauffement' },
   { id: 'force', nom: 'Renforcement' },
-  { id: 'circuit', nom: 'Circuit' },
+  { id: 'circuit', nom: 'Circuit Training' },
   { id: 'liit', nom: 'LIIT (Zone 1-2)' },
   { id: 'liss', nom: 'LISS (Zone 2)' },
   { id: 'tempo', nom: 'Tempo (Zone 3)' },
@@ -17,6 +17,15 @@ export const TYPES_DE_BASE = [
   { id: 'hiit', nom: 'HIIT (Zone 5)' },
   { id: 'sit', nom: 'SIT (Effort maximal)' },
 ]
+// « + Séance » (Marie, 11 décembre 2026) : on choisit le travail, puis le type dans la séance elle-même.
+// Tant que le type n'est pas choisi, la séance a pour type l'id de sa famille (« musculaire » ou « cardio »).
+// L'échauffement n'y est plus : il a sa place à part, au-dessus des semaines du programme.
+export const FAMILLES = [
+  { id: 'musculaire', nom: 'Travail musculaire', types: ['force', 'circuit'] },
+  { id: 'cardio', nom: 'Travail cardio', types: ['liit', 'liss', 'tempo', 'seuil', 'hiit', 'sit'] },
+]
+export const familleDe = (type) => FAMILLES.find((f) => f.id === type || f.types.includes(type)) ?? null
+export const typeAChoisir = (type) => FAMILLES.some((f) => f.id === type)
 const ANCIENS_TYPES = { contraste: 'Contraste', course: 'Endurance fondamentale', serie: 'Série', superset: 'Superset' }
 
 // Formats de bloc proposés selon le type de séance (Marie, 23 novembre 2026). Un ancien type garde tous les formats.
@@ -32,7 +41,11 @@ export const FORMATS_PAR_TYPE = {
   liit: ['intervalles'],
 }
 export const TOUS_LES_FORMATS = ['series', 'superset', 'emom', 'amrap', 'tabata', 'fractionne', 'tours', 'hiit', 'continu', 'intervalles']
-export const formatsDuType = (type) => FORMATS_PAR_TYPE[type] ?? TOUS_LES_FORMATS
+export function formatsDuType(type) {
+  if (FORMATS_PAR_TYPE[type]) return FORMATS_PAR_TYPE[type]
+  const f = FAMILLES.find((x) => x.id === type) // type pas encore choisi : les formats de toute la famille
+  return f ? [...new Set(f.types.flatMap((t) => FORMATS_PAR_TYPE[t] ?? []))] : TOUS_LES_FORMATS
+}
 
 // Parties de la banque (15 novembre 2026) : chaque catégorie est rangée dans une partie (« Échauffement », « Séance »…).
 // `rangement` : [{ categorie, partie }] ; une catégorie non rangée va dans sa partie par défaut (voir partieDe).
@@ -64,6 +77,8 @@ export function nomType(id, types) {
   const t = (types ?? TYPES_DE_BASE).find((x) => x.id === id)
   if (t) return t.nom
   if (ANCIENS_TYPES[id]) return ANCIENS_TYPES[id]
+  const f = FAMILLES.find((x) => x.id === id)
+  if (f) return f.nom
   if (id === 'force' || !id) return 'Renforcement'
   return 'Séance'
 }

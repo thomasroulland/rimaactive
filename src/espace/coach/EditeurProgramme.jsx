@@ -8,7 +8,7 @@ import {
   ecouterModele, ecouterModelesSeance, ecouterModelesProgramme, enregistrerModele, nouvelIdModele, nouvelIdProgramme, ecouterSeancesClient, commenterSeance,
 } from '../depots.js'
 import {
-  nouveauProgramme, dupliquerSemaine, semaineVide, nouvelleSemaine, nouvelleSeance, ajouterAuBloc, ajouterBlocVide, deplacerBloc, deplacerElement, supprimerBloc, sansBlocsVides, retirerElement,
+  nouveauProgramme, dupliquerSemaine, sauverEchauffement, semaineVide, nouvelleSemaine, nouvelleSeance, ajouterAuBloc, ajouterBlocVide, deplacerBloc, deplacerElement, supprimerBloc, sansBlocsVides, retirerElement,
   garderSeancesFaites, remplacerExercice, ordreProgrammes, rafraichirExercices, dupliquerSeance, deplacerSeance, reglerNbSemaines, semaineEnCours, appliquerModele, versModele,
 } from '../donnees/programme.js'
 import { ajoutJours, aujourdhuiIso, dateLongue, lundiDe } from '../donnees/calculs.js'
@@ -432,7 +432,7 @@ export default function EditeurProgramme() {
       texte: `Ses ${semaine.seances.length} séance${semaine.seances.length > 1 ? 's' : ''} seront retirée${semaine.seances.length > 1 ? 's' : ''}.${n < nbSem ? ` Les semaines suivantes avancent d’une semaine (S${n + 1} devient S${n}).` : ''}`,
       libelle: 'Supprimer la semaine',
       action: () => {
-        muter((p) => { p.semaines.splice(i, 1) })
+        muter((p) => { sauverEchauffement(p, i); p.semaines.splice(i, 1) })
         aller({ semaine: Math.max(1, Math.min(n, nbSem - 1)) }, true)
         setErreur(''); setMessage(`Semaine S${n} supprimée.`)
       },
@@ -488,6 +488,10 @@ export default function EditeurProgramme() {
   const semaine = prog.semaines[semIdx]
   const seIdx = seanceId ? semaine.seances.findIndex((s) => s.id === seanceId) : -1
   const seance = seIdx >= 0 ? semaine.seances[seIdx] : null
+  // l'échauffement est à part (11 décembre 2026) : ni numéro, ni place parmi les séances de la semaine
+  const estEchauf = seance?.type === 'echauffement'
+  const duJour = semaine.seances.filter((x) => x.type !== 'echauffement')
+  const place = seance ? duJour.findIndex((x) => x.id === seance.id) : -1
   const publie = prog.statut === 'publié'
   const changements = publie && !modele ? nbChangements(prog, programmes?.find((p) => p.id === prog.id)) : 0
 
@@ -539,7 +543,7 @@ export default function EditeurProgramme() {
   const chemin = [
     { label: `Programme « ${prog.nom || 'sans nom'} »`, to: '?semaine=1' },
     { label: `Semaine ${semIdx + 1}`, to: seance ? lienSeance(null) : null },
-    ...(seance ? [{ label: seance.titre || `Séance ${seIdx + 1}` }] : []),
+    ...(seance ? [{ label: seance.titre || (estEchauf ? 'Échauffement' : `Séance ${place + 1}`) }] : []),
   ]
 
   // ---------- Vue programme : la semaine en colonnes ; une séance ouverte s'affiche dans un panneau à droite ----------
@@ -660,31 +664,31 @@ export default function EditeurProgramme() {
                   {modele && <><Link to="/espace/coach/modeles">Modèles</Link><span aria-hidden="true">›</span></>}
                   <Link to={lienSeance(null)} className="page-seance__retour">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-                    {prog.nom || (modele ? 'Modèle' : 'Programme')} · Semaine {semIdx + 1}
+                    {prog.nom || (modele ? 'Modèle' : 'Programme')}{estEchauf ? '' : ` · Semaine ${semIdx + 1}`}
                   </Link>
                 </nav>
                 {/* « Noter en présentiel » (1er décembre 2026) : programme envoyé, séance pas encore faite */}
-                {!modele && publieServeur && !estVerrou(seance.id) && (
+                {!modele && !estEchauf && publieServeur && !estVerrou(seance.id) && (
                   <Link to={`/espace/coach/clients/${uid}/seance/${prog.id}/${seance.id}`} className="page-seance__modele page-seance__presentiel">Noter en présentiel</Link>
                 )}
-                {!modele && (
+                {!modele && !estEchauf && (
                   <button type="button" className="page-seance__modele" onClick={() => enregistrerSeanceCommeModele(seance)}>
                     <svg viewBox="0 0 256 256" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M184,34H72A14,14,0,0,0,58,48V224a6,6,0,0,0,9.18,5.09L128,190.08l60.83,39a6,6,0,0,0,9.17-5.08V48A14,14,0,0,0,184,34Zm2,179L131.24,177.94a6,6,0,0,0-6.48,0L70,213V48a2,2,0,0,1,2-2H184a2,2,0,0,1,2,2Z" /></svg>
                     Enregistrer comme modèle
                   </button>
                 )}
-                <div className="page-seance__pager">
-                  {seIdx > 0
-                    ? <Link to={lienSeance(semaine.seances[seIdx - 1].id)} className="page-seance__fleche" aria-label="Séance précédente"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></Link>
+                {!estEchauf && <div className="page-seance__pager">
+                  {place > 0
+                    ? <Link to={lienSeance(duJour[place - 1].id)} className="page-seance__fleche" aria-label="Séance précédente"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></Link>
                     : <span className="page-seance__fleche" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></span>}
-                  <span className="page-seance__position">Séance {seIdx + 1} sur {semaine.seances.length}</span>
-                  {seIdx < semaine.seances.length - 1
-                    ? <Link to={lienSeance(semaine.seances[seIdx + 1].id)} className="page-seance__fleche" aria-label="Séance suivante"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></Link>
+                  <span className="page-seance__position">Séance {place + 1} sur {duJour.length}</span>
+                  {place < duJour.length - 1
+                    ? <Link to={lienSeance(duJour[place + 1].id)} className="page-seance__fleche" aria-label="Séance suivante"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></Link>
                     : <span className="page-seance__fleche" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></span>}
-                </div>
+                </div>}
               </div>
               <div className="page-seance__titre-ligne">
-                <h2 id="page-seance-titre" className="page-seance__titre">{seance.titre || `Séance ${seIdx + 1}`}</h2>
+                <h2 id="page-seance-titre" className="page-seance__titre">{seance.titre || (estEchauf ? 'Échauffement' : `Séance ${place + 1}`)}</h2>
                 <span className="page-seance__jour">{nomType(seance.type, reglages.types)}</span>
               </div>
               {(() => {

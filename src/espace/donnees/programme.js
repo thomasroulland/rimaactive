@@ -38,11 +38,24 @@ function copierSemaine(semaine) {
   return c
 }
 
+// L'échauffement est rangé dans une semaine mais n'en fait pas partie (11 décembre 2026) : il n'est jamais copié avec
+// une semaine, et une semaine retirée le laisse dans une autre.
+const estEchauf = (x) => x?.type === 'echauffement'
+export function sauverEchauffement(p, i) {
+  const ech = (p.semaines[i]?.seances ?? []).filter(estEchauf)
+  if (!ech.length) return
+  const vers = i > 0 ? i - 1 : 1
+  if (p.semaines[vers]) p.semaines[vers].seances.push(...ech)
+}
+
 export function dupliquerSemaine(programme, i) {
   const copie = copierSemaine(programme.semaines[i])
+  copie.seances = (copie.seances ?? []).filter((x) => !estEchauf(x))
   const p = structuredClone(programme)
-  if (i + 1 < p.semaines.length) p.semaines[i + 1] = copie
-  else p.semaines.push(copie)
+  if (i + 1 < p.semaines.length) {
+    copie.seances.push(...p.semaines[i + 1].seances.filter(estEchauf)) // l'échauffement rangé dans la semaine remplacée reste
+    p.semaines[i + 1] = copie
+  } else p.semaines.push(copie)
   return p
 }
 
@@ -144,6 +157,7 @@ export function reglerNbSemaines(programme, n, faites = new Set()) {
   while (p.semaines.length > n && p.semaines.length > 1) {
     const derniere = p.semaines[p.semaines.length - 1]
     if (derniere.seances.some((x) => faites.has(x.id))) break
+    sauverEchauffement(p, p.semaines.length - 1)
     p.semaines.pop()
   }
   return p

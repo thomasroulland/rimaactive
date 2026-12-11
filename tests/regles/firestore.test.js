@@ -257,6 +257,23 @@ describe('nouvelles informations du coaché', () => {
     await assertFails(deleteDoc(doc(B, 'utilisateurs/A/mesures/m1')))
     await assertSucceeds(deleteDoc(doc(A, 'utilisateurs/A/mesures/m1')))
   })
+  it('sorties (Allure) : créer, lire, supprimer ; pas de mise à jour ; champs et valeurs resserrés', async () => {
+    const so = (extra) => ({ date: '2026-12-10', activite: 'course', zone: null, forme: 'continu', distance: 8200, duree: 2710, reps: null,
+      effortDistance: null, effortDuree: null, recup: null, rpe: 6, note: '', creeLe: serverTimestamp(), ...extra })
+    await assertSucceeds(setDoc(doc(A, 'utilisateurs/A/sorties/s1'), so()))
+    await assertSucceeds(setDoc(doc(A, 'utilisateurs/A/sorties/s2'), so({ zone: 'hiit', forme: 'fractionne', distance: null, duree: null, reps: 8, effortDistance: 400, effortDuree: 90, recup: 60 })))
+    await assertSucceeds(getDoc(doc(coach, 'utilisateurs/A/sorties/s1')))
+    await assertFails(getDoc(doc(B, 'utilisateurs/A/sorties/s1')))
+    await assertFails(setDoc(doc(B, 'utilisateurs/A/sorties/s3'), so()))
+    await assertFails(setDoc(doc(A, 'utilisateurs/A/sorties/s4'), so({ activite: 'nage' })))
+    await assertFails(setDoc(doc(A, 'utilisateurs/A/sorties/s4'), so({ activite: 'marche' })))
+    await assertSucceeds(setDoc(doc(A, 'utilisateurs/A/sorties/s8'), so({ activite: 'elliptique' })))
+    await assertFails(setDoc(doc(A, 'utilisateurs/A/sorties/s5'), so({ distance: '8 km' })))
+    await assertFails(setDoc(doc(A, 'utilisateurs/A/sorties/s6'), so({ inconnu: 1 })))
+    await assertFails(setDoc(doc(A, 'utilisateurs/A/sorties/s7'), so({ note: 'x'.repeat(501) })))
+    await assertFails(updateDoc(doc(A, 'utilisateurs/A/sorties/s1'), { distance: 9000 }))
+    await assertSucceeds(deleteDoc(doc(A, 'utilisateurs/A/sorties/s1')))
+  })
   it('mesures et photos : champs, date et chemins resserrés', async () => {
     const m = (extra) => ({ date: '2026-11-17', poids: 72.5, creeLe: serverTimestamp(), ...extra })
     await assertFails(setDoc(doc(A, 'utilisateurs/A/mesures/m3'), m({ inconnu: 1 })))

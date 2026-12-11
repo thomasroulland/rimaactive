@@ -2291,6 +2291,7 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 .ec-ch2__courbe { width: 100%; height: auto; overflow: visible; }
 .ec-ch2__val { font: 800 12.5px var(--font-sans); fill: var(--ec-encre); }
 .ec-ch2__date { font: 600 11px var(--font-sans); fill: #88837b; }
+.ec-ch2__reps { font: 700 12.5px var(--font-sans); fill: var(--ec-encre); } /* « × 12 » sous la charge (11 décembre 2026) */
 .ec-ch2__record { margin: 0; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #fdf3d0; font: 600 14px/20px var(--font-sans); color: var(--ec-encre); }
 .ec-ch2__record > span:nth-child(2) { flex: 1; min-width: 0; }
 .ec-ch2__record .ec-coupe { width: 28px; height: 28px; }
@@ -2546,3 +2547,46 @@ button.ec-sg__n { cursor: pointer; }
 .ec-hr__boutons { display: flex; gap: 8px; justify-content: center; }
 @keyframes ec-hr-monte { from { transform: translateY(100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ec-hr__feuille { animation: none; } }
+
+/* ---------- Onglet « Allure » de Ma progression (Thomas, 11 décembre 2026) ---------- */
+.ec-al { display: grid; gap: 14px; }
+.ec-al__intro { display: grid; gap: 10px; justify-items: start; }
+.ec-al__form-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ec-al__groupe { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 6px; }
+.ec-al__puces, .ec-al__forme { display: flex; flex-wrap: wrap; gap: 8px; }
+.ec-al__aide { margin: 0; }
+.ec-al__trame { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 10px 14px; border-radius: 12px; background: #f4f3ef; }
+.ec-al__trame p { margin: 0; display: grid; gap: 2px; }
+.ec-al__trame-lab { font: 600 12.5px/18px var(--font-sans); color: var(--ec-gris, #57534e); }
+.ec-al__trame b { font: 800 15px/22px var(--font-sans); color: var(--ec-encre); }
+.ec-al__note { min-height: 64px; resize: vertical; }
+.ec-al__apercu { margin: 0; padding: 10px 14px; border-radius: 12px; background: #fdf3d0; font: 600 14px/20px var(--font-sans); color: var(--ec-encre); }
+.ec-al__apercu b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.ec-al__records { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.ec-al__records li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #f4f3ef; }
+.ec-al__rnom { font: 600 12.5px/18px var(--font-sans); color: var(--ec-gris, #57534e); }
+.ec-al__records b { font: 800 16px/22px var(--font-sans); color: var(--ec-encre); font-variant-numeric: tabular-nums; }
+.ec-al__rquand { font: 400 12.5px/18px var(--font-sans); color: var(--ec-gris, #57534e); }
+.ec-al__liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.ec-al__ligne { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #fff; }
+.ec-al__corps { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.ec-al__titre { display: flex; align-items: center; gap: 8px; font: 800 16px/22px var(--font-sans); color: var(--ec-encre); }
+.ec-al__meta { font: 400 14px/20px var(--font-sans); color: var(--ec-gris, #57534e); }
+.ec-al__resume { font: 600 14px/20px var(--font-sans); color: var(--ec-encre); font-variant-numeric: tabular-nums; }
+.ec-al__coupe { width: 24px; height: 24px; }
+@media (max-width: 420px) { .ec-al__liste { grid-template-columns: 1fr; } }
+
+/* ---------- Onglet « Circuits » de Ma progression (Marie, 11 décembre 2026) ---------- */
+.ec-ci { display: grid; gap: 14px; }
+.ec-ci__carte { display: grid; gap: 10px; }
+.ec-ci__progres { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ec-ci__progres li { padding: 4px 10px; border-radius: 999px; background: #f4f3ef; font: 700 14px/20px var(--font-sans); color: var(--ec-encre); }
+.ec-ci__progres li.est-mieux { background: #fdf3d0; }
+.ec-ci__seul { margin: 0; }
+.ec-ci__passages { list-style: none; margin: 0; padding: 0; display: grid; }
+.ec-ci__passages li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid #ece9e3; }
+.ec-ci__passages li:first-child { border-top: 0; }
+.ec-ci__date { flex: none; width: 64px; font: 600 14px/20px var(--font-sans); color: var(--ec-gris, #57534e); }
+.ec-ci__res { flex: 1; min-width: 0; font: 600 16px/22px var(--font-sans); color: var(--ec-encre); font-variant-numeric: tabular-nums; }
+.ec-ci__rpe { font-weight: 400; color: var(--ec-gris, #57534e); }
+.ec-ci__coupe { flex: none; align-self: center; width: 24px; height: 24px; }

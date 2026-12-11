@@ -498,6 +498,22 @@ export function supprimerMesure(uid, id) {
   return deleteDoc(doc(db, 'utilisateurs', uid, 'mesures', id))
 }
 
+// ---------- Sorties (onglet « Allure » : course, rameur, SkiErg, vélo… notés librement, 11 décembre 2026) ----------
+export function ecouterMesSorties(uid, rappel, erreur) {
+  return onSnapshot(
+    collection(db, 'utilisateurs', uid, 'sorties'),
+    (s) => rappel(s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.id.localeCompare(b.id))),
+    erreur,
+  )
+}
+// `sortie` : résultat de nettoyerSortie (donnees/allure.js). Pas de mise à jour : on ajoute ou on supprime, comme les mesures.
+export function ajouterSortie(uid, sortie) {
+  return addDoc(collection(db, 'utilisateurs', uid, 'sorties'), { ...sortie, creeLe: serverTimestamp() })
+}
+export function supprimerSortie(uid, id) {
+  return deleteDoc(doc(db, 'utilisateurs', uid, 'sorties', id))
+}
+
 export function ecouterMesPhotos(uid, rappel, erreur) {
   return onSnapshot(
     collection(db, 'utilisateurs', uid, 'photos'),

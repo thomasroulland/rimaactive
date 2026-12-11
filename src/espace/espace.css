@@ -1012,6 +1012,13 @@ a.lien-souligne:hover::after { transform: translateX(3px) rotate(45deg); }
 .ajout-seance__choix:hover, .ajout-seance__gerer:hover { background: var(--craie); }
 .ajout-seance__gerer { margin-top: 4px; border-top: 1px solid #ece9e3; border-radius: 0 0 10px 10px; color: var(--gris-chaud); font-size: 14px; }
 .ajout-seance__choix:focus-visible, .ajout-seance__gerer:focus-visible { outline: 2px solid var(--encre); outline-offset: -2px; }
+.ajout-seance__famille { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding-block: 8px; }
+.ajout-seance__famille > span { display: flex; flex-direction: column; gap: 2px; }
+.ajout-seance__famille small { font-size: 13px; font-weight: 500; color: var(--gris-chaud); }
+.ajout-seance__famille svg { flex: none; color: var(--gris-chaud); }
+.ajout-seance__retour { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--encre); cursor: pointer; }
+.ajout-seance__retour:hover { background: var(--craie); }
+.ajout-seance__retour:focus-visible { outline: 2px solid var(--encre); outline-offset: -2px; }
 @media (prefers-reduced-motion: no-preference) {
   .ajout-seance__menu { animation: ajout-menu .18s cubic-bezier(.3, .7, .2, 1); transform-origin: bottom left; }
   @keyframes ajout-menu { from { opacity: 0; transform: translateY(4px) scale(.97); } }
@@ -1382,6 +1389,14 @@ img.photo-attente { opacity: 1; }
 
 /* ========== Grille du programme : une colonne par semaine (maquette de Thomas, 15 novembre 2026) ========== */
 .gp-zone { position: relative; }
+/* Échauffement du programme (11 décembre 2026) : à part, au-dessus des semaines */
+.gp-echauf { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; padding: 14px 16px; border-radius: 16px; background: var(--blanc); border: 1px solid #ece9e3; }
+.gp-echauf__picto { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(242, 194, 48, .22); color: var(--encre); }
+.gp-echauf__txt { flex: 1 1 auto; min-width: 0; }
+.gp-echauf__txt h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.gp-echauf__txt p { margin: 2px 0 0; font-size: 14px; color: var(--gris-chaud); }
+.gp-echauf__btn { flex: none; }
+@media (max-width: 560px) { .gp-echauf { flex-wrap: wrap; } .gp-echauf__btn { width: 100%; justify-content: center; } }
 .gp { display: grid; gap: 14px; align-items: start; overflow-x: auto; padding: 4px 2px 14px; scroll-snap-type: x proximity; }
 .gp-col { min-width: 0; padding: 10px; border-radius: 20px; background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .85); display: grid; gap: 8px; scroll-snap-align: start; transition: background .2s ease, outline-color .2s ease; outline: 2px dashed transparent; outline-offset: -2px; }
 .gp-col.est-depot { background: rgba(242, 194, 48, .2); outline-color: #e0b200; }
@@ -2731,3 +2746,7 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
   .bb-col-exo { position: sticky; left: 0; z-index: 1; width: 130px; box-shadow: 4px 0 6px -4px rgba(22, 21, 20, .15); }
   .bb-exo { font-size: 14px; }
 }
+
+/* type de séance pas encore choisi (11 décembre 2026) */
+select.champ.est-a-choisir { border-color: var(--vermillon); box-shadow: 0 0 0 1px var(--vermillon); }
+.gp-a-choisir { color: var(--vermillon); font-weight: 700; }

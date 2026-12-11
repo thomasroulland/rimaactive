@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { enIntervalles, estEnSeries, resumeFormat } from '../donnees/seances.js'
 import { LETTRES, NOM_BLOC_MAX, nomBloc } from '../donnees/programme.js'
 import useReglages from './useReglages.js'
-import { formatsDuType, nomType } from '../donnees/reglages.js'
+import { familleDe, formatsDuType, nomType, typeAChoisir } from '../donnees/reglages.js'
 import PhotoStockee from './PhotoStockee.jsx'
 import ChoixExercice, { TYPE_GLISSE } from './ChoixExercice.jsx'
 
@@ -138,19 +138,21 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
           <legend className="sr-only">Séance {numero} de la semaine S{semaine}</legend>
           <div className="espace-carte espace-params espace-params--seance">
             <Champ id={ids('titre')} label="Titre" large valeur={seance.titre} changer={(v) => majSeance('titre', v)} />
-            <div className="champ-groupe espace-param">
-              <label htmlFor={ids('type')}>Type</label>
-              <select id={ids('type')} className="champ" value={seance.type} onChange={(e) => majSeance('type', e.target.value)}>
-                {types.map((t) => <option key={t.id} value={t.id}>{t.nom}</option>)}
-                {!types.some((t) => t.id === seance.type) && <option value={seance.type}>{nomType(seance.type, types)} (ancien type)</option>}
+            {seance.type !== 'echauffement' && <div className="champ-groupe espace-param">
+              {/* le type, parmi ceux du travail choisi avec « + Séance » (Marie, 11 décembre 2026) */}
+              <label htmlFor={ids('type')}>Type{familleDe(seance.type) ? ` · ${familleDe(seance.type).nom}` : ''}</label>
+              <select id={ids('type')} className={`champ${typeAChoisir(seance.type) ? ' est-a-choisir' : ''}`} value={seance.type} onChange={(e) => majSeance('type', e.target.value)}>
+                {typeAChoisir(seance.type) && <option value={seance.type} disabled>Choisir le type…</option>}
+                {types.filter((t) => t.id !== 'echauffement' && (!familleDe(seance.type) || familleDe(seance.type).types.includes(t.id))).map((t) => <option key={t.id} value={t.id}>{t.nom}</option>)}
+                {!familleDe(seance.type) && !types.some((t) => t.id === seance.type) && <option value={seance.type}>{nomType(seance.type, types)} (ancien type)</option>}
               </select>
-            </div>
+            </div>}
             <Champ id={ids('lieu')} label="Lieu" valeur={seance.lieu} changer={(v) => majSeance('lieu', v)} />
             {/* séance en présentiel (Marie, 2 décembre 2026) : c'est elle qui la note ; le coaché la voit, mais ne la remplit pas */}
-            <label className="es2-presentiel">
+            {seance.type !== 'echauffement' && <label className="es2-presentiel">
               <input type="checkbox" checked={seance.presentiel === true} onChange={(e) => majSeance('presentiel', e.target.checked)} />
               <span><b>En présentiel</b><small>Vous la notez ; la personne la voit une fois faite</small></span>
-            </label>
+            </label>}
             {/* plus de durée (18 novembre 2026) ; l'objectif revient sur quelques lignes, pour toutes les séances (Marie, 30 novembre 2026) */}
             {seance.type !== 'course' && (
               <Champ id={ids('objectif')} label="Objectif" large multiligne classe="espace-param--objectif" valeur={seance.objectif} changer={(v) => majSeance('objectif', v)} />

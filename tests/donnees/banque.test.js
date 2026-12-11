@@ -20,7 +20,7 @@ import { completerReglages, formatsDuType, nomType } from '../../src/espace/donn
 describe('réglages', () => {
   it('donne toujours la liste fixe des types de séance, et des listes par défaut', () => {
     const r = completerReglages({ types: [{ id: 'mob', nom: 'Mobilité' }] })
-    const attendu = ['Échauffement', 'Renforcement', 'Circuit', 'LIIT (Zone 1-2)', 'LISS (Zone 2)', 'Tempo (Zone 3)', 'Seuil (Zone 4)', 'HIIT (Zone 5)', 'SIT (Effort maximal)']
+    const attendu = ['Échauffement', 'Renforcement', 'Circuit Training', 'LIIT (Zone 1-2)', 'LISS (Zone 2)', 'Tempo (Zone 3)', 'Seuil (Zone 4)', 'HIIT (Zone 5)', 'SIT (Effort maximal)']
     expect(r.types.map((t) => t.nom)).toEqual(attendu)
     expect(r.categories.length).toBeGreaterThan(0)
     expect(completerReglages(null).types.map((t) => t.nom)).toEqual(attendu)

@@ -346,3 +346,22 @@ describe('modèles de programme (23 novembre 2026)', () => {
     expect(r.semaines[0].seances[0].id).not.toBe(m.semaines[0].seances[0].id)
   })
 })
+
+import { sauverEchauffement } from '../../src/espace/donnees/programme.js'
+describe('échauffement à part des semaines (11 décembre 2026)', () => {
+  const prog = () => ({ semaines: [
+    { id: 'w1', seances: [{ id: 'a', type: 'force', blocs: [] }, { id: 'e', type: 'echauffement', blocs: [] }] },
+    { id: 'w2', seances: [{ id: 'b', type: 'liss', blocs: [] }] },
+  ] })
+  it('dupliquer une semaine ne copie pas l’échauffement', () => {
+    const p = dupliquerSemaine(prog(), 0)
+    expect(p.semaines[1].seances.map((x) => x.type)).toEqual(['force'])
+    expect(p.semaines[0].seances.some((x) => x.id === 'e')).toBe(true)
+  })
+  it('une semaine retirée laisse l’échauffement dans une autre', () => {
+    const p = prog(); sauverEchauffement(p, 0); p.semaines.splice(0, 1)
+    expect(p.semaines[0].seances.map((x) => x.id)).toEqual(['b', 'e'])
+    const q = reglerNbSemaines({ semaines: [prog().semaines[1], prog().semaines[0]] }, 1)
+    expect(q.semaines[0].seances.map((x) => x.id)).toEqual(['b', 'e'])
+  })
+})

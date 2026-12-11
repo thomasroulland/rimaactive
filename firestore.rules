@@ -48,6 +48,25 @@ service cloud.firestore {
           && mesureOuNull('poids') && mesureOuNull('taille') && mesureOuNull('hanches')
           && mesureOuNull('poitrine') && mesureOuNull('bras') && mesureOuNull('cuisse');
       }
+      // Sorties de l'onglet « Allure » (11 décembre 2026) : lecture, création, suppression par le client ou la coach.
+      function nombreOuNull(champ) {
+        return request.resource.data[champ] == null || request.resource.data[champ] is number;
+      }
+      match /sorties/{id} {
+        allow read, delete: if estMoi(uid) || estCoach();
+        allow create: if (estMoi(uid) || estCoach())
+          && request.resource.data.keys().hasOnly(['date', 'activite', 'zone', 'forme', 'distance', 'duree', 'reps', 'effortDistance', 'effortDuree', 'recup', 'rpe', 'note', 'creeLe'])
+          && request.resource.data.keys().hasAll(['date', 'activite', 'zone', 'forme', 'distance', 'duree', 'reps', 'effortDistance', 'effortDuree', 'recup', 'rpe', 'note', 'creeLe'])
+          && request.resource.data.date is string
+          && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.creeLe == request.time
+          && request.resource.data.activite in ['course', 'rameur', 'skierg', 'velo', 'elliptique']
+          && (request.resource.data.zone == null || request.resource.data.zone in ['liit', 'liss', 'tempo', 'seuil', 'hiit', 'sit'])
+          && request.resource.data.forme in ['continu', 'fractionne']
+          && request.resource.data.note is string && request.resource.data.note.size() <= 500
+          && nombreOuNull('distance') && nombreOuNull('duree') && nombreOuNull('reps')
+          && nombreOuNull('effortDistance') && nombreOuNull('effortDuree') && nombreOuNull('recup') && nombreOuNull('rpe');
+      }
       // Photos de progression : le fichier doit être dans le dossier du client.
       match /photos/{id} {
         allow read, delete: if estMoi(uid) || estCoach();

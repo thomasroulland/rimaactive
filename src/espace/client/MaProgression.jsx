@@ -7,13 +7,16 @@ import MesPhotos from './MesPhotos.jsx'
 import useReglages from '../coach/useReglages.js'
 import { nomType } from '../donnees/reglages.js'
 import MesMesures from './MesMesures.jsx'
+import MesSorties from './MesSorties.jsx'
+import MesCircuits from './MesCircuits.jsx'
 import { frNombre } from '../donnees/resume.js'
 import { pointsAvecRecords } from '../donnees/progressionCharges.js'
 
 
 // Ma progression en onglets (Marie, 25 novembre 2026) : Charges, Séances (régularité et historique), Mesures, Photos.
 // Même style que Mon programme : une rangée de pastilles, puis des cartes blanches.
-const ONGLETS = [['charges', 'Charges'], ['seances', 'Séances'], ['mesures', 'Mesures'], ['photos', 'Photos']]
+// « Allure » : course, rameur, SkiErg, vélo (Thomas, 11 décembre 2026)
+const ONGLETS = [['charges', 'Charges'], ['allure', 'Allure'], ['circuits', 'Circuits'], ['seances', 'Séances'], ['mesures', 'Mesures'], ['photos', 'Photos']]
 
 export default function MaProgression({ uid, programme, programmes, faites, seances, records = [] }) {
   // ?onglet=mesures ou photos : depuis l'encart des rappels (3 décembre 2026)
@@ -41,6 +44,8 @@ export default function MaProgression({ uid, programme, programmes, faites, sean
             </section>
           </>
         )}
+        {onglet === 'allure' && <MesSorties uid={uid} seances={seances} programmes={programmes} />}
+        {onglet === 'circuits' && <MesCircuits seances={seances} programmes={programmes} />}
         {onglet === 'mesures' && <section className="ec-prog2__carte" aria-label="Mon poids et mes mensurations"><MesMesures uid={uid} /></section>}
         {onglet === 'photos' && <section className="ec-prog2__carte" aria-label="Mes photos"><MesPhotos uid={uid} /></section>}
       </div>
@@ -94,17 +99,20 @@ function CourbeCharges({ points }) {
   const x = (i) => (points.length === 1 ? L / 2 : marge + (i * (L - 2 * marge)) / (points.length - 1))
   const y = (c) => (max === min ? 52 : 80 - ((c - min) / (max - min)) * 52)
   const avecCoupes = points.some((p) => p.record)
+  // les répétitions sous chaque point, « × 12 » (Thomas, 11 décembre 2026) ; la date dessous
+  const reps = (p) => String(p.reps ?? '').trim()
   return (
-    <svg className="ec-ch2__courbe" viewBox={`0 0 ${L} ${avecCoupes ? 146 : 112}`} role="img"
-      aria-label={points.map((p) => `${jourMois(p.date)} : ${frNombre(p.charge)} kg${p.record ? ', record' : ''}`).join(' ; ')}>
+    <svg className="ec-ch2__courbe" viewBox={`0 0 ${L} ${avecCoupes ? 164 : 130}`} role="img"
+      aria-label={points.map((p) => `${jourMois(p.date)} : ${frNombre(p.charge)} kg${reps(p) ? ` × ${reps(p)}` : ''}${p.record ? ', record' : ''}`).join(' ; ')}>
       <polyline points={points.map((p, i) => `${x(i)},${y(p.charge)}`).join(' ')} fill="none" stroke="#ff4a1c" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       {points.map((p, i) => (
         <g key={i}>
           <circle cx={x(i)} cy={y(p.charge)} r="5" fill="#ff4a1c" />
           <text x={x(i)} y={y(p.charge) - 12} textAnchor="middle" className="ec-ch2__val">{frNombre(p.charge)}</text>
-          <text x={x(i)} y="106" textAnchor="middle" className="ec-ch2__date">{jourMois(p.date)}</text>
+          <text x={x(i)} y="106" textAnchor="middle" className="ec-ch2__reps">{reps(p) ? `× ${reps(p)}` : ''}</text>
+          <text x={x(i)} y="124" textAnchor="middle" className="ec-ch2__date">{jourMois(p.date)}</text>
           {p.record && (
-            <g transform={`translate(${x(i)} 130)`}>
+            <g transform={`translate(${x(i)} 148)`}>
               <circle r="12" fill="#f2c230" />
               <g transform="translate(-8 -8) scale(0.667)" fill="none" stroke="#161514" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" /><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
@@ -131,8 +139,9 @@ function Charges({ programmes, seances }) {
           <div className="ec-ch2__tete">
             <h2 className="ec-ch2__nom">{c.nom}</h2>
             {c.points.length > 1 && (
-              <p className={`ec-ch2__gain${c.gain > 0 ? ' est-plus' : ''}`}>
-                {c.gain > 0 ? `${frNombre(c.gain, true)} kg depuis le début` : c.gain < 0 ? `${frNombre(c.gain)} kg depuis le début` : 'Même charge : on consolide'}
+              <p className={`ec-ch2__gain${c.gain > 0 || c.gainReps > 0 ? ' est-plus' : ''}`}>
+                {c.gain > 0 ? `${frNombre(c.gain, true)} kg depuis le début` : c.gain < 0 ? `${frNombre(c.gain)} kg depuis le début`
+                  : c.gainReps > 0 ? `Même charge, +${c.gainReps} rep${c.gainReps > 1 ? 's' : ''} depuis le début` : 'Même charge : on consolide'}
               </p>
             )}
           </div>
@@ -141,7 +150,7 @@ function Charges({ programmes, seances }) {
             <p className="ec-ch2__record">
               <span className="ec-coupe"><Coupe /></span>
               <span>Dernier record : <b>{frNombre(c.dernierRecord.charge)} kg × {c.dernierRecord.reps}</b></span>
-              <b className="ec-records__plus">{frNombre(c.dernierRecord.plus, true)} kg</b>
+              <b className="ec-records__plus">{c.dernierRecord.en === 'reps' ? `+${c.dernierRecord.plus} rep${c.dernierRecord.plus > 1 ? 's' : ''}` : `${frNombre(c.dernierRecord.plus, true)} kg`}</b>
             </p>
           )}
         </section>
