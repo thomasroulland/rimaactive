@@ -112,7 +112,8 @@ export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes,
 // à remplir et un rond jaune en face ; les séries faites gardent ce qui a été noté et une coche verte ; les suivantes
 // montrent ce qui est prévu, en gris. Rien n'est rempli à la place du coaché : ce qu'il note est seulement proposé dans
 // la série suivante. L'effort se note une fois, à la fin.
-// Le repos : une petite horloge toujours en bas à droite, et la grande qui monte du bas après chaque série cochée.
+// Le repos : une horloge posée sous le tableau ; quand on ne la voit plus, une petite en bas à droite, et la grande
+// qui monte du bas après chaque série cochée.
 // Séries classiques : un exercice après l'autre (un tableau par exercice) ; superset : les exercices enchaînés dans chaque série.
 
 // « 10 », « 45 s » : les répétitions (ou la durée) notées pour une série ; « 12 » : les kilos
@@ -125,7 +126,7 @@ const estZero = (v) => /^0+([.,]0*)?$/.test(String(v ?? '').trim())
 
 const materielDe = (el) => (el.materiel && el.materiel !== 'À préciser' ? libelleMateriel(el) : '')
 
-// la bulle jaune « un mot de Marie », posée sur l'icône photo (Marie, 7 décembre 2026)
+// la bulle jaune « un mot de Marie », dans l'encart photo (Marie, 7 et 11 décembre 2026)
 const BULLE = <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11h7M8.5 14.5h4.5" /></svg>
 const IMAGE = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="11" r="2" /><path d="M21 16l-5-5-8 8" /></svg>
 
@@ -146,13 +147,13 @@ function ListeExos({ els, codes, voirConsignes }) {
         const { prescription, reperes, commentaire } = infosExo(el)
         return (
           <li key={el.id} className="ec-sl__exo">
-            <span className="ec-sl__code">{codes[k]}</span>
+            {codes[k] && <span className="ec-sl__code">{codes[k]}</span>}
             <span className="ec-sl__txt">
               <b>{el.nom}</b>
               <small>{prescription}</small>
               {reperes.length > 0 && <span className="ec-st-reperes">{reperes.map((r) => <span key={r}>{r}</span>)}</span>}
             </span>
-            <button type="button" className="ec-sl__photo" onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
+            <button type="button" className={`ec-sl__photo${commentaire ? ' avec-mot' : ''}`} onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
               {IMAGE}
               {commentaire && <span className="ec-sl__mot" title="Un mot de Marie">{BULLE}</span>}
             </button>
@@ -165,7 +166,8 @@ function ListeExos({ els, codes, voirConsignes }) {
 
 function Series({ bloc, lignes, notes, actions, voirConsignes, ouvrir, lecture }) {
   const els = bloc.elements ?? []
-  const codes = els.map((_, k) => `${bloc.lettre}${k + 1}`)
+  // un seul exercice : pas de « A1 », il n'apporte rien (Marie, 11 décembre 2026)
+  const codes = els.map((_, k) => (els.length > 1 ? `${bloc.lettre}${k + 1}` : ''))
   const [depart, setDepart] = useState(null) // série cochée : la grande horloge monte et le repos démarre
   const reposDe = (groupe) => [...groupe].reverse().map(({ el }) => secondesRepos(el.repos)).find((v) => v > 0) ?? null
   const reposer = (groupe) => { preparerSon(); setDepart({ n: Date.now(), prevu: reposDe(groupe) }) }
@@ -203,6 +205,7 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, ouvrir, act
     : (rpeDe(groupe[0].el) ? texteRpe(rpeDe(groupe[0].el)) : '')
   const note = notes[noteId] ?? ''
   const sansCharge = groupe.every(({ el }) => !chargeANoterSerie(el))
+  const sansCode = groupe.every(({ code }) => !code)
   const valider = (t) => {
     // le coaché écrit ce qu'il a fait : répétitions (ou durée) obligatoires, la charge peut rester vide (poids du corps)
     const manque = groupe.find(({ el }) => { const l = lignes(el)[t]; return l && vide(enDuree(el) ? (l.duree || l.reps) : l.reps) })
@@ -242,8 +245,8 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, ouvrir, act
   const libMesure = groupe.some(({ el }) => !enDuree(el)) ? 'Reps' : nomMesure(groupe[0].el)
   return (
     <div className="ec-sg-groupe">
-      <div className={`ec-sg${sansCharge ? ' sans-charge' : ''}`} role="table" aria-label={`Séries : ${groupe.map(({ el }) => el.nom).join(', ')}`}>
-        <div className="ec-sg__tete" role="row"><span role="columnheader">Série</span><span aria-hidden="true" /><span role="columnheader">{libMesure}</span>{!sansCharge && <span role="columnheader">Kg</span>}<span aria-hidden="true" /></div>
+      <div className={`ec-sg${sansCharge ? ' sans-charge' : ''}${sansCode ? ' sans-code' : ''}`} role="table" aria-label={`Séries : ${groupe.map(({ el }) => el.nom).join(', ')}`}>
+        <div className="ec-sg__tete" role="row"><span role="columnheader">Série</span>{!sansCode && <span aria-hidden="true" />}<span role="columnheader">{libMesure}</span>{!sansCharge && <span role="columnheader">Kg</span>}<span aria-hidden="true" /></div>
         {Array.from({ length: nb }, (_, t) => t).map((t) => {
           const faite = serieFaite(t)
           const enCours = actif && t === actuelle
@@ -254,7 +257,7 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, ouvrir, act
             if (!l) return null
             return (
               <div key={el.id} className="ec-sg__ligne" role="group" aria-label={`Série ${t + 1}, ${el.nom}`}>
-                <span className="ec-sg__code">{code}</span>
+                {code && <span className="ec-sg__code">{code}</span>}
                 {enCours || corrige ? cases(el, t) : (
                   <>
                     <span className="ec-sg__val">{faite ? texteMesure(el, l) : lecture ? '–' : prevuMesure(el)}</span>
@@ -305,12 +308,27 @@ function HorlogeRepos({ prevu, depart }) {
   const [fin, setFin] = useState(null) // heure de fin quand le repos tourne
   const [grand, setGrand] = useState(false)
   const [, battre] = useState(0)
-  const cadran = useRef(null)
-  const glisse = useRef(false)
+  // l'horloge posée sous le tableau, dans la place libre en bas de l'écran (Marie, 11 décembre 2026) :
+  // tant qu'on la voit en entier, la petite flottante et la grande qui monte ne servent pas
+  const pose = useRef(null)
+  const [poseVue, setPoseVue] = useState(false)
+  const vue = useRef(false)
+  const [compacte, setCompacte] = useState(false)
+  useEffect(() => {
+    const n = pose.current
+    if (!n || typeof IntersectionObserver === 'undefined') return undefined
+    const obs = new IntersectionObserver(([e]) => { vue.current = e.intersectionRatio > 0.95; setPoseVue(vue.current) }, { threshold: [0, 0.95, 1] })
+    obs.observe(n)
+    // peu de place sous le tableau (superset) : l'horloge se met en largeur, plus basse
+    const mesurer = () => { const haut = n.getBoundingClientRect().top + window.scrollY; setCompacte(window.innerHeight - haut < 330) }
+    mesurer()
+    window.addEventListener('resize', mesurer)
+    return () => { obs.disconnect(); window.removeEventListener('resize', mesurer) }
+  }, [])
   useEffect(() => {
     if (!depart) return
     const d = depart.prevu ? bornerRepos(depart.prevu) : lireRepos()
-    setDuree(d); setFin(Date.now() + d * 1000); setGrand(true)
+    setDuree(d); setFin(Date.now() + d * 1000); setGrand(!vue.current)
   }, [depart])
   useEffect(() => {
     if (!fin) return undefined
@@ -328,14 +346,6 @@ function HorlogeRepos({ prevu, depart }) {
   }, [grand])
   const reste = fin ? Math.max(0, (fin - Date.now()) / 1000) : duree
   const frac = Math.max(0, Math.min(1, reste / (fin ? duree : MAX_REPOS)))
-  const regler = (ev) => {
-    const b = cadran.current?.getBoundingClientRect()
-    if (!b) return
-    const x = ev.clientX - (b.left + b.width / 2), y = ev.clientY - (b.top + b.height / 2)
-    let a = Math.atan2(x, -y) / (2 * Math.PI)
-    if (a < 0) a += 1
-    setDuree(bornerRepos(a * MAX_REPOS))
-  }
   const lancer = () => { preparerSon(); garderRepos(duree); setFin(Date.now() + duree * 1000) }
   const ajuster = (d) => setFin((f) => Math.max(Date.now() + 1000, f + d * 1000))
   const passer = () => { setFin(null); setGrand(false) }
@@ -346,8 +356,15 @@ function HorlogeRepos({ prevu, depart }) {
       <button type="button" className="ec-hr__pas" onClick={passer}>Passer</button>
     </>
   )
+  const horloge = (
+    <>
+      <CadranRepos frac={frac} fin={fin} reste={reste} duree={duree} setDuree={setDuree} />
+      <div className="ec-hr__boutons">{fin ? boutons : <button type="button" className="ec-hr__pas est-jaune" onClick={lancer}>Lancer ▶</button>}</div>
+    </>
+  )
   return (
     <>
+      <section ref={pose} className={`ec-hr__pose${compacte ? ' est-compacte' : ''}`} aria-label="Repos">{!grand && horloge}</section>
       {grand && (
         <>
           <div className="ec-hr__voile" onClick={() => setGrand(false)} aria-hidden="true" />
@@ -356,19 +373,11 @@ function HorlogeRepos({ prevu, depart }) {
             <button type="button" className="ec-hr__reduire" onClick={() => setGrand(false)} aria-label="Réduire l’horloge">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </button>
-            <div ref={cadran} className={`ec-st-repos__cadran${fin ? '' : ' est-reglable'}`}
-              onPointerDown={(ev) => { if (fin) return; glisse.current = true; ev.currentTarget.setPointerCapture?.(ev.pointerId); regler(ev) }}
-              onPointerMove={(ev) => { if (glisse.current) regler(ev) }}
-              onPointerUp={() => { glisse.current = false }} onPointerCancel={() => { glisse.current = false }}>
-              <DessinCadran frac={frac} fin={fin} />
-              <div className="ec-st-repos__temps" aria-live={fin ? 'off' : 'polite'}><b>{mmss(reste)}</b></div>
-              {!fin && <input className="sr-only" type="range" min={PAS_REPOS} max={MAX_REPOS} step={PAS_REPOS} value={duree} aria-label="Durée du repos en secondes" onChange={(e) => setDuree(Number(e.target.value))} />}
-            </div>
-            <div className="ec-hr__boutons">{fin ? boutons : <button type="button" className="ec-hr__pas est-jaune" onClick={lancer}>Lancer ▶</button>}</div>
+            {horloge}
           </section>
         </>
       )}
-      {!grand && (
+      {!grand && !poseVue && (
         <div className={`ec-hr__petite${fin ? ' est-lancee' : ''}`}>
           <button type="button" className="ec-hr__mini" onClick={() => setGrand(true)} aria-label={`Repos ${mmss(reste)}. Agrandir l’horloge`}>
             <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#efebe4" strokeWidth="4" />
@@ -379,6 +388,30 @@ function HorlogeRepos({ prevu, depart }) {
         </div>
       )}
     </>
+  )
+}
+
+// le grand cadran : avant de lancer, on règle la durée en glissant le rond
+function CadranRepos({ frac, fin, reste, duree, setDuree }) {
+  const cadran = useRef(null)
+  const glisse = useRef(false)
+  const regler = (ev) => {
+    const b = cadran.current?.getBoundingClientRect()
+    if (!b) return
+    const x = ev.clientX - (b.left + b.width / 2), y = ev.clientY - (b.top + b.height / 2)
+    let a = Math.atan2(x, -y) / (2 * Math.PI)
+    if (a < 0) a += 1
+    setDuree(bornerRepos(a * MAX_REPOS))
+  }
+  return (
+    <div ref={cadran} className={`ec-st-repos__cadran${fin ? '' : ' est-reglable'}`}
+      onPointerDown={(ev) => { if (fin) return; glisse.current = true; ev.currentTarget.setPointerCapture?.(ev.pointerId); regler(ev) }}
+      onPointerMove={(ev) => { if (glisse.current) regler(ev) }}
+      onPointerUp={() => { glisse.current = false }} onPointerCancel={() => { glisse.current = false }}>
+      <DessinCadran frac={frac} fin={fin} />
+      <div className="ec-st-repos__temps" aria-live={fin ? 'off' : 'polite'}><b>{mmss(reste)}</b></div>
+      {!fin && <input className="sr-only" type="range" min={PAS_REPOS} max={MAX_REPOS} step={PAS_REPOS} value={duree} aria-label="Durée du repos en secondes" onChange={(e) => setDuree(Number(e.target.value))} />}
+    </div>
   )
 }
 
