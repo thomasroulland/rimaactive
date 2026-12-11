@@ -2464,7 +2464,7 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 
 /* ---------- Séance Renforcement : exercices, tableau série par série, horloge de repos (Marie, 10 décembre 2026) ---------- */
 .ec-sg-bloc { display: grid; gap: 10px; }
-.ec-sg-bloc.avec-horloge { padding-bottom: 76px; } /* la petite horloge ne cache pas la dernière série */
+
 .ec-sl { list-style: none; margin: 0; padding: 2px 12px; background: #fff; border-radius: 16px; }
 .ec-sl__exo { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
 .ec-sl__exo + .ec-sl__exo { border-top: 1px solid #efece6; }
@@ -2504,8 +2504,34 @@ button.ec-sg__n { cursor: pointer; }
 .ec-sg__fait { justify-self: end; width: 44px; height: 44px; display: grid; place-items: center; color: #2e9e5b; }
 .ec-sg__fait.est-bouton { border: 1.5px solid #2e9e5b; border-radius: 50%; background: #fff; cursor: pointer; }
 
+/* Carte des exercices et tableau un peu plus grands (Marie, 11 décembre 2026) ; la photo de l'exercice en vignette
+   à la place du pictogramme (Thomas, 11 décembre 2026). Un seul exercice : pas de colonne de code. */
+.ec-sl { padding: 2px 14px; }
+.ec-sl__exo { gap: 12px; padding: 12px 0; }
+.ec-sl__txt { gap: 3px; }
+.ec-sl__txt b { font-size: 16px; }
+.ec-sl__txt small { font-size: 14px; }
+.ec-sl__photo { width: 56px; height: 56px; padding: 0; border-radius: 12px; background: #fdf3d0; color: var(--ec-encre); }
+.ec-sl__photo:has(img) { background: #eee9e0; }
+.ec-sl__img { width: 100%; height: 100%; border-radius: 12px; object-fit: cover; display: block; }
+.ec-sl__photo .espace-photo--vide { display: grid; place-items: center; width: 100%; height: 100%; }
+.ec-sl__mot { right: -5px; top: -5px; width: 22px; height: 22px; box-shadow: 0 0 0 2px #fff; }
+.ec-sl__mot svg { width: 12px; height: 12px; }
+.ec-sg__tete { padding: 12px 12px 8px; font-size: 12.5px; }
+.ec-sg__serie { padding: 10px 12px; }
+.ec-sg__n { font-size: 16px; }
+.ec-sg__val { font-size: 16px; }
+.ec-sg__serie .ec-st-champ { height: 44px; }
+.ec-sg.sans-code .ec-sg__tete { grid-template-columns: 30px 1fr 1fr 44px; }
+.ec-sg.sans-code .ec-sg__tete > span:nth-child(n+2) { text-align: center; }
+.ec-sg.sans-code.sans-charge .ec-sg__tete { grid-template-columns: 30px 1fr 44px; }
+.ec-sg.sans-code .ec-sg__ligne { grid-template-columns: 1fr 1fr; }
+.ec-sg.sans-code.sans-charge .ec-sg__ligne { grid-template-columns: 1fr; }
+
 /* la petite horloge, toujours en bas à droite ; la grande monte du bas */
-.ec-hr__petite { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 999px; background: #fff; box-shadow: 0 6px 24px rgba(22, 21, 20, .16); }
+/* collée en bas de l'écran pendant qu'on fait défiler les séries, puis rangée sous le tableau, à droite : elle ne passe
+   jamais sur le pied de page noir ni sur la dernière série (Thomas, 11 décembre 2026) */
+.ec-hr__petite { position: sticky; justify-self: end; width: max-content; margin-top: 4px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 999px; background: #fff; box-shadow: 0 6px 24px rgba(22, 21, 20, .16); }
 .ec-hr__mini { position: relative; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; }
 .ec-hr__mini svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ec-hr__mini b { position: relative; font: 800 12.5px/1 var(--font-sans); color: var(--ec-encre); font-variant-numeric: tabular-nums; }

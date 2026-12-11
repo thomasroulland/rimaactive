@@ -138,22 +138,26 @@ function infosExo(el) {
   }
 }
 
-// Les exercices du bloc, dans une carte : la photo et les consignes s'ouvrent avec l'icône
+// Les exercices du bloc, dans une carte : la photo de l'exercice en vignette (Thomas, 11 décembre 2026), qui ouvre
+// les photos et les consignes ; sans photo, le pictogramme. Un seul exercice dans le bloc : pas de code « A1 ».
 function ListeExos({ els, codes, voirConsignes }) {
+  const seul = els.length === 1
   return (
     <ul className="ec-sl">
       {els.map((el, k) => {
         const { prescription, reperes, commentaire } = infosExo(el)
         return (
           <li key={el.id} className="ec-sl__exo">
-            <span className="ec-sl__code">{codes[k]}</span>
+            {!seul && <span className="ec-sl__code">{codes[k]}</span>}
             <span className="ec-sl__txt">
               <b>{el.nom}</b>
               <small>{prescription}</small>
               {reperes.length > 0 && <span className="ec-st-reperes">{reperes.map((r) => <span key={r}>{r}</span>)}</span>}
             </span>
             <button type="button" className="ec-sl__photo" onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
-              {IMAGE}
+              {(el.photos ?? []).filter(Boolean)[0]
+                ? <PhotoStockee chemin={el.photos.filter(Boolean)[0]} alt="" classe="ec-sl__img" vide={IMAGE} />
+                : IMAGE}
               {commentaire && <span className="ec-sl__mot" title="Un mot de Marie">{BULLE}</span>}
             </button>
           </li>
@@ -176,7 +180,7 @@ function Series({ bloc, lignes, notes, actions, voirConsignes, ouvrir, lecture }
         // séries classiques : l'exercice en cours est le premier qui n'est pas fini
         const enCours = els.findIndex((el) => lignes(el).some((l) => !l.fait))
         return els.map((el, k) => (
-          <Enchainement key={el.id} groupe={[{ el, code: codes[k] }]} lignes={lignes} notes={notes} noteId={el.id} fin="exo" actions={actions}
+          <Enchainement key={el.id} groupe={[{ el, code: els.length > 1 ? codes[k] : '' }]} lignes={lignes} notes={notes} noteId={el.id} fin="exo" actions={actions}
             ouvrir={ouvrir} actif={!lecture && k === enCours} lecture={lecture} reposer={reposer} />
         ))
       })()
@@ -239,11 +243,12 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, ouvrir, act
       </>
     )
   }
+  const sansCode = groupe.every(({ code }) => !code) // un seul exercice dans le bloc
   const libMesure = groupe.some(({ el }) => !enDuree(el)) ? 'Reps' : nomMesure(groupe[0].el)
   return (
     <div className="ec-sg-groupe">
-      <div className={`ec-sg${sansCharge ? ' sans-charge' : ''}`} role="table" aria-label={`Séries : ${groupe.map(({ el }) => el.nom).join(', ')}`}>
-        <div className="ec-sg__tete" role="row"><span role="columnheader">Série</span><span aria-hidden="true" /><span role="columnheader">{libMesure}</span>{!sansCharge && <span role="columnheader">Kg</span>}<span aria-hidden="true" /></div>
+      <div className={`ec-sg${sansCharge ? ' sans-charge' : ''}${sansCode ? ' sans-code' : ''}`} role="table" aria-label={`Séries : ${groupe.map(({ el }) => el.nom).join(', ')}`}>
+        <div className="ec-sg__tete" role="row"><span role="columnheader">Série</span>{!sansCode && <span aria-hidden="true" />}<span role="columnheader">{libMesure}</span>{!sansCharge && <span role="columnheader">Kg</span>}<span aria-hidden="true" /></div>
         {Array.from({ length: nb }, (_, t) => t).map((t) => {
           const faite = serieFaite(t)
           const enCours = actif && t === actuelle
@@ -254,7 +259,7 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, ouvrir, act
             if (!l) return null
             return (
               <div key={el.id} className="ec-sg__ligne" role="group" aria-label={`Série ${t + 1}, ${el.nom}`}>
-                <span className="ec-sg__code">{code}</span>
+                {code && <span className="ec-sg__code">{code}</span>}
                 {enCours || corrige ? cases(el, t) : (
                   <>
                     <span className="ec-sg__val">{faite ? texteMesure(el, l) : lecture ? '–' : prevuMesure(el)}</span>

@@ -679,3 +679,10 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   dans l'environnement de Claude, les captures utilisent un faux Turnstile.
 - Mise en page (demande de Thomas) : la case « Succès ! » reste visible, à gauche de « Envoyer », l'accord au-dessus ; sur
   ordinateur les 4 formules tiennent sur une ligne, pour que la page Contact ne défile pas.
+
+## 11 décembre 2026 — Séance sur téléphone : photo de l'exercice en vignette, horloge rangée sur le fond beige
+
+- `SeanceTelephone.jsx` (ListeExos) : la photo de l'exercice en vignette (56 px) à la place du pictogramme ; sans photo,
+  le pictogramme sur fond jaune pâle. Un seul exercice dans le bloc : pas de code « A1 » (carte et tableau, classe `sans-code`).
+- `coache.css` : textes de la carte et lignes du tableau un peu plus grands ; la petite horloge de repos est en `position: sticky`
+  sous le tableau (plus jamais sur le pied de page noir, ni sur la dernière série). Validé par Thomas : « Je valide le après », « Publie ».
