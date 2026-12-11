@@ -40,8 +40,10 @@ function apiLocale() {
 // et l'espace s'ouvre même sans réseau (salle de sport) : le site est gardé dans le téléphone, les photos des exercices aussi.
 // Les données (programme, séances, notes) restent hors ligne grâce au cache de Firestore (voir src/espace/firebase.js).
 const pwa = VitePWA({
-  registerType: 'autoUpdate', // une nouvelle version du site se met en place toute seule
-  injectRegister: 'auto',
+  // une nouvelle version attend : la cloche des notifications propose « Mettre à jour » (11 décembre 2026), sinon elle
+  // s'affiche quand l'application est fermée puis rouverte. Enregistrement : src/components/miseAJour.js.
+  registerType: 'prompt',
+  injectRegister: null,
   includeAssets: ['favicon.svg', 'favicon.png', 'apple-touch-icon.png'],
   manifest: {
     name: 'Rimaactive',

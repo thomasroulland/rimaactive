@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { ecouterMesProgrammes, ecouterMesSeances, garderPhotosProgramme } from '../depots.js'
 import { aujourdhuiIso } from '../donnees/calculs.js'
@@ -10,6 +10,7 @@ import PageProgression from './PageProgression.jsx'
 import Seance from './Seance.jsx'
 import Echauffement from './Echauffement.jsx'
 import Squelette from './Squelette.jsx'
+import { ClocheContexte } from '../coque/Coque.jsx'
 
 // Données du client en direct : programme affiché (en cours, sinon à venir, sinon le dernier), tous ses programmes publiés, ses séances faites.
 function useDonneesClient(uid) {
@@ -49,6 +50,11 @@ function useDonneesClient(uid) {
 // Routes du coaché : tableau de bord, programme et séance (la barre et le pied sont dans la Coque).
 export default function EspaceClient({ uid, profil }) {
   const donnees = useDonneesClient(uid)
+  // la cloche des notifications, dans la barre du haut (11 décembre 2026)
+  const fixerCloche = useContext(ClocheContexte)
+  const pret = !donnees.chargement && !donnees.erreur
+  useEffect(() => { fixerCloche(pret ? { uid, profil, programmes: donnees.programmes, seances: donnees.seances } : null) }, [pret, uid, profil, donnees.programmes, donnees.seances, fixerCloche])
+  useEffect(() => () => fixerCloche(null), [fixerCloche])
 
   return (
     <>

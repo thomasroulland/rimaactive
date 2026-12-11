@@ -5,11 +5,9 @@ import { semaineDe, phraseDuJour, numeroDansSemaine } from '../donnees/progressi
 import { statutSeance } from '../donnees/seances.js'
 import Avatar from './Avatar.jsx'
 import CetteSemaine from './CetteSemaine.jsx'
-import Nouveautes from './Nouveautes.jsx'
 import CarteNotifications from './CarteNotifications.jsx'
 import CarteInstallation from './CarteInstallation.jsx'
 import { CarteEchauffement } from './Echauffement.jsx'
-import CarteRappel from './CarteRappel.jsx'
 
 
 // Tableau de bord du coaché : avatar, bonjour, avancement, carte noire, puis « Cette semaine ».
@@ -38,15 +36,14 @@ export default function TableauDeBord({ uid, profil, programme, programmes, fait
         {erreurAvatar && <p className="ec-erreur" role="alert">{erreurAvatar}</p>}
       </div>
 
+      {/* notifications et rappels du jour : dans la cloche, en haut (Marie, 11 décembre 2026) */}
       <CarteNoire etat={etat} programme={programme} semaine={semaine} statut={etat.type === 'prochaine' ? statutSeance(seances, programme.id, etat.seance.id) : null} />
 
-      <CarteRappel uid={uid} profil={profil} />
       <CarteEchauffement programme={programme} />
       <CarteNotifications uid={uid} />
 
       <Duo>
         {programme && etat.type !== 'aucun' && <CetteSemaine programme={programme} semaine={semaine} faites={faites} seances={seances} commence={etat.type !== 'bientot'} />}
-        <Nouveautes uid={uid} programmes={programmes} seances={seances} />
       </Duo>
 
       {/* « Installer l'application » toujours en dernier (Marie, 22 novembre 2026) */}

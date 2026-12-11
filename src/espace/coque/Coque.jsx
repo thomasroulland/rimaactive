@@ -1,30 +1,37 @@
 import { installee } from '../../components/installation.js'
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import Entete from '../../components/Entete.jsx'
 import Pied from '../../components/Pied.jsx'
 import Snack from './Snack.jsx'
 import { seDeconnecter } from '../firebase.js'
+import Cloche from '../client/Cloche.jsx'
 import '../coache.css'
+
+// La cloche des notifications du coaché (11 décembre 2026) : l'espace client y met ses données, la barre l'affiche
+export const ClocheContexte = createContext(() => {})
 
 // Coque de l'espace : la barre et le pied du site (un seul composant partout), le contenu entre les deux.
 // `compte` : afficher le rond de compte et son menu (faux avant la connexion). `avatar` : adresse d'une photo de profil.
 // `site` : menu du site (Accueil, Mes offres, M'écrire) à la place des liens de l'espace (connexion, accord).
 // `client` : écrans du coaché (sélection, curseur et focus aux couleurs de la charte) ; les écrans du coach n'en ont pas.
 export default function Coque({ liens = [], compte = true, avatar = null, site = false, client = false, libelleCompte = null, children }) {
+  const [cloche, setCloche] = useState(null)
   return (
+    <ClocheContexte.Provider value={setCloche}>
     <div className={`ec-coque${client ? ' ec-coque--client' : ''}`}>
       <a className="lien-evitement" href="#contenu">Aller au contenu</a>
       {/* La même barre que le site (13 novembre 2026) : un seul composant partout */}
-      <BarreEspace liens={liens} site={site} compte={compte} avatar={avatar} libelleCompte={libelleCompte} />
+      <BarreEspace liens={liens} site={site} compte={compte} avatar={avatar} libelleCompte={libelleCompte} cloche={compte && !site ? cloche : null} />
       <main id="contenu" className="ec-main">{children}</main>
       <Snack />
       <Pied />
     </div>
+    </ClocheContexte.Provider>
   )
 }
 
-function BarreEspace({ liens, site, compte, avatar, libelleCompte }) {
+function BarreEspace({ liens, site, compte, avatar, libelleCompte, cloche }) {
   const { pathname, state } = useLocation()
   // Sur une séance, l'onglet d'où l'on vient reste allumé (maquette) : « Mon programme » si la séance a été ouverte
   // depuis Mon programme, sinon « Tableau de bord »
@@ -39,7 +46,7 @@ function BarreEspace({ liens, site, compte, avatar, libelleCompte }) {
       // barre des pages en bas seulement dans l'application installée ; dans le navigateur, elle gênait la barre de Safari :
       // les pages passent dans le menu ☰ en haut (Marie, 22 novembre 2026)
       rangee={!site && installee()}
-      compte={compte ? <MenuCompte avatar={avatar} libelle={libelleCompte} /> : undefined}
+      compte={compte ? <>{cloche && <Cloche {...cloche} />}<MenuCompte avatar={avatar} libelle={libelleCompte} /></> : undefined}
     />
   )
 }

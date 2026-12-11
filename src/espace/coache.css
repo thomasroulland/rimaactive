@@ -2590,3 +2590,32 @@ button.ec-sg__n { cursor: pointer; }
 .ec-ci__res { flex: 1; min-width: 0; font: 600 16px/22px var(--font-sans); color: var(--ec-encre); font-variant-numeric: tabular-nums; }
 .ec-ci__rpe { font-weight: 400; color: var(--ec-gris, #57534e); }
 .ec-ci__coupe { flex: none; align-self: center; width: 24px; height: 24px; }
+
+/* ---------- Cloche des notifications du coaché (maquette validée par Marie, 11 décembre 2026) ---------- */
+.entete .ec-rond.ec-cloche, .ec-rond.ec-cloche { position: relative; }
+.ec-cloche__point { position: absolute; top: 5px; right: 5px; width: 11px; height: 11px; border-radius: 50%; background: var(--ec-vermillon, #ff4a1c); box-shadow: 0 0 0 2px var(--ec-barre, #161514); }
+.ec-cloche__panneau { position: fixed; z-index: 90; width: min(400px, calc(100vw - 24px)); max-height: calc(100dvh - 100px); overflow: auto; overscroll-behavior: contain; background: #fff; border-radius: 22px; box-shadow: 0 24px 60px rgba(22, 21, 20, .28); font-family: var(--font-sans); color: #161514; }
+@media (max-width: 599px) { .ec-cloche__panneau { width: auto; } }
+.ec-cloche__tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 10px; }
+.ec-cloche__tete h2 { margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; }
+.ec-cloche__tout { min-height: 40px; padding: 0; border: 0; background: none; font: 600 14px/20px var(--font-sans); color: #57534e; text-decoration: underline; cursor: pointer; }
+.ec-cloche__vide { margin: 0; padding: 4px 20px 22px; font-size: 16px; line-height: 24px; color: #57534e; }
+.ec-cloche__liste { list-style: none; margin: 0; padding: 0 8px 8px; }
+.ec-cloche__el { display: flex; gap: 12px; align-items: flex-start; padding: 14px 12px; border-radius: 16px; }
+.ec-cloche__el + .ec-cloche__el { margin-top: 2px; }
+.ec-cloche__el.est-nouveau { background: #fdf8e6; }
+.ec-cloche__ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #f4f3ef; color: #161514; }
+.ec-cloche__el.est-nouveau .ec-cloche__ico { background: rgba(242, 194, 48, .22); }
+.ec-cloche__corps { flex: 1; min-width: 0; display: grid; gap: 3px; justify-items: start; }
+.ec-cloche__quoi { margin: 0; font-size: 16px; line-height: 22px; font-weight: 700; }
+.ec-cloche__det { margin: 0; font-size: 14px; line-height: 20px; color: #57534e; }
+.ec-cloche__mot { margin: 0; font-size: 14px; line-height: 20px; font-style: italic; }
+.ec-cloche__lien { display: inline-flex; align-items: center; min-height: 32px; font: 700 14px/20px var(--font-sans); color: #161514; text-decoration: underline; }
+.ec-cloche__maj { margin-top: 6px; }
+.ec-cloche__quand { flex: none; display: flex; align-items: center; gap: 6px; font-size: 12.5px; line-height: 18px; color: #57534e; }
+.ec-cloche__quand i { width: 8px; height: 8px; border-radius: 50%; background: #ff4a1c; }
+.ec-cloche__tout:focus-visible, .ec-cloche__lien:focus-visible { outline: 2px solid #161514; outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ec-cloche__panneau { animation: ec-cloche-ouvre .22s cubic-bezier(.22, 1, .36, 1) both; transform-origin: top right; }
+  @keyframes ec-cloche-ouvre { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+}

@@ -255,7 +255,7 @@ export default function EditeurProgramme() {
         await publierProgramme(prog.id)
         setProg((p) => ({ ...p, statut: 'publié' }))
       } else if (etaitPublie && !silencieux) {
-        notifierModification(prog.id) // le coaché est prévenu (19 novembre 2026)
+        await notifierModification(prog.id) // le coaché est prévenu (19 novembre 2026)
       }
       if (version.current === v) setModifie(false)
       if (!silencieux) setMessage(publier
@@ -288,7 +288,7 @@ export default function EditeurProgramme() {
       const aEcrire = rafraichirExercices(garderSeancesFaites(prog, serveur, verrous), exercices)
       await enregistrerProgramme(sansBlocsVides(aEcrire))
       await supprimerBrouillon(prog.id)
-      if (prevenir) notifierModification(prog.id)
+      if (prevenir) await notifierModification(prog.id)
       const envoyeLocal = sansBlocsVides(aEcrire)
       if (version.current === v) { setProg(envoyeLocal); setModifie(false) }
       setMessage(prevenir ? `Envoyé : ${client?.prenom ?? 'votre coaché'} a reçu une notification et voit la nouvelle version.` : `Enregistré : ${client?.prenom ?? 'votre coaché'} voit la nouvelle version, sans notification.`)

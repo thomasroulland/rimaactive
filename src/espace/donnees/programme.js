@@ -140,7 +140,7 @@ export function appliquerModele(programme, modele) {
 
 // « Enregistrer comme modèle » : le programme sans coaché, sans date et sans statut, avec de nouveaux identifiants
 export function versModele(programme, nom) {
-  const { id, majLe, client, statut, debut, ...reste } = structuredClone(programme) // eslint-disable-line no-unused-vars
+  const { id, majLe, client, statut, debut, notifieLe, notifModifLe, annonceLe, ...reste } = structuredClone(programme) // eslint-disable-line no-unused-vars
   return { ...reste, genre: 'programme', nom, debut: '', semaines: (reste.semaines ?? []).map(copierSemaine) }
 }
 
@@ -305,7 +305,7 @@ export function garderSeancesFaites(local, serveur, faites) {
 // Copie complète d'un programme, en brouillon, avec de nouveaux identifiants partout (13 novembre 2026)
 export function dupliquerProgramme(programme, { nom, debut }) {
   // sans les marqueurs de notification : la copie publiée doit prévenir le coaché (« Votre programme est prêt ! »)
-  const { id, majLe, notifieLe, notifModifLe, ...reste } = structuredClone(programme) // eslint-disable-line no-unused-vars
+  const { id, majLe, notifieLe, notifModifLe, annonceLe, ...reste } = structuredClone(programme) // eslint-disable-line no-unused-vars
   return { ...reste, nom, debut, statut: 'brouillon', semaines: (reste.semaines ?? []).map(copierSemaine) }
 }
 
@@ -409,7 +409,7 @@ export function proposerBlocSuivant(programme) {
 
 // Le nouveau bloc, en brouillon, commence avec une seule semaine : la dernière du bloc, recopiée (Marie ajuste puis duplique)
 export function creerBlocSuivant(programme, { nom, debut }) {
-  const { id, majLe, notifieLe, notifModifLe, ...reste } = structuredClone(programme) // eslint-disable-line no-unused-vars
+  const { id, majLe, notifieLe, notifModifLe, annonceLe, ...reste } = structuredClone(programme) // eslint-disable-line no-unused-vars
   const derniere = reste.semaines?.[reste.semaines.length - 1]
   return { ...reste, nom, debut, statut: 'brouillon', semaines: derniere ? [copierSemaine(derniere)] : [] }
 }

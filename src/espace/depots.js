@@ -328,21 +328,24 @@ export function nouvelIdProgramme() {
 // Une mise à jour n'écrit jamais `statut` : seul publierProgramme le change, pour qu'un onglet resté
 // ouvert sur un ancien brouillon ne dé-publie pas le programme.
 export async function enregistrerProgramme(programme, { creation = false } = {}) {
-  const { id, majLe, statut, ...donnees } = programme // majLe : remplacé par l’heure du serveur
+  // majLe : remplacé par l’heure du serveur ; annonceLe : seulement écrit par « Envoyer à … » (cloche du coaché)
+  const { id, majLe, statut, annonceLe, ...donnees } = programme // eslint-disable-line no-unused-vars
   const ref = doc(db, 'programmes', id)
   if (creation) await setDoc(ref, { ...donnees, statut: statut ?? 'brouillon', majLe: serverTimestamp() })
   else await updateDoc(ref, { ...donnees, majLe: serverTimestamp() })
 }
 
 export async function publierProgramme(id) {
-  await updateDoc(doc(db, 'programmes', id), { statut: 'publié', majLe: serverTimestamp() })
+  await updateDoc(doc(db, 'programmes', id), { statut: 'publié', majLe: serverTimestamp(), annonceLe: serverTimestamp() })
   // notification « nouveau programme » au coaché (une seule fois par programme, voir api/notifier-programme.js) ;
   // un échec n'empêche pas la publication
   appelerApi('/api/notifier-programme', { programme: id, type: 'nouveau' }).catch(() => {})
 }
 
-// Notification « programme modifié » au coaché (au plus une par heure, voir api/notifier-programme.js)
-export function notifierModification(id) {
+// « Envoyer à … » : le coaché voit « Marie a mis à jour … » dans sa cloche (annonceLe, 11 décembre 2026 : « Enregistrer »
+// ne change pas ce champ, donc ne sonne pas) et reçoit la notification « programme modifié » (au plus une par heure).
+export async function notifierModification(id) {
+  await updateDoc(doc(db, 'programmes', id), { annonceLe: serverTimestamp() })
   appelerApi('/api/notifier-programme', { programme: id, type: 'modifie' }).catch(() => {})
 }
 
