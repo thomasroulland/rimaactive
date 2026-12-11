@@ -2520,3 +2520,31 @@ button.ec-sg__n { cursor: pointer; }
 .ec-hr__boutons { display: flex; gap: 8px; justify-content: center; }
 @keyframes ec-hr-monte { from { transform: translateY(100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ec-hr__feuille { animation: none; } }
+
+/* Séance : plus grand sur les grands téléphones et au-delà (Marie, 11 décembre 2026, iPhone 16 Pro Max) */
+@media (min-width: 400px) {
+  .ec-sl { padding: 4px 14px; border-radius: 18px; }
+  .ec-sl__exo { gap: 12px; padding: 12px 0; }
+  .ec-sl__code, .ec-sg__code { min-width: 34px; height: 26px; font-size: 12.5px; }
+  .ec-sl__txt b { font-size: 16px; }
+  .ec-sl__txt small { font-size: 14px; }
+  .ec-sl__photo { width: 48px; height: 48px; border-radius: 12px; }
+  .ec-sl__photo svg { width: 20px; height: 20px; }
+  .ec-sl__mot { width: 22px; height: 22px; }
+  .ec-sg { border-radius: 18px; }
+  .ec-sg__tete { grid-template-columns: 34px 34px 1fr 1fr 52px; padding: 12px 12px 8px; font-size: 12.5px; }
+  .ec-sg.sans-charge .ec-sg__tete { grid-template-columns: 34px 34px 1fr 52px; }
+  .ec-sg__tete, .ec-sg__ligne { gap: 8px; }
+  .ec-sg__ligne { grid-template-columns: 34px 1fr 1fr; }
+  .ec-sg.sans-charge .ec-sg__ligne { grid-template-columns: 34px 1fr; }
+  .ec-sg__serie { grid-template-columns: 34px 1fr 52px; gap: 8px; padding: 12px; }
+  .ec-sg__lignes { gap: 8px; }
+  .ec-sg__n { font-size: 16px; }
+  .ec-sg__val { font-size: 16px; }
+  .ec-sg__serie .ec-st-champ { height: 48px; font-size: 20px; }
+  .ec-sg__ok, .ec-sg__fait { width: 52px; height: 52px; }
+  .ec-sg__ok svg, .ec-sg__fait svg { width: 24px; height: 24px; }
+  .ec-hr__mini { width: 60px; height: 60px; }
+  .ec-hr__mini b { font-size: 14px; }
+  .ec-hr__pas { min-height: 44px; font-size: 14px; }
+}
