@@ -2549,28 +2549,18 @@ button.ec-sg__n { cursor: pointer; }
   .ec-hr__pas { min-height: 44px; font-size: 14px; }
 }
 
-/* Séance (Marie, 11 décembre 2026) : l'encart photo en jaune clair, la bulle dedans ; pas de « A1 » quand le bloc
-   n'a qu'un exercice ; l'horloge posée sous le tableau, dans la place libre */
+/* Séance (Marie, 11 décembre 2026) : l'encart photo en jaune clair (la bulle reste sur le coin) ; pas de « A1 » quand
+   le bloc n'a qu'un exercice */
 .ec-sl__photo { background: #fbedbf; color: var(--ec-encre); }
-.ec-sl__photo.avec-mot { width: auto; padding: 0 8px; grid-auto-flow: column; gap: 6px; }
-.ec-sl__photo .ec-sl__mot { position: static; }
+.ec-sl__mot { box-shadow: 0 0 0 2px #fff; } /* la bulle se détache du jaune clair */
 .ec-sg.sans-code .ec-sg__tete { grid-template-columns: 30px 1fr 1fr 44px; }
 .ec-sg.sans-code.sans-charge .ec-sg__tete { grid-template-columns: 30px 1fr 44px; }
 .ec-sg.sans-code .ec-sg__tete > span:nth-child(2) { text-align: center; }
 .ec-sg.sans-code .ec-sg__ligne { grid-template-columns: 1fr 1fr; }
 .ec-sg.sans-code.sans-charge .ec-sg__ligne { grid-template-columns: 1fr; }
-.ec-hr__pose { min-height: 290px; display: grid; justify-items: center; align-content: center; gap: 14px; padding: 18px 16px; background: #fff; border-radius: 16px; }
-.ec-hr__pose .ec-st-repos__cadran { width: 200px; height: 200px; }
 @media (min-width: 400px) {
-  .ec-sl__photo.avec-mot { padding: 0 10px; }
   .ec-sg.sans-code .ec-sg__tete { grid-template-columns: 34px 1fr 1fr 52px; }
   .ec-sg.sans-code.sans-charge .ec-sg__tete { grid-template-columns: 34px 1fr 52px; }
   .ec-sg.sans-code .ec-sg__ligne { grid-template-columns: 1fr 1fr; }
   .ec-sg.sans-code.sans-charge .ec-sg__ligne { grid-template-columns: 1fr; }
-  .ec-hr__pose { border-radius: 18px; min-height: 310px; }
-  .ec-hr__pose .ec-st-repos__cadran { width: 220px; height: 220px; }
 }
-.ec-hr__pose.est-compacte { min-height: 0; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 18px; padding: 14px 16px; }
-.ec-hr__pose.est-compacte .ec-st-repos__cadran { width: 150px; height: 150px; }
-.ec-hr__pose.est-compacte .ec-hr__boutons { flex-direction: column; }
-.ec-hr__pose.est-compacte .ec-st-repos__temps b { font-size: 34px; }
