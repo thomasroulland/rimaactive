@@ -125,7 +125,7 @@ const estZero = (v) => /^0+([.,]0*)?$/.test(String(v ?? '').trim())
 
 const materielDe = (el) => (el.materiel && el.materiel !== 'À préciser' ? libelleMateriel(el) : '')
 
-// la bulle jaune « un mot de Marie », posée sur l'icône photo (Marie, 7 décembre 2026)
+// la bulle jaune « un mot de Marie », posée sur le coin de l'encart photo (Marie, 7 et 11 décembre 2026)
 const BULLE = <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11h7M8.5 14.5h4.5" /></svg>
 const IMAGE = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="11" r="2" /><path d="M21 16l-5-5-8 8" /></svg>
 
@@ -138,8 +138,8 @@ function infosExo(el) {
   }
 }
 
-// Les exercices du bloc, dans une carte : la photo de l'exercice en vignette (Thomas, 11 décembre 2026), qui ouvre
-// les photos et les consignes ; sans photo, le pictogramme. Un seul exercice dans le bloc : pas de code « A1 ».
+// Les exercices du bloc, dans une carte : l'encart jaune clair ouvre les photos et les consignes, la bulle jaune posée
+// sur son coin (Marie, 11 et 14 décembre 2026). Un seul exercice dans le bloc : pas de code « A1 ».
 function ListeExos({ els, codes, voirConsignes }) {
   const seul = els.length === 1
   return (
@@ -155,9 +155,7 @@ function ListeExos({ els, codes, voirConsignes }) {
               {reperes.length > 0 && <span className="ec-st-reperes">{reperes.map((r) => <span key={r}>{r}</span>)}</span>}
             </span>
             <button type="button" className="ec-sl__photo" onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
-              {(el.photos ?? []).filter(Boolean)[0]
-                ? <PhotoStockee chemin={el.photos.filter(Boolean)[0]} alt="" classe="ec-sl__img" vide={IMAGE} />
-                : IMAGE}
+              {IMAGE}
               {commentaire && <span className="ec-sl__mot" title="Un mot de Marie">{BULLE}</span>}
             </button>
           </li>
