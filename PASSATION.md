@@ -723,3 +723,10 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 `VITE_FIREBASE_EMULATEURS=1 npx vite build`, comptes de test `elisa@test.fr` / `marie@test.fr`, mot de passe `motdepasse1`.
 Séance de test : `/espace/seance/prog-elisa/s21` (programme `prog-elisa`, semaine 2, séance 1, bloc 0). Les vraies données
 des coachés ne sont pas accessibles : travailler seulement sur les comptes de test. Les 307 tests (`npx vitest run`) passent.
+
+**Attention (constaté le 14 décembre 2026)** : une autre discussion a mis en ligne sur `main`, le 11 décembre, trois commits
+(3261a0a « photo de l'exercice en vignette, pas de code A1 pour un exercice seul, horloge de repos rangée sous le tableau »,
+1c4bcbe « séance en deux temps… », 7776e77 « cloche des notifications »). L'« horloge rangée sous le tableau » va contre ce
+que Marie a demandé le 14 décembre (garder la petite horloge en bas à droite et la grande qui monte). Les commits de cette
+discussion-ci sont sur une branche à part (`claude/seance-encart-jaune-1797245042`), **pas fusionnés avec main** : il faudra comparer les deux
+versions avec Marie avant toute mise en ligne.
