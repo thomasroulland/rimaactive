@@ -1,7 +1,7 @@
 # Passation — site Rimaactive
 
 Document de reprise pour une nouvelle discussion avec Claude. À lire en entier avant de toucher au site.
-Mis à jour le 31 octobre 2026 (pages de formules et page M'écrire refaites, mises en ligne).
+Mis à jour le 14 décembre 2026 (voir la dernière rubrique « 10 au 14 décembre 2026 » pour le travail en cours).
 
 ## 1. Qui, quoi
 
@@ -679,3 +679,47 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   dans l'environnement de Claude, les captures utilisent un faux Turnstile.
 - Mise en page (demande de Thomas) : la case « Succès ! » reste visible, à gauche de « Envoyer », l'accord au-dessus ; sur
   ordinateur les 4 formules tiennent sur une ligne, pour que la page Contact ne défile pas.
+
+## 10 au 14 décembre 2026 — CGV Entreprises, « diplômée », tailles de texte, nouvel écran de séance
+
+**En ligne (accord écrit « Publie »)**
+- **CGV** : article « 14. Entreprises » (texte de Marie) ; articles 3 et 5 renvoient à l'article 14 ; phrase Report :
+  « Une séance peut être reportée sans frais si vous prévenez au moins 48 h avant. Si vous prévenez moins de 48 h avant, ou en
+  cas d'absence, la séance est due. » (commit 05b0ac4).
+- **« diplômée d'État » → « diplômée »** partout (le CQP n'est pas un diplôme d'État) : `seo.js`, `Connexion.jsx`, `Accueil.jsx`,
+  `public/llms.txt`. Les mentions légales (CQP, RNCP 40595) n'ont pas changé (d45734c).
+- **Tailles de texte de l'appli** : 7 tailles seulement, validées par Marie : 11 / 12,5 / 14 / 16 / 20 / 26 / 34 px (champs de
+  saisie 16 px minimum, sinon iPhone zoome) (2c47af5).
+- **Nouvel écran de séance « Renforcement »** (séries et supersets, `SeanceTelephone.jsx` : `ListeExos`, `Series`,
+  `Enchainement`, `HorlogeRepos` ; CSS `.ec-sl*`, `.ec-sg*`, `.ec-hr*` dans `coache.css`) (142d823) :
+  - en haut, les exercices du bloc dans une carte (code A1/A2, nom, prescription) ; la photo s'ouvre avec l'encart à droite ;
+    la **bulle jaune** (commentaire de Marie sur l'exercice) est **posée sur le coin** de cet encart ;
+  - dessous, un tableau série par série ; la série en cours est encadrée en vermillon, avec un **rond jaune** pour la valider ;
+  - repos : une **petite horloge toujours visible en bas à droite** et une **grande horloge qui monte du bas** après chaque série
+    cochée, avec −15 s, +15 s et Passer. **Marie tient à ce fonctionnement : ne pas le changer** (elle a refusé, le 14 décembre,
+    une horloge posée sous le tableau).
+
+**Prêt, PAS en ligne : attend le « Publie » de Marie** (commits a7a60a8, 17198ec, f33f914 sur la branche
+`claude/intelligent-turing-ibefvz`)
+- Écran de séance plus grand sur les grands téléphones (≥ 400 px, iPhone 16 Pro Max de Marie) : noms d'exercices 16 px, cases
+  48 px de haut, rond jaune 52 px, petite horloge 60 px.
+- **Encart photo en jaune clair** (`#fbedbf`, choix de Marie entre « jaune clair » et « contour jaune ») ; la bulle jaune reste sur
+  le coin, avec un liseré blanc.
+- **Plus de « A1 » quand le bloc n'a qu'un exercice** (classe `.sans-code`) ; A1/A2 restent dès qu'il y en a deux.
+- Les chiffres prévus dans les cases restent en gris clair (Marie : « laisse en gris clair »).
+- Dernières captures avant/après envoyées : `cm2-debut.png`, `cm2-repos.png` (dans le dossier temporaire de la discussion).
+  Marie n'a pas encore répondu sur ces deux images. Lui demander « Publie » avant de mettre en ligne.
+
+**En attente de Marie (plus ancien)**
+- Espace coach : captures et une phrase sur ce qui la gêne.
+- Avis sur les maquettes « Ma progression » en 4 onglets.
+- À faire par Marie : recopier `firestore.rules` et `storage.rules` dans la console Firebase ; réponse sur Sinao et l'avance
+  immédiate URSSAF ; demander à la CNIL ou à son comptable pour l'hébergement des données de santé (HDS).
+- Idées notées : captures de l'accueil, récap hebdomadaire avec charges proposées, courses libres, encart échauffement,
+  page « Mes coachés ».
+
+**Pour tester l'écran de séance en local** : émulateurs Firebase
+(`npx firebase emulators:start --project demo-rimaactive --only firestore,storage,auth`), build avec
+`VITE_FIREBASE_EMULATEURS=1 npx vite build`, comptes de test `elisa@test.fr` / `marie@test.fr`, mot de passe `motdepasse1`.
+Séance de test : `/espace/seance/prog-elisa/s21` (programme `prog-elisa`, semaine 2, séance 1, bloc 0). Les vraies données
+des coachés ne sont pas accessibles : travailler seulement sur les comptes de test. Les 307 tests (`npx vitest run`) passent.
