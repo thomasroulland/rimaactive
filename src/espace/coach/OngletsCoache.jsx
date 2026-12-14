@@ -437,7 +437,7 @@ function JourCalendrier({ date, evts, programmes, prenom, jours, aller, fermer }
                   <p className="jour2__surtitre">{p?.nom || 'Programme'} · Semaine {w + 1} · Séance {se + 1}</p>
                   <h3>{seance.titre || 'Séance'}</h3>
                 </div>
-                <SeanceFaiteCoach seance={seance} sf={choisi.sf} prenom={prenom} banque={banque} rpeVise={p?.semaines?.[w]?.rpe} semaine={w + 1} numero={se + 1}
+                <SeanceFaiteCoach seance={seance} sf={choisi.sf} prenom={prenom} banque={banque} rpeVise={String(seance.rpe ?? '').trim() || p?.semaines?.[w]?.rpe} semaine={w + 1} numero={se + 1}
                   commenter={(texte) => commenterSeance(choisi.sf.id, texte)} />
               </>
             )

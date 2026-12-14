@@ -2750,3 +2750,8 @@ p.es2-ajouter { justify-content: center; cursor: default; color: #9b958a; }
 /* type de séance pas encore choisi (11 décembre 2026) */
 select.champ.est-a-choisir { border-color: var(--vermillon); box-shadow: 0 0 0 1px var(--vermillon); }
 .gp-a-choisir { color: var(--vermillon); font-weight: 700; }
+
+/* RPE visé de la séance (Marie, 14 décembre 2026) : une petite case entre « Lieu » et « En présentiel » */
+@media (min-width: 1101px) {
+  .es2__seance .espace-params--seance { grid-template-columns: minmax(150px, 1.3fr) minmax(190px, 1fr) minmax(110px, .8fr) 96px minmax(200px, 2fr); }
+}

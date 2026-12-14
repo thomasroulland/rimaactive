@@ -10,7 +10,7 @@ export function nouvelId() {
 function seanceVide() {
   return {
     id: nouvelId(), titre: '', lieu: '', duree: '', objectif: '', type: 'force',
-    consigne: '', distance: '', temps: '', blocs: [],
+    consigne: '', distance: '', temps: '', rpe: '', blocs: [],
   }
 }
 

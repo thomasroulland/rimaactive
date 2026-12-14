@@ -694,7 +694,7 @@ export default function EditeurProgramme() {
               {(() => {
                 const sf = !modele && estVerrou(seance.id) ? seancesFaites.find((x) => x.programme === prog.id && x.seance === seance.id && x.statut === 'terminée') : null
                 return sf
-                  ? <SeanceFaiteCoach seance={seance} sf={sf} prenom={client?.prenom} banque={exercices} rpeVise={semaine?.rpe} semaine={semIdx + 1} numero={seIdx + 1}
+                  ? <SeanceFaiteCoach seance={seance} sf={sf} prenom={client?.prenom} banque={exercices} rpeVise={String(seance.rpe ?? '').trim() || semaine?.rpe} semaine={semIdx + 1} numero={seIdx + 1}
                     commenter={(texte) => commenterSeance(sf.id, texte).then(() => setMessage('Commentaire envoyé.')).catch((e) => setErreur(messageErreur(e.code)))} />
                   : (
               <EditeurSeance seance={seance} numero={seIdx + 1} semaine={semIdx + 1} verrou={estVerrou(seance.id)} attente={verrous === null} exercices={exercices} rm={modele ? undefined : chargesMax({ seances: seancesClient, programmes, manuel: client?.chargesMax, ancien: client?.rm })}

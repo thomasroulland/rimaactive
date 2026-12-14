@@ -148,6 +148,10 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
               </select>
             </div>}
             <Champ id={ids('lieu')} label="Lieu" valeur={seance.lieu} changer={(v) => majSeance('lieu', v)} />
+            {/* RPE visé de la séance, en plus de celui de la semaine (Marie, 14 décembre 2026) ; vide : celui de la semaine */}
+            {seance.type !== 'echauffement' && (
+              <Champ id={ids('rpe')} label="RPE visé" mode="decimal" indice="–" classe="espace-param--rpe" valeur={seance.rpe} changer={(v) => majSeance('rpe', v)} />
+            )}
             {/* séance en présentiel (Marie, 2 décembre 2026) : c'est elle qui la note ; le coaché la voit, mais ne la remplit pas */}
             {seance.type !== 'echauffement' && <label className="es2-presentiel">
               <input type="checkbox" checked={seance.presentiel === true} onChange={(e) => majSeance('presentiel', e.target.checked)} />

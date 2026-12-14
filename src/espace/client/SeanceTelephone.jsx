@@ -29,7 +29,7 @@ export function ObjectifRepliable({ texte }) {
   )
 }
 
-export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes, resultats, actions, voirConsignes, aller, finir, retour, lecture = false, objectif = '' }) {
+export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes, resultats, actions, voirConsignes, aller, finir, retour, lecture = false, objectif = '', rpeVise = '' }) {
   const [plan, setPlan] = useState(false)
   const [feuille, setFeuille] = useState(null) // { type: 'serie' | 'tour' | 'bloc' | 'note', ... }
   const nb = blocs.length
@@ -75,6 +75,10 @@ export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes,
       {/* l'objectif de la séance écrit par Marie, sur le premier bloc (30 novembre 2026) */}
       {String(objectif ?? '').trim() && (
         <ObjectifRepliable texte={objectif} />
+      )}
+      {/* l'effort visé de la séance (sinon celui de la semaine), sur le premier bloc (Marie, 14 décembre 2026) */}
+      {String(rpeVise ?? '').trim() && (
+        <p className="ec-st-rpevise">Effort visé <b>RPE {texteRpe(rpeVise)}</b></p>
       )}
       {/* seulement le nom du bloc de Marie, sans « Biset », « Séries »… (23 novembre 2026) */}
       <div className="ec-st__ligne">
@@ -138,8 +142,9 @@ function infosExo(el) {
   }
 }
 
-// Les exercices du bloc, dans une carte : l'encart jaune clair ouvre les photos et les consignes, la bulle jaune posée
-// sur son coin (Marie, 11 et 14 décembre 2026). Un seul exercice dans le bloc : pas de code « A1 ».
+// Les exercices du bloc, dans une carte : la vraie photo de l'exercice en vignette (Marie, 14 décembre 2026), qui ouvre
+// les photos et les consignes ; sans photo, le pictogramme sur jaune clair. La bulle jaune est posée sur son coin.
+// Un seul exercice dans le bloc : pas de code « A1 ». En superset, chaque code a sa couleur (A1, A2, A3).
 function ListeExos({ els, codes, voirConsignes }) {
   const seul = els.length === 1
   return (
@@ -148,14 +153,16 @@ function ListeExos({ els, codes, voirConsignes }) {
         const { prescription, reperes, commentaire } = infosExo(el)
         return (
           <li key={el.id} className="ec-sl__exo">
-            {!seul && <span className="ec-sl__code">{codes[k]}</span>}
+            {!seul && <span className={`ec-sl__code est-rang${k % 3}`}>{codes[k]}</span>}
             <span className="ec-sl__txt">
               <b>{el.nom}</b>
               <small>{prescription}</small>
               {reperes.length > 0 && <span className="ec-st-reperes">{reperes.map((r) => <span key={r}>{r}</span>)}</span>}
             </span>
             <button type="button" className="ec-sl__photo" onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
-              {IMAGE}
+              {(el.photos ?? []).filter(Boolean)[0]
+                ? <PhotoStockee chemin={el.photos.filter(Boolean)[0]} alt="" classe="ec-sl__img" vide={IMAGE} />
+                : IMAGE}
               {commentaire && <span className="ec-sl__mot" title="Un mot de Marie">{BULLE}</span>}
             </button>
           </li>
@@ -214,7 +221,12 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, ouvrir, act
     if (Array.from({ length: nb }, (_, k) => k).every((k) => k === t || serieFaite(k))) ouvrir(fin === 'exo' ? { type: 'exo', id: noteId } : { type: 'superset' })
     else reposer(groupe) // repos avant la série suivante (Marie, 24 novembre 2026)
   }
-  const decocher = (t) => { groupe.forEach(({ el }) => { if (lignes(el)[t]?.fait) actions.decocherSerie(el, t) }); setOuverte(-1) }
+  // correction d'une série faite (Marie, 14 décembre 2026) : le rond jaune garde la série faite avec les nouveaux chiffres
+  const corriger = (t) => {
+    const manque = groupe.find(({ el }) => { const l = lignes(el)[t]; return l && vide(enDuree(el) ? (l.duree || l.reps) : l.reps) })
+    if (manque) { setAlerte(`${manque.el.id}-${t}`); document.getElementById(`st-${manque.el.id}-${t}`)?.focus(); return }
+    setAlerte(''); setOuverte(-1)
+  }
   // les cases d'un exercice pour une série (série en cours, ou série faite rouverte)
   const cases = (el, t) => {
     const l = lignes(el)[t]
@@ -252,12 +264,12 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, ouvrir, act
           const enCours = actif && t === actuelle
           const corrige = !lecture && faite && ouverte === t
           const etat = lecture ? (faite ? 'est-faite' : 'est-sautee') : enCours ? 'est-cours' : faite ? 'est-faite' : 'est-avenir'
-          const lignesSerie = groupe.map(({ el, code }) => {
+          const lignesSerie = groupe.map(({ el, code }, k) => {
             const l = lignes(el)[t]
             if (!l) return null
             return (
               <div key={el.id} className="ec-sg__ligne" role="group" aria-label={`Série ${t + 1}, ${el.nom}`}>
-                {code && <span className="ec-sg__code">{code}</span>}
+                {code && <span className={`ec-sg__code est-rang${k % 3}`}>{code}</span>}
                 {enCours || corrige ? cases(el, t) : (
                   <>
                     <span className="ec-sg__val">{faite ? texteMesure(el, l) : lecture ? '–' : prevuMesure(el)}</span>
@@ -272,12 +284,16 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, ouvrir, act
               {faite && !lecture
                 ? <button type="button" className="ec-sg__n" onClick={() => setOuverte(corrige ? -1 : t)} aria-expanded={corrige} aria-label={corrige ? `Fermer la série ${t + 1}` : `Série ${t + 1} faite. Toucher pour corriger`}>{t + 1}</button>
                 : <span className="ec-sg__n">{t + 1}</span>}
-              <div className="ec-sg__lignes">{lignesSerie}</div>
+              {faite && !lecture && !corrige
+                // toute la ligne d'une série faite se touche pour la corriger, pas seulement son numéro (Marie, 14 décembre 2026)
+                ? <button type="button" className="ec-sg__lignes est-bouton" onClick={() => setOuverte(t)} aria-label={`Corriger la série ${t + 1}`}>{lignesSerie}</button>
+                : <div className="ec-sg__lignes">{lignesSerie}</div>}
               {enCours
                 ? <button type="button" className="ec-sg__ok" onClick={() => valider(t)} aria-label={`Série ${t + 1} terminée`}><Coche taille={20} /></button>
                 : corrige
-                  ? <button type="button" className="ec-sg__fait est-bouton" onClick={() => decocher(t)} aria-label={`Décocher la série ${t + 1}`}><Coche taille={20} /></button>
-                  : faite ? <span className="ec-sg__fait" aria-label="faite"><Coche taille={20} /></span> : <span />}
+                  ? <button type="button" className="ec-sg__ok" onClick={() => corriger(t)} aria-label={`Série ${t + 1} corrigée`}><Coche taille={20} /></button>
+                  : faite && !lecture ? <button type="button" className="ec-sg__fait est-touchable" onClick={() => setOuverte(t)} aria-label={`Série ${t + 1} faite. Toucher pour corriger`}><Coche taille={20} /></button>
+                    : faite ? <span className="ec-sg__fait" aria-label="faite"><Coche taille={20} /></span> : <span />}
             </div>
           )
         })}

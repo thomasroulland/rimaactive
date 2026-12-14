@@ -188,7 +188,8 @@ function EcranSeance({ programmeId, seanceId, programmes, seances, presentiel = 
   const { seance, semaine } = item
   const numero = liste.filter((x) => x.semaine === semaine).indexOf(item) + 1
   const course = seance.type === 'course'
-  const rpeVise = programme.semaines?.[semaine - 1]?.rpe
+  // le RPE visé de la séance, sinon celui de la semaine (Marie, 14 décembre 2026)
+  const rpeVise = String(seance.rpe ?? '').trim() || programme.semaines?.[semaine - 1]?.rpe
 
   // ce qui est enregistré, recouvert par ce qui vient d'être saisi
   const series = { ...(fait?.series ?? {}), ...modifs.series }
@@ -302,7 +303,7 @@ function EcranSeance({ programmeId, seanceId, programmes, seances, presentiel = 
             {bloc ? (
               unExercice ? (
                 <BlocTelephone key={bloc.id} bloc={bloc} etape={ici} blocs={listeBlocs} prog={prog} lignes={lignes} notes={notes} resultats={blocs} actions={actions}
-                  voirConsignes={setFiche} aller={aller} finir={() => aller(nb)} retour={retourPetit} lecture={verrou} objectif={ici === 0 ? seance.objectif : ''} />
+                  voirConsignes={setFiche} aller={aller} finir={() => aller(nb)} retour={retourPetit} lecture={verrou} objectif={ici === 0 ? seance.objectif : ''} rpeVise={ici === 0 ? rpeVise : ''} />
               ) : (
                 <>
                   {!galerie && <BandeauBloc surtitre={titre} bloc={bloc} prog={prog} etape={ici} blocs={listeBlocs} aller={aller} finir={() => aller(nb)} verrou={verrou} />}
