@@ -711,10 +711,12 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - **Vignette** : la vraie photo de l'exercice, tenue dans son carré, avec la bulle jaune sur le coin ; sans photo, le pictogramme
   sur jaune clair (#fbedbf). Écran un peu plus grand sur les grands téléphones (≥ 400 px, iPhone 16 Pro Max de Marie).
 - **RPE visé par séance** : case « RPE visé » dans l'éditeur de séance du coach (entre Lieu et En présentiel), champ `rpe` de la
-  séance. Vide = RPE de la semaine. Côté coaché : « Effort visé RPE x » en haut du premier bloc ; à la relecture coach, comparaison
-  avec ce RPE.
-- **Supersets en couleurs** (palette validée par Marie) : A1 corail #ff8f6e, A2 abricot #ffb98c, A3 pêche #ffdcc4, chiffre encre ;
-  au-delà, les couleurs reprennent. Même couleur dans la carte du haut et sur chaque ligne du tableau. Pas de code « A1 » quand le
+  séance. Vide = RPE de la semaine ; les deux vides = rien d'affiché. Marie : RPE par séance pour les intermédiaires et avancés,
+  par semaine pour les débutants. Côté coaché (15 décembre, 2e envoi) : une pastille « RPE x » sur la ligne de chaque séance
+  (« Ma semaine » et Mon programme) ; plus de bande « Effort visé cette semaine », plus rien dans la séance elle-même.
+  À la relecture coach, comparaison avec ce RPE.
+- **Supersets** (palette validée par Marie après essais corail puis noirs) : carrés blancs bordés de vermillon (A1), jaune (A2),
+  gris contrôle (A3), chiffre encre ; au-delà, les couleurs reprennent. Même couleur dans la carte du haut et sur chaque ligne du tableau. Pas de code « A1 » quand le
   bloc n'a qu'un exercice.
 - **Corriger une série faite** : toute la ligne (ou la coche verte) se touche, même quand toutes les séries sont faites ; on change
   les chiffres et le rond jaune garde la série faite. Possible tant que la séance n'est pas enregistrée. Avant, seul le petit
