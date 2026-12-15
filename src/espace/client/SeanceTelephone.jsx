@@ -148,7 +148,7 @@ function ListeExos({ els, codes, voirConsignes, actif = null, kg = null }) {
       {els.map((el, k) => {
         const { prescription, reperes, commentaire } = infosExo(el)
         return (
-          <li key={el.id} className={`ec-sl__exo${actif === k ? ' est-actif' : ''}`}>
+          <li key={el.id} className={`ec-sl__exo${actif === k ? ' est-actif' : ''}`} aria-current={actif === k ? 'step' : undefined}>
             {!seul && <span className={`ec-sl__code est-rang${k % 3}`}>{codes[k]}</span>}
             <span className="ec-sl__txt">
               <b>{el.nom}</b>

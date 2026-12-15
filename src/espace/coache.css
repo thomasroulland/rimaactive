@@ -2702,3 +2702,11 @@ button.ec-sg__n { cursor: pointer; }
   .ec-sl--kg .ec-st-kg .ec-st-champ { border-radius: 12px; padding-bottom: 13px; }
   .ec-sl--kg .ec-st-kg > span { bottom: 6px; font-size: 11px; }
 }
+
+/* Circuits avec chrono (EMOM, TABATA, Fractionné) : l'exercice en cours ressort comme la série en cours du Renforcement,
+   fond rosé et traits vermillon dessus et dessous, sur toute la largeur de la carte (Marie, 15 décembre 2026) */
+.ec-sl__exo.est-actif { box-shadow: none; margin: 0 -12px; padding-left: 12px; padding-right: 12px; background: #fff6f2; border-top: 1.5px solid var(--ec-vermillon, #ff4a1c); border-bottom: 1.5px solid var(--ec-vermillon, #ff4a1c); }
+.ec-sl__exo.est-actif + .ec-sl__exo { border-top: 0; }
+.ec-sl__exo.est-actif .ec-sl__txt b { color: var(--ec-vermillon, #ff4a1c); }
+@media (min-width: 400px) { .ec-sl__exo.est-actif { margin: 0 -14px; padding-left: 14px; padding-right: 14px; } }
+.ec-st-circuit .ec-sl { overflow: hidden; } /* la ligne en cours suit les coins arrondis de la carte */
