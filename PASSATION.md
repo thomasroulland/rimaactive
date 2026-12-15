@@ -711,9 +711,9 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - **Vignette** : la vraie photo de l'exercice, tenue dans son carré, avec la bulle jaune sur le coin ; sans photo, le pictogramme
   sur jaune clair (#fbedbf). Écran un peu plus grand sur les grands téléphones (≥ 400 px, iPhone 16 Pro Max de Marie).
 - **RPE visé par séance** : case « RPE visé » dans l'éditeur de séance du coach (entre Lieu et En présentiel), champ `rpe` de la
-  séance. Vide = RPE de la semaine ; les deux vides = rien d'affiché. Marie : RPE par séance pour les intermédiaires et avancés,
-  par semaine pour les débutants. Côté coaché (15 décembre, 2e envoi) : une pastille « RPE x » sur la ligne de chaque séance
-  (« Ma semaine » et Mon programme) ; plus de bande « Effort visé cette semaine », plus rien dans la séance elle-même.
+  séance. Marie : RPE par séance pour les intermédiaires et avancés, par semaine pour les débutants. Côté coaché (« Ma semaine »
+  et Mon programme) : la bande « Effort visé cette semaine » si le RPE de la semaine est rempli ; une pastille « RPE x » sur la
+  ligne d'une séance seulement si son RPE à elle est rempli ; rien dans la séance elle-même. Rien de rempli = rien d'affiché.
   À la relecture coach, comparaison avec ce RPE.
 - **Supersets** (palette validée par Marie après essais corail puis noirs) : carrés blancs bordés de vermillon (A1), jaune (A2),
   gris contrôle (A3), chiffre encre ; au-delà, les couleurs reprennent. Même couleur dans la carte du haut et sur chaque ligne du tableau. Pas de code « A1 » quand le
@@ -721,4 +721,6 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - **Corriger une série faite** : toute la ligne (ou la coche verte) se touche, même quand toutes les séries sont faites ; on change
   les chiffres et le rond jaune garde la série faite. Possible tant que la séance n'est pas enregistrée. Avant, seul le petit
   numéro de série rouvrait les cases, et la coche « décochait » la série.
+- **Accueil** : la carte noire dit « Séance 1 · semaine 4 » (séance d'abord). Dans Mon programme, l'écart entre la bande de la
+  semaine et la première séance est le même que sur l'accueil.
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
