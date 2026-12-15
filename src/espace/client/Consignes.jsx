@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import PhotoStockee from '../coach/PhotoStockee.jsx'
-import { lignesExercice } from '../donnees/seances.js'
-import { libelleMateriel } from '../donnees/banque.js'
 
 const Image = () => (
   <svg width="48" height="48" viewBox="0 0 256 256" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -9,7 +7,7 @@ const Image = () => (
   </svg>
 )
 
-// Fenêtre « Consignes » d'un exercice (maquette) : photos à faire défiler, muscles sollicités, consignes d'exécution.
+// Fenêtre « Consignes » d'un exercice (maquette) : photos à faire défiler, le mot de Marie, consignes d'exécution.
 // `element` null : fenêtre fermée. Ouverte en <dialog> modale (Échap et clic à côté la ferment).
 export default function Consignes({ element, fermer }) {
   const fenetre = useRef(null)
@@ -25,10 +23,6 @@ export default function Consignes({ element, fermer }) {
 
   const photos = element?.photos ?? []
   const nb = photos.length
-  const { prescription, details } = element ? lignesExercice(element, true) : { prescription: '', details: '' }
-  const materiel = element?.materiel && element.materiel !== 'À préciser' ? libelleMateriel(element) : ''
-  const prevu = [materiel, prescription.replace(' · charge libre', '')].filter(Boolean).join(' · ')
-  const reperes = details.split(' · ').filter((d) => d && !d.startsWith('Repos'))
   const aller = (pas) => setPhoto((p) => (p + pas + nb) % nb)
 
   return (
@@ -63,8 +57,7 @@ export default function Consignes({ element, fermer }) {
           </div>
           <div className="ec-fiche__corps">
             <h2 id="titre-consignes" className="ec-fiche__titre">{element.nom}</h2>
-            {prevu && <p className="ec-fiche__prevu">{prevu}</p>}
-            {reperes.length > 0 && <p className="ec-fiche__reperes">{reperes.map((r) => <span key={r}>{r}</span>)}</p>}
+            {/* le mouvement seulement (Marie, 15 décembre 2026) : plus de matériel, séries, charge ni muscles, juste les consignes */}
             {String(element.commentaire ?? '').trim() && (
               <section className="ec-fiche__carte ec-fiche__carte--mot">
                 <h3 className="ec-fiche__lab">Le mot de Marie</h3>
@@ -75,12 +68,6 @@ export default function Consignes({ element, fermer }) {
               <section className="ec-fiche__carte">
                 <h3 className="ec-fiche__lab">Consignes</h3>
                 <p>{element.consignes}</p>
-              </section>
-            )}
-            {element.muscles?.length > 0 && (
-              <section className="ec-fiche__carte">
-                <h3 className="ec-fiche__lab">Muscles</h3>
-                <p className="ec-fiche__muscles">{element.muscles.map((m) => <span key={m}>{m}</span>)}</p>
               </section>
             )}
           </div>
