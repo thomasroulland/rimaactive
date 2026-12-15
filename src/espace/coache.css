@@ -2679,3 +2679,5 @@ button.ec-sg__n { cursor: pointer; }
 .ec-sl--kg .ec-st-kg { display: flex; align-items: center; gap: 8px; width: auto; }
 .ec-sl--kg .ec-st-kg .ec-st-champ { width: 76px; }
 .ec-sl--kg .ec-st-kg > span { font: 700 14px/1 var(--font-sans); color: var(--ec-gris, #6b665f); }
+.ec-st-format { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--ec-encre, #161514); font: 600 14px/1.3 var(--font-sans); color: #cfc9be; }
+.ec-st-format b { font: 800 12.5px/1.3 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ec-jaune, #f2c230); }

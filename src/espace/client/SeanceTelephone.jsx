@@ -847,11 +847,8 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
         <>
           {/* circuits (AMRAP, EMOM, TABATA, Fractionné) comme le Renforcement (Marie, 15 décembre 2026) : le format dans l'encart
               noir, la carte des exercices avec leurs codes et vignettes, puis les charges dans une carte à part */}
-          {/* le titre garde son encart noir, écrit comme avant (Marie, 15 décembre 2026) */}
-          <div className="ec-st-noir">
-            <span>{titre}</span>
-            {phrase && <p>{phrase}</p>}
-          </div>
+          {/* le titre sur une ligne, dans l'encart noir (Marie, 15 décembre 2026) */}
+          <p className="ec-st-format"><b>{titre}</b>{phrase && <span>{phrase.replace(/\s*:\s*$/, '')}</span>}</p>
           <ListeExos els={els} codes={codes} voirConsignes={voirConsignes} actif={actif} />
         </>
       ) : (<>
