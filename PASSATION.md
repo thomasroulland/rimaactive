@@ -723,4 +723,9 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   numéro de série rouvrait les cases, et la coche « décochait » la série.
 - **Accueil** : la carte noire dit « Séance 1 · semaine 4 » (séance d'abord). Dans Mon programme, l'écart entre la bande de la
   semaine et la première séance est le même que sur l'accueil.
+- **Circuits (AMRAP, EMOM, TABATA, Fractionné)** mis en page comme le Renforcement : encart noir sur une ligne (le format dans une
+  pastille jaune, la phrase en gris clair, sans deux-points), la carte des exercices `ListeExos` (codes bordés, vraie photo,
+  bulle), le chrono dans sa carte, puis à la fin les charges dans une carte à part et « Tours complets ». Fractionné : l'exercice
+  en cours a un trait vermillon à gauche. Continu et Intervalles gardent l'ancien écran.
+- **« Tours chronométrés »** retiré de la liste des formats (Marie ne s'en sert pas) ; un bloc déjà créé ainsi marche toujours.
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
