@@ -2648,10 +2648,10 @@ button.ec-sg__n { cursor: pointer; }
 
 /* Superset : chaque code a sa couleur, pour voir qu'on enchaîne A1 puis A2 (Marie, 14 décembre 2026)
    (les mêmes couleurs dans la carte et sur toutes les lignes du tableau, série en cours comprise) */
-/* superset : une couleur par exercice, du corail au pêche, nuances du vermillon (Marie, 15 décembre 2026) */
-.ec-sl .ec-sl__code.est-rang0, .ec-sg__serie .ec-sg__code.est-rang0 { background: #ff8f6e; color: var(--ec-encre); }
-.ec-sl .ec-sl__code.est-rang1, .ec-sg__serie .ec-sg__code.est-rang1 { background: #ffb98c; color: var(--ec-encre); }
-.ec-sl .ec-sl__code.est-rang2, .ec-sg__serie .ec-sg__code.est-rang2 { background: #ffdcc4; color: var(--ec-encre); }
+/* superset : une couleur par exercice, du noir au gris, couleurs de la charte (Marie, 15 décembre 2026) */
+.ec-sl .ec-sl__code.est-rang0, .ec-sg__serie .ec-sg__code.est-rang0 { background: var(--ec-encre, #161514); color: #fff; }
+.ec-sl .ec-sl__code.est-rang1, .ec-sg__serie .ec-sg__code.est-rang1 { background: #57534e; color: #fff; }
+.ec-sl .ec-sl__code.est-rang2, .ec-sg__serie .ec-sg__code.est-rang2 { background: #c9c5bd; color: var(--ec-encre, #161514); }
 
 /* Corriger une série faite : toute la ligne se touche (Marie, 14 décembre 2026) */
 .ec-sg__lignes.est-bouton { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
