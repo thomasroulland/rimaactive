@@ -2681,3 +2681,13 @@ button.ec-sg__n { cursor: pointer; }
 .ec-sl--kg .ec-st-kg > span { font: 700 14px/1 var(--font-sans); color: var(--ec-gris, #6b665f); }
 .ec-st-format { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--ec-encre, #161514); font: 600 14px/1.3 var(--font-sans); color: #cfc9be; }
 .ec-st-format b { padding: 3px 10px; border-radius: 999px; background: var(--ec-jaune, #f2c230); font: 800 12.5px/1.3 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ec-encre, #161514); }
+
+/* Circuits (AMRAP, EMOM, TABATA, Fractionné) : moins de jaune (Marie, 15 décembre 2026). Le format écrit en jaune sans
+   pastille, « Démarrer » en noir, « Bloc fait » blanc tant que le chrono tourne puis noir, pictogrammes sur gris clair ;
+   le cercle du chrono reste jaune */
+.ec-st-circuit .ec-st-format b { padding: 0; background: transparent; color: var(--ec-jaune, #f2c230); }
+.ec-st-circuit .ec-st-repos__boutons .ec-st-pas.ec-st-demarrer,
+.ec-st-circuit .ec-st-repos__boutons .ec-st-pas.ec-st-demarrer:hover { background: var(--ec-encre, #161514); border-color: var(--ec-encre, #161514); color: #fff; }
+.ec-st-circuit ~ .ec-st__gros { background: var(--ec-encre, #161514); color: #fff; }
+.ec-st-circuit:has(.ec-st-repos__boutons) ~ .ec-st__gros { background: #fff; border: 1.5px solid #dcd9d2; color: var(--ec-encre, #161514); }
+.ec-st-circuit .ec-sl__photo:not(:has(img)) { background: #e8e5de; }
