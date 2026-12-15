@@ -65,7 +65,7 @@ function CarteNoire({ etat, programme, semaine, statut }) {
     if (statut === 'En cours') { surtitre = 'Séance en cours'; bouton = 'Reprendre' }
     // semaine finie : on annonce la suivante, sans flèche (il n'y a rien à ouvrir pour l'instant)
     else if (etat.semaine > semaine) { surtitre = 'Semaine terminée 🎉'; titre = 'Prochaine séance'; sous = `Séance ${numero} · ${nom}`; lien = null }
-    else { surtitre = `Semaine ${etat.semaine} · séance ${numero}`; bouton = 'Ouvrir' }
+    else { surtitre = `Séance ${numero}`; bouton = 'Ouvrir' } // seulement « Séance 1 », sans la semaine (Marie, 15 décembre 2026)
   } else if (etat.type === 'bientot') {
     surtitre = 'Votre programme'; titre = `Commence ${jourCourt(etat.debut)}`; sous = 'Hâte de commencer\u00a0?'
   } else if (etat.type === 'termine') {
