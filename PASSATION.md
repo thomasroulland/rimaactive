@@ -736,4 +736,7 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - **Circuits, poids à la fin du chrono** : pendant le chrono, les photos restent dans la carte des exercices ; à la fin, la case
   kg (même taille, « kg » écrit dedans) prend la place de la photo sur la même ligne. Plus de carte « charges » à part sous le
   chrono. Exercice sans charge : la photo reste. Circuit sans durée : pas de chrono, la case kg est là dès le début.
+- **Circuits avec chrono (EMOM, TABATA, Fractionné)** : l'exercice en cours ressort comme la série en cours du Renforcement
+  (fond rosé, traits vermillon dessus et dessous, nom en vermillon), et le surlignage suit le chrono. AMRAP : rien de coloré
+  (circuit libre). Avant, seul un trait fin à gauche le signalait.
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
