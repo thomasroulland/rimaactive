@@ -730,4 +730,7 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - **« Tours chronométrés »** retiré de la liste des formats (Marie ne s'en sert pas) ; un bloc déjà créé ainsi marche toujours.
 - **Fiche d'un exercice** (photo touchée, toutes séances) : seulement la photo, le nom, « Le mot de Marie » s'il existe et
   « Consignes ». Plus de matériel / séries / charge, de pastille RPE ni de muscles (Marie : on veut voir le mouvement).
+- **Circuits, moins de jaune** (Marie a choisi un mélange des maquettes B et C) : le format écrit en jaune sans pastille sur
+  l'encart noir, « Démarrer » noir, le cercle du chrono reste jaune, « Bloc fait » blanc tant que le chrono n'est pas fini puis
+  noir, pictogrammes des exercices sans photo sur gris clair (circuits seulement ; le Renforcement ne change pas).
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
