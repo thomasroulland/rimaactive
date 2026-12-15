@@ -728,4 +728,6 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   bulle), le chrono dans sa carte, puis à la fin les charges dans une carte à part et « Tours complets ». Fractionné : l'exercice
   en cours a un trait vermillon à gauche. Continu et Intervalles gardent l'ancien écran.
 - **« Tours chronométrés »** retiré de la liste des formats (Marie ne s'en sert pas) ; un bloc déjà créé ainsi marche toujours.
+- **Fiche d'un exercice** (photo touchée, toutes séances) : seulement la photo, le nom, « Le mot de Marie » s'il existe et
+  « Consignes ». Plus de matériel / séries / charge, de pastille RPE ni de muscles (Marie : on veut voir le mouvement).
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
