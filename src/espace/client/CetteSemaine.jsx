@@ -1,4 +1,4 @@
-import MotSemaine from './MotSemaine.jsx'
+import MotSemaine, { RpeSeance } from './MotSemaine.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ajoutJours } from '../donnees/calculs.js'
@@ -74,6 +74,7 @@ export default function CetteSemaine({ programme, semaine, faites, seances, comm
                         <span className="ec-ligne__titre">Séance {x.numero}</span>
                         {x.seance.titre && <span className="ec-ligne__meta">{x.seance.titre}</span>}
                       </span>
+                      <RpeSeance seance={x.seance} semaine={programme.semaines?.[vue - 1]} />
                       {/* « À faire » ne s'affiche plus : seulement « Faite » et « À reprendre » (maquette du 22 novembre 2026) */}
                       {statut !== 'À faire' ? <Statut statut={statut === 'En cours' ? 'À reprendre' : statut} /> : x.seance.presentiel && <Statut statut="Avec Marie" />}
                       <Chevron />

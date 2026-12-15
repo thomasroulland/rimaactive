@@ -29,7 +29,7 @@ export function ObjectifRepliable({ texte }) {
   )
 }
 
-export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes, resultats, actions, voirConsignes, aller, finir, retour, lecture = false, objectif = '', rpeVise = '' }) {
+export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes, resultats, actions, voirConsignes, aller, finir, retour, lecture = false, objectif = '' }) {
   const [plan, setPlan] = useState(false)
   const [feuille, setFeuille] = useState(null) // { type: 'serie' | 'tour' | 'bloc' | 'note', ... }
   const nb = blocs.length
@@ -75,10 +75,6 @@ export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes,
       {/* l'objectif de la séance écrit par Marie, sur le premier bloc (30 novembre 2026) */}
       {String(objectif ?? '').trim() && (
         <ObjectifRepliable texte={objectif} />
-      )}
-      {/* l'effort visé de la séance (sinon celui de la semaine), sur le premier bloc (Marie, 14 décembre 2026) */}
-      {String(rpeVise ?? '').trim() && (
-        <p className="ec-st-rpevise">Effort visé <b>RPE {texteRpe(rpeVise)}</b></p>
       )}
       {/* seulement le nom du bloc de Marie, sans « Biset », « Séries »… (23 novembre 2026) */}
       <div className="ec-st__ligne">

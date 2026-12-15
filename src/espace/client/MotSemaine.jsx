@@ -11,3 +11,11 @@ export default function MotSemaine({ semaine, classe = '' }) {
     </div>
   )
 }
+
+// L'effort visé d'une séance (le sien, sinon celui de la semaine), sur sa ligne dans « Ma semaine » et Mon programme
+// (Marie, 15 décembre 2026 : ici plutôt que dans la séance elle-même)
+export function RpeSeance({ seance, semaine }) {
+  const rpe = String(seance?.rpe ?? '').trim() || String(semaine?.rpe ?? '').trim()
+  if (!rpe || seance?.type === 'echauffement') return null
+  return <span className="ec-ligne__rpe" aria-label={`Effort visé : RPE ${rpe.replace('.', ',')}`}>RPE {rpe.replace('.', ',')}</span>
+}
