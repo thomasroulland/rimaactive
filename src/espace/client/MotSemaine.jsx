@@ -1,13 +1,12 @@
 // Le mot de Marie pour la semaine et le RPE visé (Marie, 23 novembre 2026 : ils ne se voyaient nulle part côté coaché).
-// Affiché dans « Ma semaine » (tableau de bord), dans Mon programme et au début de la séance.
+// Affiché dans « Ma semaine » (tableau de bord) et dans Mon programme.
+// Le RPE de la semaine n'a plus sa bande : il s'affiche sur chaque séance qui n'a pas le sien (Marie, 15 décembre 2026)
 export default function MotSemaine({ semaine, classe = '' }) {
   const mot = (semaine?.mot ?? '').trim()
-  const rpe = String(semaine?.rpe ?? '').trim()
-  if (!mot && !rpe) return null
+  if (!mot) return null
   return (
     <div className={`ec-motsem ${classe}`.trim()}>
-      {mot && <p className="ec-motsem__mot"><span className="ec-motsem__qui">Le mot de Marie</span>{mot}</p>}
-      {rpe && <p className="ec-motsem__rpe">Effort visé cette semaine <b>RPE {rpe.replace('.', ',')}</b></p>}
+      <p className="ec-motsem__mot"><span className="ec-motsem__qui">Le mot de Marie</span>{mot}</p>
     </div>
   )
 }
