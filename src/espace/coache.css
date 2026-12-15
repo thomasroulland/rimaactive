@@ -2671,8 +2671,6 @@ button.ec-sg__n { cursor: pointer; }
 
 /* Circuits (AMRAP, EMOM, TABATA, Fractionné) comme le Renforcement (Marie, 15 décembre 2026) */
 .ec-st-circuit { display: grid; gap: 12px; }
-.ec-st-format { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(242, 194, 48, .2); font: 600 14px/1.3 var(--font-sans); color: var(--ec-gris, #6b665f); }
-.ec-st-format b { padding: 3px 10px; border-radius: 999px; background: #fff; font: 800 12.5px/1.3 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ec-encre); }
 .ec-sl__exo.est-actif { box-shadow: inset 3px 0 0 var(--ec-vermillon, #ff4a1c); }
 .ec-sl--kg .ec-sl__exo { align-items: center; }
 .ec-sl--kg .ec-st-kg { margin-left: auto; flex: none; width: 112px; }

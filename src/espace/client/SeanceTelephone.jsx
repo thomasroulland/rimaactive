@@ -845,9 +845,13 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
     <section className={commeSeries ? 'ec-st-circuit' : 'ec-st-carte ec-st-carte--activite'} aria-label={resumeFormat(bloc)}>
       {commeSeries ? (
         <>
-          {/* circuits (AMRAP, EMOM, TABATA, Fractionné) comme le Renforcement (Marie, 15 décembre 2026) : le format sur une bande
-              jaune clair, la carte des exercices avec leurs codes et vignettes, puis les charges dans une carte à part */}
-          <p className="ec-st-format"><b>{titre}</b>{phrase && <span>{phrase.replace(/\s*:\s*$/, '')}</span>}</p>
+          {/* circuits (AMRAP, EMOM, TABATA, Fractionné) comme le Renforcement (Marie, 15 décembre 2026) : le format dans l'encart
+              noir, la carte des exercices avec leurs codes et vignettes, puis les charges dans une carte à part */}
+          {/* le titre garde son encart noir, écrit comme avant (Marie, 15 décembre 2026) */}
+          <div className="ec-st-noir">
+            <span>{titre}</span>
+            {phrase && <p>{phrase}</p>}
+          </div>
           <ListeExos els={els} codes={codes} voirConsignes={voirConsignes} actif={actif} />
         </>
       ) : (<>
