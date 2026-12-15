@@ -2691,3 +2691,14 @@ button.ec-sg__n { cursor: pointer; }
 .ec-st-circuit ~ .ec-st__gros { background: var(--ec-encre, #161514); color: #fff; }
 .ec-st-circuit:has(.ec-st-repos__boutons) ~ .ec-st__gros { background: #fff; border: 1.5px solid #dcd9d2; color: var(--ec-encre, #161514); }
 .ec-st-circuit .ec-sl__photo:not(:has(img)) { background: #e8e5de; }
+
+/* Circuits : la case de charge à la place de la vignette photo, même taille et même colonne, « kg » écrit dedans en bas
+   (Marie, 15 décembre 2026) */
+.ec-sl--kg .ec-st-kg { position: relative; display: block; flex: none; width: 40px; height: 40px; margin-left: auto; }
+.ec-sl--kg .ec-st-kg .ec-st-champ { width: 100%; height: 100%; padding: 0 2px 11px; border-radius: 10px; font-size: 16px; letter-spacing: -.02em; }
+.ec-sl--kg .ec-st-kg > span { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font: 700 10px/1 var(--font-sans); color: var(--ec-gris, #6b665f); pointer-events: none; }
+@media (min-width: 400px) {
+  .ec-sl--kg .ec-st-kg { width: 48px; height: 48px; }
+  .ec-sl--kg .ec-st-kg .ec-st-champ { border-radius: 12px; padding-bottom: 13px; }
+  .ec-sl--kg .ec-st-kg > span { bottom: 6px; font-size: 11px; }
+}
