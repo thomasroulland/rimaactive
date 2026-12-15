@@ -703,3 +703,20 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - **Commentaires de séance** : pas dans la cloche (Marie les fait en dehors de l'appli pour l'instant). Le code reste dans `nouveautes.js`, filtré dans `Cloche.jsx`.
 - L'accueil n'a plus les cartes « Notifications » et « Rappel » (supprimées : `Nouveautes.jsx`, `CarteRappel.jsx`). « Activer les notifications » et « Installer l'application » restent, seulement quand c'est utile.
 - **Mise à jour de l'appli** : `registerType: 'prompt'` (`vite.config.js`) et `src/components/miseAJour.js` ; une nouvelle version attend le clic sur « Mettre à jour » dans la cloche (vérifiée toutes les heures). Après cette mise en ligne, il faut fermer complètement l'appli une fois.
+
+## 15 décembre 2026 — Séance sur téléphone : horloge, vraie photo, RPE visé par séance, supersets en couleurs, correction des séries (en ligne, accord écrit : « Publie »)
+
+- **Horloge de repos comme le 10 décembre** : la petite toujours en bas à droite ; la grande monte du bas après chaque série cochée
+  (− 15 s, + 15 s, Passer). Plus d'horloge sous le tableau (annule cette partie du 11 décembre).
+- **Vignette** : la vraie photo de l'exercice, tenue dans son carré, avec la bulle jaune sur le coin ; sans photo, le pictogramme
+  sur jaune clair (#fbedbf). Écran un peu plus grand sur les grands téléphones (≥ 400 px, iPhone 16 Pro Max de Marie).
+- **RPE visé par séance** : case « RPE visé » dans l'éditeur de séance du coach (entre Lieu et En présentiel), champ `rpe` de la
+  séance. Vide = RPE de la semaine. Côté coaché : « Effort visé RPE x » en haut du premier bloc ; à la relecture coach, comparaison
+  avec ce RPE.
+- **Supersets en couleurs** (palette validée par Marie) : A1 corail #ff8f6e, A2 abricot #ffb98c, A3 pêche #ffdcc4, chiffre encre ;
+  au-delà, les couleurs reprennent. Même couleur dans la carte du haut et sur chaque ligne du tableau. Pas de code « A1 » quand le
+  bloc n'a qu'un exercice.
+- **Corriger une série faite** : toute la ligne (ou la coche verte) se touche, même quand toutes les séries sont faites ; on change
+  les chiffres et le rond jaune garde la série faite. Possible tant que la séance n'est pas enregistrée. Avant, seul le petit
+  numéro de série rouvrait les cases, et la coche « décochait » la série.
+- Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
