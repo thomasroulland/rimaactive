@@ -2665,3 +2665,6 @@ button.ec-sg__n { cursor: pointer; }
 
 /* L'effort visé de chaque séance, sur sa ligne de « Ma semaine » (Marie, 15 décembre 2026) */
 .ec-ligne__rpe { flex: none; padding: 3px 9px; border-radius: 999px; background: #fbedbf; font: 800 12.5px/1.3 var(--font-sans); color: var(--ec-encre); white-space: nowrap; }
+
+/* Mon programme : même écart que sur l'accueil entre la bande de la semaine et la première séance (Marie, 15 décembre 2026) */
+.ec-semc > .ec-motsem { margin-bottom: -8px; }
