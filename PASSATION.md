@@ -733,4 +733,7 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - **Circuits, moins de jaune** (Marie a choisi un mélange des maquettes B et C) : le format écrit en jaune sans pastille sur
   l'encart noir, « Démarrer » noir, le cercle du chrono reste jaune, « Bloc fait » blanc tant que le chrono n'est pas fini puis
   noir, pictogrammes des exercices sans photo sur gris clair (circuits seulement ; le Renforcement ne change pas).
+- **Circuits, poids à la fin du chrono** : pendant le chrono, les photos restent dans la carte des exercices ; à la fin, la case
+  kg (même taille, « kg » écrit dedans) prend la place de la photo sur la même ligne. Plus de carte « charges » à part sous le
+  chrono. Exercice sans charge : la photo reste. Circuit sans durée : pas de chrono, la case kg est là dès le début.
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
