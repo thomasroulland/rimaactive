@@ -141,10 +141,10 @@ function infosExo(el) {
 // Les exercices du bloc, dans une carte : la vraie photo de l'exercice en vignette (Marie, 14 décembre 2026), qui ouvre
 // les photos et les consignes ; sans photo, le pictogramme sur jaune clair. La bulle jaune est posée sur son coin.
 // Un seul exercice dans le bloc : pas de code « A1 ». En superset, chaque code a sa couleur (A1, A2, A3).
-function ListeExos({ els, codes, voirConsignes, actif = null }) {
+function ListeExos({ els, codes, voirConsignes, actif = null, kg = null }) {
   const seul = els.length === 1
   return (
-    <ul className="ec-sl">
+    <ul className={`ec-sl${kg ? ' ec-sl--kg' : ''}`}>
       {els.map((el, k) => {
         const { prescription, reperes, commentaire } = infosExo(el)
         return (
@@ -155,12 +155,13 @@ function ListeExos({ els, codes, voirConsignes, actif = null }) {
               <small>{prescription}</small>
               {reperes.length > 0 && <span className="ec-st-reperes">{reperes.map((r) => <span key={r}>{r}</span>)}</span>}
             </span>
-            <button type="button" className="ec-sl__photo" onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
+            {/* circuits, à la fin du chrono : la case de charge à la place de la vignette (Marie, 15 décembre 2026) */}
+            {kg?.(el) || <button type="button" className="ec-sl__photo" onClick={() => voirConsignes(el)} aria-label={`Voir les photos et consignes : ${el.nom}${commentaire ? ' (un mot de Marie)' : ''}`}>
               {(el.photos ?? []).filter(Boolean)[0]
                 ? <PhotoStockee chemin={el.photos.filter(Boolean)[0]} alt="" classe="ec-sl__img" vide={IMAGE} />
                 : IMAGE}
               {commentaire && <span className="ec-sl__mot" title="Un mot de Marie">{BULLE}</span>}
-            </button>
+            </button>}
           </li>
         )
       })}
@@ -849,7 +850,15 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
               noir, la carte des exercices avec leurs codes et vignettes, puis les charges dans une carte à part */}
           {/* le titre sur une ligne, dans l'encart noir (Marie, 15 décembre 2026) */}
           <p className="ec-st-format"><b>{titre}</b>{phrase && <span>{phrase.replace(/\s*:\s*$/, '')}</span>}</p>
-          <ListeExos els={els} codes={codes} voirConsignes={voirConsignes} actif={actif} />
+          <ListeExos els={els} codes={codes} voirConsignes={voirConsignes} actif={actif}
+            kg={voirCharges && avecCharges ? (el) => avecChargeSeule(bloc, el) && (
+              <label className="ec-st-kg">
+                <input className="ec-st-champ" type="text" inputMode="decimal" autoComplete="off" aria-label={`${el.nom} : charge en kg`}
+                  value={lignes(el)[0]?.charge ?? ''} placeholder={lecture ? '' : fr(el.charge ?? '')} readOnly={lecture}
+                  onFocus={(ev) => ev.target.select()} onChange={(ev) => actions.chargeSeule(el.id, ev.target.value)} />
+                <span aria-hidden="true">kg</span>
+              </label>
+            ) : null} />
         </>
       ) : (<>
       <div className="ec-st-noir">
@@ -889,23 +898,6 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
       {avecMinuteur && <MinuteurBloc secondes={Math.round(minutes * 60)} surFin={() => setAmrapFini(true)} />}
       {/* Fractionné : le chrono enchaîne effort et repos, exercice par exercice, tour par tour (Marie, 27 novembre 2026) */}
       {!lecture && enChrono && !r.fait && !fractFini && <MinuteurFractionne bloc={bloc} surEtape={setActif} fini={() => { setActif(null); if (avecCharges || champsResultat(bloc).length) setFractFini(true); else blocFait() }} />}
-      {/* les charges, après le chrono, dans une carte comme le tableau du Renforcement */}
-      {commeSeries && voirCharges && avecCharges && (
-        <ul className="ec-sl ec-sl--kg" aria-label="Charges">
-          {els.map((el, k) => avecChargeSeule(bloc, el) && (
-            <li key={el.id} className="ec-sl__exo">
-              {els.length > 1 && <span className={`ec-sl__code est-rang${k % 3}`}>{codes[k]}</span>}
-              <span className="ec-sl__txt"><b>{el.nom}</b></span>
-              <label className="ec-st-kg">
-                <input className="ec-st-champ" type="text" inputMode="decimal" autoComplete="off" aria-label={`${el.nom} : charge en kg`}
-                  value={lignes(el)[0]?.charge ?? ''} placeholder={lecture ? '' : fr(el.charge ?? '')} readOnly={lecture}
-                  onFocus={(ev) => ev.target.select()} onChange={(ev) => actions.chargeSeule(el.id, ev.target.value)} />
-                <span aria-hidden="true">kg</span>
-              </label>
-            </li>
-          ))}
-        </ul>
-      )}
       <div className="ec-st-resultat">
         {voirResultat && champsResultat(bloc).map((c) => (
           <label key={c.cle}>
