@@ -158,11 +158,7 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
             {seance.type !== 'echauffement' && (
               <Champ id={ids('rpe')} label="RPE visé" mode="decimal" indice="–" classe="espace-param--rpe" valeur={seance.rpe} changer={(v) => majSeance('rpe', v)} />
             )}
-            {/* séance en présentiel (Marie, 2 décembre 2026) : c'est elle qui la note ; le coaché la voit, mais ne la remplit pas */}
-            {seance.type !== 'echauffement' && <label className="es2-presentiel">
-              <input type="checkbox" checked={seance.presentiel === true} onChange={(e) => majSeance('presentiel', e.target.checked)} />
-              <span><b>En présentiel</b><small>Vous la notez ; la personne la voit une fois faite</small></span>
-            </label>}
+            {/* plus de case « En présentiel » : le bouton « Noter en présentiel » suffit (Marie, 16 décembre 2026) */}
             {/* plus de durée (18 novembre 2026) ; l'objectif revient sur quelques lignes, pour toutes les séances (Marie, 30 novembre 2026) */}
             {seance.type !== 'course' && !echauf && (
               <Champ id={ids('objectif')} label="Objectif" large multiligne classe="espace-param--objectif" valeur={seance.objectif} changer={(v) => majSeance('objectif', v)} />
