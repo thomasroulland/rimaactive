@@ -63,7 +63,7 @@ export default function ChoixExercice({ exercices, ajouter, laterale = false, ac
       </div>
       <div className="champ-groupe">
         <label htmlFor={`${u}choix-recherche`}>Rechercher dans ma banque</label>
-        <input id={`${u}choix-recherche`} className="champ" type="search" autoComplete="off" placeholder="Nom, muscle, matériel…"
+        <input id={`${u}choix-recherche`} className="champ" type="search" autoComplete="off" placeholder="Nom, catégorie, matériel…"
           value={recherche} onChange={(e) => setRecherche(e.target.value)} />
       </div>
       {/* filtres en trois menus compacts sur une ligne (choix de Thomas, 18 novembre 2026) : tout se voit d'un coup,
@@ -88,7 +88,7 @@ export default function ChoixExercice({ exercices, ajouter, laterale = false, ac
               <PhotoStockee chemin={e.photos?.[0]} alt="" classe="espace-vignette espace-vignette--petite" />
               <span className="espace-choix__nom">
                 <span className="espace-choix__exo">{e.nom}</span>
-                <span className="espace-choix__muscles">{[e.categorie, e.materiel].filter(Boolean).join(' · ') || (e.muscles ?? []).join(', ')}</span>
+                <span className="espace-choix__muscles">{[e.categorie, e.materiel].filter(Boolean).join(' · ')}</span>
               </span>
               <MaterielPicto materiel={e.materiel} />
               {/* sur téléphone, on ne peut pas glisser : le « + » ajoute l'exercice au dernier bloc (accord de Thomas, 18 novembre 2026) */}

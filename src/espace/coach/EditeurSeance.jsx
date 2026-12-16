@@ -9,7 +9,7 @@ import ChoixExercice, { TYPE_GLISSE } from './ChoixExercice.jsx'
 // glisser un bloc (ou un exercice dans son bloc) pour changer l'ordre
 const TYPE_BLOC = 'application/x-rimaactive-bloc'
 const TYPE_EXO = 'application/x-rimaactive-exo-bloc'
-import { chargeParMainEl } from '../donnees/banque.js'
+import { chargeParMainEl, libelleMateriel } from '../donnees/banque.js'
 import { chargeDepuisPct, lirePct } from '../donnees/chargesMax.js'
 import { frNombre } from '../donnees/resume.js'
 import { IconeCorbeille, IconePoints } from './Icones.jsx'
@@ -277,7 +277,13 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
                       <LigneExo key={el.id} element={el} code={`${b.lettre}${ei + 1}`} series={estEnSeries(b.format)} activite={estActivite(b.format)} verrou={verrou} rm={rm}
                         maj={(cle, v) => majElement(bi, ei, cle, v)} retirer={() => retirer(el)}
                         avant={avant?.get(el.id)} remplacer={remplacer && !verrou ? () => setARemplacer(el) : null}
-                        materiel={el.materiel || (exercices ?? []).find((x) => x.id === el.exoId)?.materiel}
+                        rang={ei}
+                        materiel={(() => {
+                          // « 2 KB », « 1 haltère » comme chez le coaché (Marie, 16 décembre 2026)
+                          const fiche = (exercices ?? []).find((x) => x.id === el.exoId) ?? {}
+                          const m = el.materiel || fiche.materiel
+                          return m ? libelleMateriel({ ...fiche, ...el, materiel: m }) : ''
+                        })()}
                         parMain={chargeParMainEl({ ...((exercices ?? []).find((x) => x.id === el.exoId) ?? {}), ...el, materiel: el.materiel || (exercices ?? []).find((x) => x.id === el.exoId)?.materiel })}
                         nbDansBloc={(b.elements ?? []).length} monter={ei > 0 ? () => deplacerElement?.(bi, ei, ei - 1) : null}
                         descendre={ei < (b.elements ?? []).length - 1 ? () => deplacerElement?.(bi, ei, ei + 1) : null}
@@ -412,7 +418,7 @@ function EnteteBloc({ bloc, verrou, renommer, idTitre }) {
 // Un exercice sur une ligne : séries, reps, charge, RPE et tempo visibles (18 novembre 2026), le commentaire juste en dessous ;
 // « ⋯ » garde le % du 1RM et « Retirer » (« se mesure en » est sur la ligne depuis le 25 novembre 2026). Repos par exercice revenu le 22 novembre 2026 ; plus de RPE de la semaine en exemple
 // (il se juge sur le ressenti global de fin de séance). Haltères : la charge est celle d'un haltère, « par main ».
-function LigneExo({ element: el, code, series, activite, verrou, rm, maj, retirer, avant, remplacer, photo, parMain, materiel, nbDansBloc, monter, descendre, tenu, depot, prendre, lacher, onDragOver, onDrop }) {
+function LigneExo({ element: el, code, rang = 0, series, activite, verrou, rm, maj, retirer, avant, remplacer, photo, parMain, materiel, nbDansBloc, monter, descendre, tenu, depot, prendre, lacher, onDragOver, onDrop }) {
   const [plus, setPlus] = useState(false)
   const id = (cle) => `el-${el.id}-${cle}`
   // 1RM de l'exercice (calculé d'après les séances, 1er décembre 2026) : « 75 % » tapé dans la case Charge donne la charge, arrondie à 2,5 kg
@@ -439,9 +445,11 @@ function LigneExo({ element: el, code, series, activite, verrou, rm, maj, retire
               <svg viewBox="0 0 10 16" width="8" height="13" fill="currentColor"><circle cx="2" cy="2" r="1.5" /><circle cx="8" cy="2" r="1.5" /><circle cx="2" cy="8" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="2" cy="14" r="1.5" /><circle cx="8" cy="14" r="1.5" /></svg>
             </span>
           )}
-          <span className="es2-code" aria-hidden="true">{code}</span> {el.nom}
-          {/* le matériel, pour distinguer deux exercices du même nom (20 novembre 2026) */}
-          {(materiel || el.muscles?.length > 0 || rm1) && <small>{materiel && <b className="es2-mat">{materiel}</b>}{materiel && el.muscles?.length > 0 && ' · '}{el.muscles?.join(', ')}{rm1 && <>{(materiel || el.muscles?.length > 0) && ' · '}<b className="es2-rm">1RM {frNombre(rm1)} kg</b></>}</small>}
+          {/* comme chez le coaché (16 décembre 2026) : pas de « A1 » quand l'exercice est seul dans son bloc, et les codes bordés
+              de couleur (vermillon, jaune, gris) quand il y en a plusieurs */}
+          {nbDansBloc > 1 && <><span className={`es2-code est-rang${rang % 3}`} aria-hidden="true">{code}</span> </>}{el.nom}
+          {/* le matériel, pour distinguer deux exercices du même nom (20 novembre 2026) ; plus de muscles (16 décembre 2026) */}
+          {(materiel || rm1) && <small>{materiel && <b className="es2-mat">{materiel}</b>}{rm1 && <>{materiel && ' · '}<b className="es2-rm">1RM {frNombre(rm1)} kg</b></>}</small>}
         </p>
         {series && cellule('series', 'séries', 'numeric')}
         {/* répétitions : un nombre ou une fourchette « 8-10 » (le coaché note ce qu'il a fait) */}

@@ -66,7 +66,7 @@ export default function Exercices() {
     <>
       <ListeFiltre forme={forme} titre="Catégorie" tous="Toutes" valeur={categorie} changer={setCategorie} elements={reglages.categories} nombres={nbCat} total={base.length} gerer={() => setGerer('categories')} />
       <ListeFiltre forme={forme} titre="Matériel" tous="Tous" valeur={materiel} changer={setMateriel} elements={reglages.materiels} nombres={nbMat} total={base.length} gerer={() => setGerer('materiels')} />
-      <button type="button" className="banque__gerer-autres" onClick={() => setGerer('autres')}>Gérer les parties et les muscles</button>
+      <button type="button" className="banque__gerer-autres" onClick={() => setGerer('autres')}>Gérer les parties</button>
     </>
   )
 
@@ -110,7 +110,7 @@ export default function Exercices() {
               <div className="banque__recherche">
                 <label htmlFor="exo-recherche" className="sr-only">Rechercher un exercice</label>
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
-                <input id="exo-recherche" className="champ" type="search" autoComplete="off" placeholder="Nom, muscle, matériel…" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+                <input id="exo-recherche" className="champ" type="search" autoComplete="off" placeholder="Nom, catégorie, matériel…" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
               </div>
               <label htmlFor="exo-tri" className="sr-only">Trier</label>
               <select id="exo-tri" className="champ banque__tri" value={tri} onChange={(e) => setTri(e.target.value)}>
@@ -146,7 +146,7 @@ export default function Exercices() {
                           <span className="espace-exo__nom">{e.nom}</span>
                           <MaterielPicto materiel={e.materiel} />
                         </span>
-                        <span className="espace-exo__muscles">{[e.categorie, e.materiel].filter(Boolean).join(' · ') || (e.muscles ?? []).join(', ') || 'Catégorie à préciser'}</span>
+                        <span className="espace-exo__muscles">{[e.categorie, e.materiel].filter(Boolean).join(' · ') || 'Catégorie à préciser'}</span>
                       </span>
                       <svg className="banque__fleche" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
                     </Link>
@@ -168,7 +168,7 @@ export default function Exercices() {
         {gerer && <GestionListes reglages={reglages} exercices={exercices ?? []} fermer={() => setGerer(null)}
           {...(gerer === 'categories' ? { titre: 'Catégories', listes: [{ cle: 'categories', titre: 'Catégories' }] }
             : gerer === 'materiels' ? { titre: 'Matériel', listes: [{ cle: 'materiels', titre: 'Matériel' }] }
-              : { titre: 'Parties et muscles', listes: [{ cle: 'parties', titre: 'Parties' }, { cle: 'muscles', titre: 'Muscles' }] })} />}
+              : { titre: 'Parties', listes: [{ cle: 'parties', titre: 'Parties' }] } /* plus de muscles (16 décembre 2026) */)} />}
       </div>
     </section>
   )

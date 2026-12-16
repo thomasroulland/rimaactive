@@ -2755,3 +2755,10 @@ select.champ.est-a-choisir { border-color: var(--vermillon); box-shadow: 0 0 0 1
 @media (min-width: 1101px) {
   .es2__seance .espace-params--seance { grid-template-columns: minmax(150px, 1.3fr) minmax(190px, 1fr) minmax(110px, .8fr) 96px minmax(200px, 2fr); }
 }
+
+/* Éditeur de séance : les codes comme chez le coaché (Marie, 16 décembre 2026), un carré blanc bordé de vermillon, jaune
+   ou gris, chiffre encre ; pas de code quand l'exercice est seul dans son bloc */
+.es2-code { display: inline-grid; place-items: center; min-width: 30px; height: 22px; margin-right: 4px; padding: 0 5px; border-radius: 6px; background: #fff; color: var(--encre, #161514); font: 800 11.5px/1 var(--font-sans); vertical-align: 1px; }
+.es2-code.est-rang0 { box-shadow: inset 0 0 0 2px var(--vermillon, #ff4a1c); }
+.es2-code.est-rang1 { box-shadow: inset 0 0 0 2px var(--jaune, #f2c230); }
+.es2-code.est-rang2 { box-shadow: inset 0 0 0 2px #88837b; }
