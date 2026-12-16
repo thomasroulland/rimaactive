@@ -755,7 +755,8 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - **16 décembre 2026 — Bilan du bloc** : l'exercice reste à gauche ; un exercice remplacé d'une semaine à l'autre (Gorilla row
   → Rowing) reste sur la même ligne (d'abord le même exercice, sinon celui qu'il remplace à la même place), le nom du dernier
   à gauche, l'ancien écrit en petit dans sa semaine ; le bilan compare « depuis la semaine X » où l'exercice actuel a commencé ;
-  lignes dans l'ordre de la dernière séance. Pas encore fait : les charges notées dans les circuits n'apparaissent pas au bilan.
+  lignes dans l'ordre de la dernière séance. Circuits : ligne « Charge » avec le poids noté par exercice (« Swing 16 kg »,
+  « Clean 12 kg/main »), seulement si un poids a été noté.
 - **16 décembre 2026 — TABATA, HIIT, Fractionné (éditeur)** : plus de case « Reps / mesure » ni de « Se mesure en » (le bloc
   se fait en temps de travail).
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
