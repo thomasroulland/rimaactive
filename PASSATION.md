@@ -739,4 +739,10 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - **Circuits avec chrono (EMOM, TABATA, Fractionné)** : l'exercice en cours ressort comme la série en cours du Renforcement
   (fond rosé, traits vermillon dessus et dessous, nom en vermillon), et le surlignage suit le chrono. AMRAP : rien de coloré
   (circuit libre). Avant, seul un trait fin à gauche le signalait.
+- **16 décembre 2026 — Fiche exercice** : plus de muscles ni de lien vidéo (le coaché ne les voyait pas ; ce qui était noté
+  reste en base). À côté de « Se mesure en », pour les haltères ET les kettlebells : « À préciser », 1 ou 2 (« 2 … (poids par
+  main) »). Même règle pour les deux, rien de deviné : la liste par défaut des haltères (26 novembre) est retirée, donc une
+  fiche sur « À préciser » n'affiche ni le nombre ni « par main ». Chez le coaché : « 1 KB · 12 kg », « 2 KB · 12 kg par main »,
+  « 2 haltères · 12 kg par main » ; case des circuits « kg/main » ; « par main » sous les kilos en renfo. Marie doit choisir
+  1 ou 2 sur ses fiches haltères et KB.
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
