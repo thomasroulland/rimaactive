@@ -35,6 +35,8 @@ const ZONES = ['1', '2', '3', '4', '5']
 // Fractionné (Marie, 27 novembre 2026) : effort et repos libres, par exemple 30 s / 30 s en 3 tours
 // TABATA, HIIT, Fractionné : le bloc se fait en temps de travail, pas de répétitions par exercice (Marie, 16 décembre 2026)
 const EN_TEMPS = new Set(['tabata', 'hiit', 'fractionne'])
+// EMOM, AMRAP, TABATA, HIIT, Fractionné : RPE et tempo par exercice, comme en séries (Marie, 16 décembre 2026)
+const AVEC_RPE_TEMPO = new Set(['emom', 'amrap', 'tabata', 'hiit', 'fractionne'])
 const REGLAGES_FORMAT = { tabata: { travail: '20', repos: '10', tours: '8' }, hiit: { travail: '40', repos: '20', tours: '6' }, fractionne: { travail: '30', repos: '30', tours: '3' } }
 
 // Zone cardiaque visée (1 à 5) pour les blocs Continu et Intervalles
@@ -186,7 +188,7 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
               )}
               {blocs.map((b, bi) => (
                 <section key={b.id} className={`es2-bloc${survol === b.lettre ? ' est-depot' : ''}${blocTenu === bi ? ' est-tenu' : ''}${placeBloc === bi && blocTenu !== null && blocTenu !== bi && blocTenu !== bi - 1 ? ' depot-avant' : ''}${placeBloc === bi + 1 && bi === blocs.length - 1 && blocTenu !== null && blocTenu !== bi ? ' depot-apres' : ''}`}
-                  aria-labelledby={`bloc-${b.id}`} data-format={estEnSeries(b.format) ? 'series' : 'autre'} data-temps={EN_TEMPS.has(b.format) || undefined} data-echauf={(echauf && estEnSeries(b.format)) || undefined}
+                  aria-labelledby={`bloc-${b.id}`} data-format={estEnSeries(b.format) ? 'series' : 'autre'} data-temps={EN_TEMPS.has(b.format) || undefined} data-echauf={(echauf && estEnSeries(b.format)) || undefined} data-rpe={AVEC_RPE_TEMPO.has(b.format) || undefined}
                   onDragOver={(ev) => { pourDeposer(b.lettre).onDragOver(ev); glisserBloc(bi).onDragOver(ev) }}
                   onDragLeave={pourDeposer(b.lettre).onDragLeave}
                   onDrop={(ev) => { if (blocTenu !== null) glisserBloc(bi).onDrop(ev); else pourDeposer(b.lettre).onDrop(ev) }}>
@@ -271,15 +273,15 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
                       {!estActivite(b.format) && !EN_TEMPS.has(b.format) && <span>Reps / mesure</span>}
                       {/* échauffement : ni charge, ni RPE, ni tempo (Marie, 16 décembre 2026) */}
                       {!estActivite(b.format) && !echauf && <span>Charge</span>}
-                      {estEnSeries(b.format) && !echauf && <span>RPE</span>}
-                      {estEnSeries(b.format) && !echauf && <span>Tempo</span>}
+                      {(estEnSeries(b.format) || AVEC_RPE_TEMPO.has(b.format)) && !echauf && <span>RPE</span>}
+                      {(estEnSeries(b.format) || AVEC_RPE_TEMPO.has(b.format)) && !echauf && <span>Tempo</span>}
                       {estEnSeries(b.format) && <span>Repos</span>}
                       <span />
                     </div>
                   )}
                   <ol className="es2-lignes">
                     {(b.elements ?? []).map((el, ei) => (
-                      <LigneExo key={el.id} element={el} code={`${b.lettre}${ei + 1}`} series={estEnSeries(b.format)} activite={estActivite(b.format)} enTemps={EN_TEMPS.has(b.format)} echauf={echauf} verrou={verrou} rm={rm}
+                      <LigneExo key={el.id} element={el} code={`${b.lettre}${ei + 1}`} series={estEnSeries(b.format)} activite={estActivite(b.format)} enTemps={EN_TEMPS.has(b.format)} echauf={echauf} rpeTempo={AVEC_RPE_TEMPO.has(b.format)} verrou={verrou} rm={rm}
                         maj={(cle, v) => majElement(bi, ei, cle, v)} retirer={() => retirer(el)}
                         avant={avant?.get(el.id)} remplacer={remplacer && !verrou ? () => setARemplacer(el) : null}
                         rang={ei}
@@ -423,7 +425,7 @@ function EnteteBloc({ bloc, verrou, renommer, idTitre }) {
 // Un exercice sur une ligne : séries, reps, charge, RPE et tempo visibles (18 novembre 2026), le commentaire juste en dessous ;
 // « ⋯ » garde le % du 1RM et « Retirer » (« se mesure en » est sur la ligne depuis le 25 novembre 2026). Repos par exercice revenu le 22 novembre 2026 ; plus de RPE de la semaine en exemple
 // (il se juge sur le ressenti global de fin de séance). Haltères : la charge est celle d'un haltère, « par main ».
-function LigneExo({ element: el, code, rang = 0, series, activite, enTemps = false, echauf = false, verrou, rm, maj, retirer, avant, remplacer, photo, parMain, materiel, nbDansBloc, monter, descendre, tenu, depot, prendre, lacher, onDragOver, onDrop }) {
+function LigneExo({ element: el, code, rang = 0, series, activite, enTemps = false, echauf = false, rpeTempo = false, verrou, rm, maj, retirer, avant, remplacer, photo, parMain, materiel, nbDansBloc, monter, descendre, tenu, depot, prendre, lacher, onDragOver, onDrop }) {
   const [plus, setPlus] = useState(false)
   const id = (cle) => `el-${el.id}-${cle}`
   // 1RM de l'exercice (calculé d'après les séances, 1er décembre 2026) : « 75 % » tapé dans la case Charge donne la charge, arrondie à 2,5 kg
@@ -467,8 +469,8 @@ function LigneExo({ element: el, code, rang = 0, series, activite, enTemps = fal
             {parMain && <span className="es2-charge__main" aria-hidden="true">par main</span>}
           </span>
         )}
-        {series && !echauf && cellule('rpe', 'RPE', 'decimal')}
-        {series && !echauf && cellule('tempo', 'tempo (ex. 3-1-1)', 'text')}
+        {(series || rpeTempo) && !echauf && cellule('rpe', 'RPE', 'decimal')}
+        {(series || rpeTempo) && !echauf && cellule('tempo', 'tempo (ex. 3-1-1)', 'text')}
         {/* repos après la série, de retour (Marie, 22 novembre 2026) : séries classiques et supersets */}
         {series && cellule('repos', 'repos en minutes (ex. 1,5 ou 2)', 'decimal', 'min')}
         <button type="button" className="es2-plus" aria-expanded={plus} aria-label={`Plus de réglages pour ${el.nom}`} onClick={() => setPlus((p) => !p)}><IconePoints /></button>

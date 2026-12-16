@@ -2774,3 +2774,10 @@ select.champ.est-a-choisir { border-color: var(--vermillon); box-shadow: 0 0 0 1
 /* Échauffement : séries, reps et repos seulement (Marie, 16 décembre 2026) */
 .es2-bloc[data-format="series"][data-echauf] { --es2-cols: 40px minmax(120px, 1fr) 56px 56px 56px 38px; }
 @media (max-width: 720px) { .es2-bloc[data-format="series"][data-echauf] { --es2-cols: 34px minmax(80px, 1fr) 44px 44px 48px 34px; } }
+/* EMOM, AMRAP, TABATA, HIIT, Fractionné : colonnes RPE et Tempo (Marie, 16 décembre 2026) */
+.es2-bloc[data-format="autre"][data-rpe] { --es2-cols: 40px minmax(120px, 1fr) 70px 72px 52px 70px 38px; }
+.es2-bloc[data-format="autre"][data-rpe][data-temps] { --es2-cols: 40px minmax(120px, 1fr) 72px 52px 70px 38px; }
+@media (max-width: 720px) {
+  .es2-bloc[data-format="autre"][data-rpe] { --es2-cols: 34px minmax(80px, 1fr) 56px 60px 42px 54px 34px; }
+  .es2-bloc[data-format="autre"][data-rpe][data-temps] { --es2-cols: 34px minmax(80px, 1fr) 60px 42px 54px 34px; }
+}
