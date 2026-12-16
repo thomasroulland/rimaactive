@@ -17,6 +17,11 @@ function Case({ c, passee, rang }) {
   // séance pas faite : « non faite » une fois sa semaine passée, sinon « pas encore faite »
   if (c.fait === null) return passee ? <span className="bb-manque">non faite</span> : <span className="bb-vide">pas encore faite</span>
   if (c.pasFaite) return <span className="bb-manque">non faite</span>
+  if (c.autre && rang === 'Charge') {
+    return c.chargesCircuit?.length
+      ? <span className="bb-charges">{c.chargesCircuit.map((x, i) => <span key={i}>{x.nom} <b>{x.texte}</b></span>)}</span>
+      : <span className="bb-vide">–</span>
+  }
   if (c.autre) return <b className={c.manque ? 'bb-manque' : ''}>{c.fait}</b>
   if (rang === 'Volume') return c.volume ? <span className="bb-ton">{c.volume}</span> : <span className="bb-vide">–</span>
   if (rang === 'Charge') return c.chargesTexte ? <b className={c.chargeMoins ? 'bb-manque' : ''}>{c.chargesTexte}</b> : <span className="bb-vide">–</span>
@@ -86,7 +91,7 @@ export default function BilanBloc() {
           {b.lignes.map((l, li) => {
             // plus de ligne « Prévu » ni de RPE visé : ce qui a été fait et le RPE ressenti (Marie, 9 décembre 2026)
             // pour chaque exercice : répétitions, volume, charge, RPE, tonnage (Marie, 9 décembre 2026)
-            const rangs = l.autre ? ['Fait', 'RPE'] : ['Répétitions', 'Volume', 'Charge', 'RPE', 'Tonnage']
+            const rangs = l.autre ? (l.avecCharges ? ['Fait', 'Charge', 'RPE'] : ['Fait', 'RPE']) : ['Répétitions', 'Volume', 'Charge', 'RPE', 'Tonnage']
             const titreSeance = b.seances[l.seance - 1]?.titre
             const nouvelleSeance = li === 0 || b.lignes[li - 1].seance !== l.seance
             return (

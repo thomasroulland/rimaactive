@@ -1,7 +1,7 @@
 // Bilan du bloc (Marie, 8 décembre 2026, maquette A) : tout ce que la personne a fait sur un programme,
 // exercice par exercice et semaine par semaine, pour analyser le bloc et préparer le suivant. Calcul pur.
 import { comparerSeance } from './ecarts.js'
-import { libelleMateriel } from './banque.js'
+import { chargeParMainEl, libelleMateriel } from './banque.js'
 import { seancesComptees } from './calculs.js'
 import { nouveauxRecords } from './records.js'
 import { enDistance, enDuree, estEnSeries, exercicesDe, fr, lignesExercice, resumeFormat, texteDuree } from './seances.js'
@@ -117,7 +117,13 @@ export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
           const r = cmp.get(bloc.id)
           const l = ligne(rang, nb * 100, `bloc:${bloc.format}:${(bloc.elements ?? []).map((e) => e.exoId || e.nom).join('+')}`, resumeFormat(bloc), (bloc.elements ?? []).map((e) => e.nom).filter(Boolean).join(', '))
           l.autre = true
-          l.semaines[w].push({ prevu: resumeFormat(bloc), autre: true, fait: sf ? (r?.fait || '') : null, manque: r?.statut === 'moins', pasFaite: sf ? (!r || r.statut === 'pas-fait') : false, rpe: String(sf?.blocs?.[bloc.id]?.rpe ?? '').trim(), rpeVise: String(sem.rpe ?? '').trim(), tonnage: 0, charge: NaN })
+          // charges notées à la fin du chrono, exercice par exercice (Marie, 16 décembre 2026)
+          const chargesCircuit = sf ? (bloc.elements ?? []).map((e) => {
+            const c = nombre(sf.series?.[e.id]?.[0]?.charge)
+            return c > 0 ? { nom: e.nom || 'Exercice', texte: `${fr(c)} kg${chargeParMainEl(e) ? '/main' : ''}` } : null
+          }).filter(Boolean) : []
+          if (chargesCircuit.length) l.avecCharges = true
+          l.semaines[w].push({ chargesCircuit, prevu: resumeFormat(bloc), autre: true, fait: sf ? (r?.fait || '') : null, manque: r?.statut === 'moins', pasFaite: sf ? (!r || r.statut === 'pas-fait') : false, rpe: String(sf?.blocs?.[bloc.id]?.rpe ?? '').trim(), rpeVise: String(sem.rpe ?? '').trim(), tonnage: 0, charge: NaN })
           const note = String(sf?.blocs?.[bloc.id]?.note ?? sf?.notes?.[bloc.id] ?? '').trim()
           if (note) commentaires.push({ semaine: w + 1, seance: rang + 1, quoi: resumeFormat(bloc), texte: note })
         }

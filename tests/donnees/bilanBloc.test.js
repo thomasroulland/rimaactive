@@ -121,3 +121,14 @@ describe('bilanBloc : exercice changé d’une semaine à l’autre (16 décembr
     expect(v.lignes[1].bilan.depuis).toBe(null)
   })
 })
+
+describe('bilanBloc : charges notées dans les circuits (16 décembre 2026)', () => {
+  it('une charge par exercice, « kg/main » avec 2 KB', () => {
+    const p = { id: 'p', semaines: [{ seances: [{ id: 'a1', titre: 'A', blocs: [{ id: 'c', format: 'emom', duree: '10', elements: [
+      { id: 'k1', nom: 'Clean', materiel: 'Kettlebell', halteres: '2' }, { id: 'k2', nom: 'Burpees' }, { id: 'k3', nom: 'Swing', materiel: 'Kettlebell', halteres: '1' }] }] }] }] }
+    const v = bilanBloc(p, [{ id: '1', programme: 'p', seance: 'a1', statut: 'terminée', series: { k1: [{ charge: '12', fait: true }], k3: [{ charge: '16', fait: true }] } }])
+    const l = v.lignes[0]
+    expect(l.avecCharges).toBe(true)
+    expect(l.semaines[0][0].chargesCircuit).toEqual([{ nom: 'Clean', texte: '12 kg/main' }, { nom: 'Swing', texte: '16 kg' }])
+  })
+})
