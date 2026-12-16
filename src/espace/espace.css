@@ -2771,3 +2771,6 @@ select.champ.est-a-choisir { border-color: var(--vermillon); box-shadow: 0 0 0 1
 /* Bilan : charges notées dans les circuits, une par exercice (Marie, 16 décembre 2026) */
 .bb-charges { display: grid; gap: 2px; font: 600 12.5px/1.3 var(--font-sans); color: var(--gris-chaud, #57534E); }
 .bb-charges b { color: var(--encre, #161514); }
+/* Échauffement : séries, reps et repos seulement (Marie, 16 décembre 2026) */
+.es2-bloc[data-format="series"][data-echauf] { --es2-cols: 40px minmax(120px, 1fr) 56px 56px 56px 38px; }
+@media (max-width: 720px) { .es2-bloc[data-format="series"][data-echauf] { --es2-cols: 34px minmax(80px, 1fr) 44px 44px 48px 34px; } }
