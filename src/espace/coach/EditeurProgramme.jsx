@@ -676,7 +676,11 @@ export default function EditeurProgramme() {
                 </nav>
                 {/* « Noter en présentiel » (1er décembre 2026) : programme envoyé, séance pas encore faite */}
                 {!modele && !estEchauf && publieServeur && !estVerrou(seance.id) && (
-                  <Link to={`/espace/coach/clients/${uid}/seance/${prog.id}/${seance.id}`} className="page-seance__modele page-seance__presentiel">Noter en présentiel</Link>
+                  <Link to={`/espace/coach/clients/${uid}/seance/${prog.id}/${seance.id}`} className="page-seance__modele page-seance__presentiel">
+                    {/* picto Phosphor Light « note-pencil », comme celui de « Enregistrer comme modèle » (Marie, 16 décembre 2026) */}
+                    <svg viewBox="0 0 256 256" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M228.24,59.76l-32-32a6,6,0,0,0-8.48,0l-96,96A6,6,0,0,0,90,128v32a6,6,0,0,0,6,6h32a6,6,0,0,0,4.24-1.76l96-96A6,6,0,0,0,228.24,59.76ZM125.51,154H102V130.49l66-66L191.51,88ZM200,79.51,176.49,56,192,40.49,215.51,64ZM222,128v80a14,14,0,0,1-14,14H48a14,14,0,0,1-14-14V48A14,14,0,0,1,48,34h80a6,6,0,0,1,0,12H48a2,2,0,0,0-2,2V208a2,2,0,0,0,2,2H208a2,2,0,0,0,2-2V128a6,6,0,0,1,12,0Z" /></svg>
+                    Noter en présentiel
+                  </Link>
                 )}
                 {/* l'échauffement aussi peut devenir un modèle (Marie, 16 décembre 2026) */}
                 {!modele && (
