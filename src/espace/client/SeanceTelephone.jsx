@@ -628,7 +628,9 @@ function MinuteurFractionne({ bloc, surEtape, fini }) {
   const etape = etapes[indice]
   const aller = (i) => {
     if (i >= etapes.length) { alerter(); setFin(null); setIndice(etapes.length); surEtape(null); fini(); return }
-    bip(); setIndice(i); setPause(null); setFin(Date.now() + etapes[i].secondes * 1000); surEtape(etapes[i].exo)
+    bip(); setIndice(i); setPause(null); setFin(Date.now() + etapes[i].secondes * 1000)
+    // pendant le repos, aucun exercice en couleur : seulement pendant l'effort (Marie, 16 décembre 2026)
+    surEtape(etapes[i].type === 'effort' ? etapes[i].exo : null)
   }
   useEffect(() => {
     if (!fin) return undefined
