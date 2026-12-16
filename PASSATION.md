@@ -759,4 +759,7 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   « Clean 12 kg/main »), seulement si un poids a été noté.
 - **16 décembre 2026 — TABATA, HIIT, Fractionné (éditeur)** : plus de case « Reps / mesure » ni de « Se mesure en » (le bloc
   se fait en temps de travail).
+- **16 décembre 2026 — Échauffement (éditeur)** : plus de Lieu, d'Objectif, de Charge, de RPE ni de Tempo (restent Séries,
+  Reps, Repos). « Enregistrer comme modèle » de retour ; un modèle d'échauffement glissé dans le programme en devient
+  l'échauffement (remplace l'ancien, annulable).
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
