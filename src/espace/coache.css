@@ -2715,3 +2715,5 @@ button.ec-sg__n { cursor: pointer; }
 /* Option C (Marie, 16 décembre 2026) : le mot en gras, les répétitions en réserve dessous, plus petites */
 .ec-st-rpe__texte { flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 8px; padding-bottom: 8px; font-weight: 600; }
 .ec-st-rpe__texte span { font: 500 13px/1.3 var(--font-sans); }
+/* Super set : le nom de l'exercice bien visible au-dessus de son échelle (Marie, 16 décembre 2026) */
+.ec-st-feuille__lab.ec-st-rpe__nom { margin-top: 4px; font: 800 17px/1.2 var(--font-sans); letter-spacing: -.01em; text-transform: none; color: var(--encre, #161514); }

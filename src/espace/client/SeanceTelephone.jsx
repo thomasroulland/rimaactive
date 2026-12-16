@@ -936,11 +936,11 @@ const RESERVE = {
 const reserve = (v) => (v === '' || v == null ? '' : RESERVE[v] ?? '+ que 5 répétitions en réserve')
 
 // une échelle 0 … 10 (une par exercice dans un super set)
-function EchelleRpe({ id, titre, valeur, changer, legende = true }) {
+// plus de « Facile / Maximal » : chaque chiffre a sa définition (Marie, 16 décembre 2026)
+function EchelleRpe({ id, titre, valeur, changer, nom = false }) {
   return (
     <>
-      <p className="ec-st-feuille__lab" id={id}>{titre}</p>
-      {legende && <p className="ec-st-legende" aria-hidden="true"><span>Facile</span><span>Maximal</span></p>}
+      <p className={`ec-st-feuille__lab${nom ? ' ec-st-rpe__nom' : ''}`} id={id}>{titre}</p>
       {/* l'échelle de Marie (22 novembre 2026) : 0 aucun effort … 10 maximal, chaque chiffre avec sa couleur */}
       <div className="ec-st-rpe" role="radiogroup" aria-labelledby={id}>
         {ECHELLE.map(([v, texte]) => (
@@ -1008,8 +1008,8 @@ function FeuilleEffort({ feuille, bloc, lignes, notes, resultat, actions, libSui
       <div className="ec-tuto__corps">
         <span className="ec-tuto__poignee" aria-hidden="true" />
         {avecRpe && !parExo && <EchelleRpe id="st-rpe" titre="Effort ressenti (RPE)" valeur={rpe} changer={setRpe} />}
-        {parExo && els.map((e, k) => (
-          <EchelleRpe key={e.id} id={`st-rpe-${e.id}`} titre={e.nom} valeur={rpes[e.id]} legende={k === 0}
+        {parExo && els.map((e) => (
+          <EchelleRpe key={e.id} id={`st-rpe-${e.id}`} titre={e.nom} valeur={rpes[e.id]} nom
             changer={(v) => setRpes((r) => ({ ...r, [e.id]: v }))} />
         ))}
         <label className="ec-st-feuille__lab" htmlFor="st-note">Note</label>
