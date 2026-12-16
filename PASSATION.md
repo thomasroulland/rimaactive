@@ -766,4 +766,6 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   Tempo par exercice dans l'éditeur ; le coaché les voit en étiquettes sous le nom (« Tempo 2-0-1 », « RPE 7 »).
 - **16 décembre 2026 — Éditeur de séance** : plus de case « En présentiel » (le bouton jaune « Noter en présentiel » reste) ;
   les séances déjà cochées gardent leur étiquette « Présentiel » sur la grille.
+- **16 décembre 2026 — « Noter en présentiel »** : picto carnet et crayon (Phosphor Light « note-pencil ») devant le texte,
+  comme le marque-page de « Enregistrer comme modèle ».
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
