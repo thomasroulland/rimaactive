@@ -2710,3 +2710,7 @@ button.ec-sg__n { cursor: pointer; }
 .ec-sl__exo.est-actif .ec-sl__txt b { color: var(--ec-vermillon, #ff4a1c); }
 @media (min-width: 400px) { .ec-sl__exo.est-actif { margin: 0 -14px; padding-left: 14px; padding-right: 14px; } }
 .ec-st-circuit .ec-sl { overflow: hidden; } /* la ligne en cours suit les coins arrondis de la carte */
+
+/* RPE : le mot, puis les répétitions en réserve (Marie, 16 décembre 2026) ; passe à la ligne s'il le faut */
+.ec-st-rpe__texte { flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding-top: 8px; padding-bottom: 8px; font-weight: 600; }
+.ec-st-rpe__texte span { font: 600 14px/1.25 var(--font-sans); }

@@ -928,6 +928,12 @@ const ECHELLE = [
   ['0', 'Aucun effort'], ['1', 'Très très facile'], ['2', 'Très facile'], ['3', 'Facile'], ['4', 'Effort modéré'], ['5', 'Moyen'],
   ['6', 'Un peu dur'], ['7', 'Dur'], ['8', 'Très dur'], ['9', 'Très très dur'], ['10', 'Maximal'],
 ]
+// les répétitions qu'il reste en réserve, pour choisir son RPE plus facilement (Marie, 16 décembre 2026)
+const RESERVE = {
+  6: 'Plus que 4 répétitions en réserve', 7: 'Plus que 3 répétitions en réserve', 8: 'Plus que 2 répétitions en réserve',
+  9: 'Plus qu’1 répétition en réserve', 10: 'Plus aucune répétition en réserve',
+}
+const reserve = (v) => (v === '' || v == null ? '' : RESERVE[v] ?? 'Plus de 5 répétitions en réserve')
 
 // une échelle 0 … 10 (une par exercice dans un super set)
 function EchelleRpe({ id, titre, valeur, changer, legende = true }) {
@@ -938,12 +944,12 @@ function EchelleRpe({ id, titre, valeur, changer, legende = true }) {
       {/* l'échelle de Marie (22 novembre 2026) : 0 aucun effort … 10 maximal, chaque chiffre avec sa couleur */}
       <div className="ec-st-rpe" role="radiogroup" aria-labelledby={id}>
         {ECHELLE.map(([v, texte]) => (
-          <button key={v} type="button" role="radio" className={`rpe-${v}`} aria-checked={String(valeur) === v} aria-label={`${v} : ${texte}`}
+          <button key={v} type="button" role="radio" className={`rpe-${v}`} aria-checked={String(valeur) === v} aria-label={`${v} : ${texte}, ${reserve(v).toLowerCase()}`}
             onClick={() => changer(String(valeur) === v ? '' : v)}>{v}</button>
         ))}
       </div>
       <p className={`ec-st-rpe__texte${valeur !== '' ? ` rpe-${valeur}` : ''}`} aria-live="polite">
-        {ECHELLE.find(([v]) => v === String(valeur))?.[1] ?? ''}
+        {valeur !== '' && valeur != null && <><b>{ECHELLE.find(([v]) => v === String(valeur))?.[1] ?? ''}</b><span>- {reserve(String(valeur))}</span></>}
       </p>
     </>
   )
@@ -1003,7 +1009,7 @@ function FeuilleEffort({ feuille, bloc, lignes, notes, resultat, actions, libSui
         <span className="ec-tuto__poignee" aria-hidden="true" />
         {avecRpe && !parExo && <EchelleRpe id="st-rpe" titre="Effort ressenti (RPE)" valeur={rpe} changer={setRpe} />}
         {parExo && els.map((e, k) => (
-          <EchelleRpe key={e.id} id={`st-rpe-${e.id}`} titre={`RPE ${e.nom}`} valeur={rpes[e.id]} legende={k === 0}
+          <EchelleRpe key={e.id} id={`st-rpe-${e.id}`} titre={e.nom} valeur={rpes[e.id]} legende={k === 0}
             changer={(v) => setRpes((r) => ({ ...r, [e.id]: v }))} />
         ))}
         <label className="ec-st-feuille__lab" htmlFor="st-note">Note</label>
