@@ -748,4 +748,14 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - **16 décembre 2026 — Côté coach comme chez le coaché** : dans l'éditeur de séance, pas de code « A1 » quand l'exercice est
   seul dans son bloc, codes en carrés bordés (vermillon, jaune, gris) sinon, « 2 KB » / « 1 haltère » sous le nom, plus de
   muscles. Banque : recherche « Nom, catégorie, matériel… », bouton « Gérer les parties » (plus de liste de muscles).
+- **16 décembre 2026 — Échelle RPE (feuille d'effort)** : en super set, le nom de l'exercice seul et en gros au-dessus de
+  son échelle ; plus de « Facile / Maximal » ; sous les chiffres, le mot en gras puis, en dessous, les répétitions en réserve :
+  0 à 5 « + que 5 répétitions en réserve », 6 « Plus que 4… », 7 « Plus que 3… », 8 « Plus que 2… », 9 « Plus qu'1 répétition
+  en réserve », 10 « Plus aucune répétition en réserve ». Le RPE de fin de séance n'a pas changé.
+- **16 décembre 2026 — Bilan du bloc** : l'exercice reste à gauche ; un exercice remplacé d'une semaine à l'autre (Gorilla row
+  → Rowing) reste sur la même ligne (d'abord le même exercice, sinon celui qu'il remplace à la même place), le nom du dernier
+  à gauche, l'ancien écrit en petit dans sa semaine ; le bilan compare « depuis la semaine X » où l'exercice actuel a commencé ;
+  lignes dans l'ordre de la dernière séance. Pas encore fait : les charges notées dans les circuits n'apparaissent pas au bilan.
+- **16 décembre 2026 — TABATA, HIIT, Fractionné (éditeur)** : plus de case « Reps / mesure » ni de « Se mesure en » (le bloc
+  se fait en temps de travail).
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
