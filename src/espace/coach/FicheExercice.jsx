@@ -159,14 +159,13 @@ export default function FicheExercice() {
               </div>
               {avecNombreCharges(fiche.materiel) && (() => {
                 const kb = genreMateriel(fiche.materiel) === 'kettlebell'
-                const nom = kb ? 'kettlebell' : 'haltère'
                 return (
                   <div className="champ-groupe">
                     <label htmlFor="exo-halteres">Nombre {kb ? 'de kettlebells' : 'd’haltères'}</label>
                     <select id="exo-halteres" className="champ" value={String(nbHalteres(fiche) ?? '')} onChange={(e) => setFiche((f) => ({ ...f, halteres: e.target.value }))}>
                       <option value="">À préciser</option>
-                      <option value="1">1 {nom}</option>
-                      <option value="2">2 {nom}s (poids par main)</option>
+                      <option value="1">{kb ? '1 KB' : '1 haltère'}</option>
+                      <option value="2">{kb ? '2 KB' : '2 haltères'} (poids par main)</option>
                     </select>
                   </div>
                 )

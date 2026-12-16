@@ -107,33 +107,25 @@ describe('muscles (25 novembre 2026)', () => {
   })
 })
 
-describe('nombre d’haltères (26 novembre 2026)', () => {
-  it('choisi sur la fiche, sinon la liste de Marie, seulement pour les haltères', async () => {
-    const { nbHalteres, libelleMateriel, chargeParMainEl } = await import('../../src/espace/donnees/banque.js')
-    expect(nbHalteres({ nom: 'Goblet squat', materiel: 'Haltère' })).toBe(1)
-    expect(nbHalteres({ nom: 'Fentes latérales goblet ', materiel: 'Haltère' })).toBe(1)
-    expect(nbHalteres({ nom: 'Développé couché', materiel: 'Haltère' })).toBe(2)
-    expect(nbHalteres({ nom: 'Développé couché', materiel: 'Barre' })).toBe(null)
-    expect(nbHalteres({ nom: 'Développé couché', materiel: 'Haltère', halteres: '1' })).toBe(1)
-    expect(libelleMateriel({ nom: 'Curl biceps', materiel: 'Haltère' })).toBe('2 haltères')
-    expect(libelleMateriel({ nom: 'Rowing buste penché unilatéral', materiel: 'Haltère' })).toBe('1 haltère')
-    expect(chargeParMainEl({ nom: 'Goblet squat', materiel: 'Haltère' })).toBe(false)
-    expect(chargeParMainEl({ nom: 'Curl biceps', materiel: 'Haltère' })).toBe(true)
-  })
-})
-
-describe('nombre de kettlebells (16 décembre 2026)', () => {
-  it('1 ou 2 choisi sur la fiche, « par main » seulement à 2', async () => {
+describe('nombre d’haltères ou de KB (16 décembre 2026)', () => {
+  it('seulement ce qui est choisi sur la fiche, la même règle pour les deux', async () => {
     const { nbHalteres, libelleMateriel, chargeParMainEl, avecNombreCharges } = await import('../../src/espace/donnees/banque.js')
     expect(avecNombreCharges('Kettlebell')).toBe(true)
+    expect(avecNombreCharges('Haltère')).toBe(true)
     expect(avecNombreCharges('Barre')).toBe(false)
-    expect(nbHalteres({ nom: 'Swing', materiel: 'Kettlebell' })).toBe(null)
-    expect(nbHalteres({ nom: 'Goblet squat', materiel: 'Kettlebell' })).toBe(null)
+    expect(nbHalteres({ nom: 'Goblet squat', materiel: 'Haltère' })).toBe(null)
+    expect(nbHalteres({ nom: 'Développé couché', materiel: 'Barre', halteres: '2' })).toBe(null)
+    expect(nbHalteres({ nom: 'Développé couché', materiel: 'Haltère', halteres: '1' })).toBe(1)
+    expect(libelleMateriel({ nom: 'Curl biceps', materiel: 'Haltère' })).toBe('Haltère')
+    expect(libelleMateriel({ nom: 'Curl biceps', materiel: 'Haltère', halteres: '2' })).toBe('2 haltères')
+    expect(libelleMateriel({ nom: 'Rowing', materiel: 'Haltère', halteres: '1' })).toBe('1 haltère')
     expect(libelleMateriel({ nom: 'Swing', materiel: 'Kettlebell' })).toBe('Kettlebell')
-    expect(libelleMateriel({ nom: 'Swing', materiel: 'Kettlebell', halteres: '1' })).toBe('1 kettlebell')
-    expect(libelleMateriel({ nom: 'Front squat', materiel: 'Kettlebell', halteres: '2' })).toBe('2 kettlebells')
-    expect(chargeParMainEl({ nom: 'Swing', materiel: 'Kettlebell' })).toBe(false)
-    expect(chargeParMainEl({ nom: 'Swing', materiel: 'Kettlebell', halteres: '1' })).toBe(false)
-    expect(chargeParMainEl({ nom: 'Front squat', materiel: 'Kettlebell', halteres: '2' })).toBe(true)
+    expect(libelleMateriel({ nom: 'Swing', materiel: 'Kettlebell', halteres: '1' })).toBe('1 KB')
+    expect(libelleMateriel({ nom: 'Front squat', materiel: 'Kettlebell', halteres: '2' })).toBe('2 KB')
+    for (const materiel of ['Haltère', 'Kettlebell']) {
+      expect(chargeParMainEl({ nom: 'X', materiel })).toBe(false)
+      expect(chargeParMainEl({ nom: 'X', materiel, halteres: '1' })).toBe(false)
+      expect(chargeParMainEl({ nom: 'X', materiel, halteres: '2' })).toBe(true)
+    }
   })
 })
