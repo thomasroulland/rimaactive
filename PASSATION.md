@@ -745,4 +745,7 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   fiche sur « À préciser » n'affiche ni le nombre ni « par main ». Chez le coaché : « 1 KB · 12 kg », « 2 KB · 12 kg par main »,
   « 2 haltères · 12 kg par main » ; case des circuits « kg/main » ; « par main » sous les kilos en renfo. Marie doit choisir
   1 ou 2 sur ses fiches haltères et KB.
+- **16 décembre 2026 — Côté coach comme chez le coaché** : dans l'éditeur de séance, pas de code « A1 » quand l'exercice est
+  seul dans son bloc, codes en carrés bordés (vermillon, jaune, gris) sinon, « 2 KB » / « 1 haltère » sous le nom, plus de
+  muscles. Banque : recherche « Nom, catégorie, matériel… », bouton « Gérer les parties » (plus de liste de muscles).
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
