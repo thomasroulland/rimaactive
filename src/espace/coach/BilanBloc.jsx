@@ -34,7 +34,8 @@ function Case({ c, passee, rang }) {
 function Evolution({ rang, bilan }) {
   if (!bilan) return null
   if (rang === 'Charge' && bilan.charge !== null && bilan.charge !== undefined) {
-    return <b className={bilan.charge > 0 ? 'bb-haut' : bilan.charge < 0 ? 'bb-bas' : ''}>{bilan.charge > 0 ? '▲ +' : bilan.charge < 0 ? '▼ ' : '= '}{fr(bilan.charge)} kg</b>
+    return <><b className={bilan.charge > 0 ? 'bb-haut' : bilan.charge < 0 ? 'bb-bas' : ''}>{bilan.charge > 0 ? '▲ +' : bilan.charge < 0 ? '▼ ' : '= '}{fr(bilan.charge)} kg</b>
+      {bilan.depuis && <small>depuis la semaine {bilan.depuis}</small>}</>
   }
   if (rang === 'RPE' && bilan.rpe) return <span className="bb-evol">{fr(bilan.rpe[0])} → {fr(bilan.rpe[1])}</span>
   if (rang === 'Tonnage' && bilan.tonnage) return <span className="bb-evol">{frNombre(Math.round(bilan.tonnage[0]))} kg → {frNombre(Math.round(bilan.tonnage[1]))} kg</span>
@@ -105,6 +106,8 @@ export default function BilanBloc() {
                         <td key={i} className="bb-c">
                           {cases.map((c, j) => (
                             <div key={j} className="bb-occ">
+                              {/* un autre exercice cette semaine-là, à la même place dans la séance (Marie, 16 décembre 2026) */}
+                              {k === 0 && c.nom && c.nom !== l.nom && <span className="bb-autre-exo">{c.nom}{c.materiel ? ` · ${c.materiel}` : ''}</span>}
                               {['Fait', 'Répétitions', 'Volume', 'Charge'].includes(rang) && (rang === 'Fait' || rang === 'Répétitions' || (c.fait !== null && !c.pasFaite) ? <Case c={c} passee={passee(i)} rang={rang} /> : <span className="bb-vide">–</span>)}
                               {rang === 'RPE' && (c.rpe ? <span className={classeRpe(c.rpe)}>{fr(c.rpe)}</span> : <span className="bb-vide">–</span>)}
                               {rang === 'Tonnage' && <span className="bb-ton">{c.tonnage > 0 ? `${frNombre(Math.round(c.tonnage))} kg` : '–'}</span>}

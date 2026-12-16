@@ -27,7 +27,7 @@ describe('bilanBloc', () => {
     expect(squat.semaines[0][0].fait[2].manque).toBe(true)
     expect(squat.semaines[0][0].chargeCommune).toBe('60')
     expect(squat.semaines[0][0].tonnage).toBe(1380)
-    expect(squat.bilan).toEqual({ charge: 2.5, rpe: ['7', '8'], tonnage: [1380, 1500] })
+    expect(squat.bilan).toEqual({ charge: 2.5, rpe: ['7', '8'], tonnage: [1380, 1500], depuis: null })
     expect(squat.semaines[0][0].volume).toBe('23 rép.')
     expect(squat.semaines[0][0].chargesTexte).toBe('60 kg')
   })
@@ -72,11 +72,11 @@ describe('bilanBloc : exercices classés par séance (9 décembre 2026)', () => 
   }
   const b = bilanBloc(p, [])
   it('séance 1 d’abord, puis séance 2 ; le même exercice dans deux séances a deux lignes', () => {
-    expect(b.lignes.map((l) => `${l.seance} ${l.nom}`)).toEqual(['1 Tirage', '1 Développé', '2 Squat', '2 Tirage'])
+    expect(b.lignes.map((l) => `${l.seance} ${l.nom}`)).toEqual(['1 Développé', '1 Tirage', '2 Squat', '2 Tirage']) // ordre de la dernière semaine (16 décembre 2026)
     expect(b.seances).toEqual([{ numero: 1, titre: 'A - Upper' }, { numero: 2, titre: 'B - Lower' }])
   })
   it('sous le nom : le matériel seulement', () => {
-    expect(b.lignes[0].sousTitre).toBe('Barre')
+    expect(b.lignes[1].sousTitre).toBe('Barre')
   })
 })
 
@@ -94,5 +94,30 @@ describe('bilanBloc : commentaires dans l’ordre du programme (9 décembre 2026
     const p = { id: 'p', semaines: [{ seances: [seance('a1', [el('g1', 'pl', 'Planche', '45', '', { mesure: 'duree' })])] }] }
     const v = bilanBloc(p, [{ id: '1', programme: 'p', seance: 'a1', statut: 'terminée', series: { g1: [{ duree: '45', fait: true }, { duree: '45', fait: true }] } }])
     expect(v.lignes[0].semaines[0][0].volume).toBe('1 min 30')
+  })
+})
+
+describe('bilanBloc : exercice changé d’une semaine à l’autre (16 décembre 2026)', () => {
+  const p = { id: 'p', semaines: [
+    { seances: [seance('a1', [el('x1', 'sq', 'Squat goblet', '10', '14'), el('x2', 'gor', 'Gorilla row', '10', '12')])] },
+    { seances: [seance('a2', [el('y1', 'sq', 'Squat goblet', '10', '16'), el('y2', 'row', 'Rowing unilatéral', '12', '14')])] },
+    { seances: [seance('a3', [el('z0', 'ht', 'Hip thrust', '10', '40'), el('z1', 'sq', 'Squat goblet', '8', '18'), el('z2', 'row', 'Rowing unilatéral', '12', '16')])] },
+  ] }
+  const f = (id, sid, series) => ({ id, programme: 'p', seance: sid, statut: 'terminée', series })
+  const t = (n, c) => [s(n, c), s(n, c), s(n, c)]
+  const v = bilanBloc(p, [f('1', 'a1', { x1: t(10, '14'), x2: t(10, '12') }), f('2', 'a2', { y1: t(10, '16'), y2: t(12, '14') }), f('3', 'a3', { z0: t(10, '40'), z1: t(8, '18'), z2: t(12, '16') })])
+  it('le remplaçant reste sur la ligne de l’exercice remplacé, le même exercice reste sur sa ligne même s’il change de place', () => {
+    // dans l'ordre de la dernière séance
+    expect(v.lignes.map((l) => l.nom)).toEqual(['Hip thrust', 'Squat goblet', 'Rowing unilatéral'])
+    const row = v.lignes[2]
+    expect(row.semaines.map((c) => c[0]?.nom)).toEqual(['Gorilla row', 'Rowing unilatéral', 'Rowing unilatéral'])
+    expect(v.lignes[1].semaines.map((c) => c.length)).toEqual([1, 1, 1])
+    expect(v.lignes[0].semaines.map((c) => c.length)).toEqual([0, 0, 1])
+  })
+  it('bilan à partir de la semaine où l’exercice actuel a commencé', () => {
+    expect(v.lignes[2].bilan.charge).toBe(2)
+    expect(v.lignes[2].bilan.depuis).toBe(2)
+    expect(v.lignes[1].bilan.charge).toBe(4)
+    expect(v.lignes[1].bilan.depuis).toBe(null)
   })
 })

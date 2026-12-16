@@ -1,6 +1,7 @@
 // Bilan du bloc (Marie, 8 décembre 2026, maquette A) : tout ce que la personne a fait sur un programme,
 // exercice par exercice et semaine par semaine, pour analyser le bloc et préparer le suivant. Calcul pur.
 import { comparerSeance } from './ecarts.js'
+import { libelleMateriel } from './banque.js'
 import { seancesComptees } from './calculs.js'
 import { nouveauxRecords } from './records.js'
 import { enDistance, enDuree, estEnSeries, exercicesDe, fr, lignesExercice, resumeFormat, texteDuree } from './seances.js'
@@ -16,6 +17,9 @@ const texteVolumeDuree = (n, el) => {
   const m = Math.floor(n / 60); const r = Math.round(n % 60)
   return m ? `${m} min${r ? ` ${r}` : ''}` : `${fr(n)} s`
 }
+const identite = (el) => el.exoId || `nom:${String(el.nom ?? '').trim().toLowerCase()}`
+// sous le nom : le matériel seulement (« 1 KB », « 2 haltères »…), les séries sont dans les semaines (Marie, 9 décembre 2026)
+const materielDe = (el) => (el.materiel && el.materiel !== 'À préciser' ? libelleMateriel(el) : '')
 const rpeNombre = (v) => Math.max(0, ...String(v ?? '').replace(',', '.').split(/-|–/).map(Number).filter((x) => !Number.isNaN(x)))
 
 // Une occurrence d'un exercice en séries dans une séance faite
@@ -74,13 +78,36 @@ export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
       const sf = faiteDe.get(seance.id)
       if (sf && Number.isFinite(sf.effort)) efforts.push(sf.effort)
       const cmp = sf ? new Map(comparerSeance(seance, sf).lignes.map((l) => [l.cle, l])) : new Map()
+      // place de chaque exercice : d'abord le même exercice que les semaines d'avant, sinon l'exercice qu'il remplace
+      // à la même place dans la séance, sinon une nouvelle ligne (Marie, 16 décembre 2026)
+      const placeExo = new Map()
+      const exos = (seance.blocs ?? []).flatMap((bloc, nb) => (estEnSeries(bloc.format) ? (bloc.elements ?? []).map((el, ne) => ({ el, pos: nb * 100 + ne })) : []))
+        .filter(({ el }) => rempli(el.nom) || el.exoId)
+      const identsSemaine = new Set(exos.map(({ el }) => identite(el)))
+      const prises = new Set()
+      const lignesRang = () => [...lignes.values()].filter((l) => l.seance === rang + 1 && !l.autre)
+      const poser = (el, l) => { placeExo.set(el.id, l); prises.add(l); l.idents.add(identite(el)); l.nom = el.nom || 'Exercice'; l.sousTitre = materielDe(el); l.identActuelle = identite(el) }
+      for (const { el } of exos) {
+        const l = lignesRang().find((x) => !prises.has(x) && x.idents.has(identite(el)))
+        if (l) poser(el, l)
+      }
+      for (const { el, pos } of exos) {
+        if (placeExo.has(el.id)) continue
+        let l = lignesRang().find((x) => !prises.has(x) && x.pos === pos && ![...x.idents].some((i) => identsSemaine.has(i)))
+        if (!l) { l = ligne(rang, pos, `exo:${el.id}`, el.nom || 'Exercice', ''); l.idents = new Set() }
+        poser(el, l)
+        l.pos = pos
+      }
+      // rangées dans l'ordre de la dernière séance prévue
+      for (const { el, pos } of exos) { placeExo.get(el.id).pos = pos; placeExo.get(el.id).ordre = pos }
       ;(seance.blocs ?? []).forEach((bloc, nb) => {
         if (estEnSeries(bloc.format)) {
-          ;(bloc.elements ?? []).forEach((el, ne) => {
+          ;(bloc.elements ?? []).forEach((el) => {
             if (!rempli(el.nom) && !el.exoId) return
-            // sous le nom : le matériel seulement, les séries sont dans les semaines (Marie, 9 décembre 2026)
-            const l = ligne(rang, nb * 100 + ne, el.exoId || `nom:${String(el.nom).trim().toLowerCase()}`, el.nom || 'Exercice', el.materiel && el.materiel !== 'À préciser' ? el.materiel : '')
+            const l = placeExo.get(el.id)
             const c = sf ? caseSeries(el, sf.series?.[el.id], sem.rpe) : { prevu: lignesExercice(el, true).prescription.replace(' · charge libre', ''), fait: null, rpe: '', rpeVise: String(el.rpe ?? '').trim() || String(sem.rpe ?? '').trim(), tonnage: 0, charge: NaN }
+            // le nom de l'exercice fait cette semaine-là : il peut changer d'une semaine à l'autre (Marie, 16 décembre 2026)
+            c.ident = identite(el); c.nom = el.nom || 'Exercice'; c.materiel = materielDe(el)
             l.semaines[w].push(c)
             tonSem += c.tonnage
             const note = String(sf?.notes?.[el.id] ?? '').trim()
@@ -102,7 +129,12 @@ export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
 
   // bilan de chaque exercice : charge de la première à la dernière semaine faite, RPE de la première à la dernière
   for (const l of lignes.values()) {
-    const faites = l.semaines.map((cases) => cases.filter((c) => c.fait && !c.pasFaite)).filter((cases) => cases.length)
+    // exercice changé en cours de bloc : le bilan part de la semaine où l'exercice actuel a commencé (Marie, 16 décembre 2026)
+    const duMeme = (c) => l.autre || !l.identActuelle || c.ident === l.identActuelle
+    const toutesFaites = l.semaines.map((cases, w) => ({ w, n: cases.filter((c) => c.fait && !c.pasFaite).length }))
+    const faites = l.semaines.map((cases) => cases.filter((c) => c.fait && !c.pasFaite && duMeme(c))).filter((cases) => cases.length)
+    const debut = l.semaines.findIndex((cases) => cases.some((c) => c.fait && !c.pasFaite && duMeme(c)))
+    const depuis = debut > 0 && toutesFaites.some(({ w, n }) => w < debut && n > 0) ? debut + 1 : null
     const premiere = faites[0]; const derniere = faites[faites.length - 1]
     const ch = (cases) => Math.max(...cases.map((c) => c.charge).filter((x) => x > 0), -Infinity)
     const delta = premiere && derniere && faites.length > 1 && ch(premiere) > 0 && ch(derniere) > 0 ? arrondi(ch(derniere) - ch(premiere)) : null
@@ -112,6 +144,7 @@ export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
       charge: delta,
       rpe: premiere && derniere && faites.length > 1 && rp(premiere) && rp(derniere) ? [rp(premiere), rp(derniere)] : null,
       tonnage: premiere && derniere && faites.length > 1 && ton(premiere) > 0 && ton(derniere) > 0 ? [arrondi(ton(premiere)), arrondi(ton(derniere))] : null,
+      depuis,
     }
   }
 
@@ -121,6 +154,7 @@ export function bilanBloc(programme, seancesFaites, toutes = seancesFaites) {
   for (const sf of terminees) for (const r of nouveauxRecords(sf, toutes, exoIdParElement, noms)) recs.add(r.nom)
   // coupe à côté de l'exercice qui a un record (Marie, 9 décembre 2026)
   for (const l of lignes.values()) l.record = !l.autre && recs.has(l.nom)
+  for (const l of lignes.values()) { delete l.idents; delete l.pos; delete l.identActuelle }
 
   const avecTonnage = tonnageSem.map((t, i) => [t, i]).filter(([t]) => t > 0)
   const evolution = avecTonnage.length > 1 && avecTonnage[0][0] > 0

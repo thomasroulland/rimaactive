@@ -33,6 +33,8 @@ const ZONES = ['1', '2', '3', '4', '5']
 
 // réglages proposés quand on choisit TABATA, HIIT ou Fractionné (maquette de Marie) : travail, repos, tours
 // Fractionné (Marie, 27 novembre 2026) : effort et repos libres, par exemple 30 s / 30 s en 3 tours
+// TABATA, HIIT, Fractionné : le bloc se fait en temps de travail, pas de répétitions par exercice (Marie, 16 décembre 2026)
+const EN_TEMPS = new Set(['tabata', 'hiit', 'fractionne'])
 const REGLAGES_FORMAT = { tabata: { travail: '20', repos: '10', tours: '8' }, hiit: { travail: '40', repos: '20', tours: '6' }, fractionne: { travail: '30', repos: '30', tours: '3' } }
 
 // Zone cardiaque visée (1 à 5) pour les blocs Continu et Intervalles
@@ -182,7 +184,7 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
               )}
               {blocs.map((b, bi) => (
                 <section key={b.id} className={`es2-bloc${survol === b.lettre ? ' est-depot' : ''}${blocTenu === bi ? ' est-tenu' : ''}${placeBloc === bi && blocTenu !== null && blocTenu !== bi && blocTenu !== bi - 1 ? ' depot-avant' : ''}${placeBloc === bi + 1 && bi === blocs.length - 1 && blocTenu !== null && blocTenu !== bi ? ' depot-apres' : ''}`}
-                  aria-labelledby={`bloc-${b.id}`} data-format={estEnSeries(b.format) ? 'series' : 'autre'}
+                  aria-labelledby={`bloc-${b.id}`} data-format={estEnSeries(b.format) ? 'series' : 'autre'} data-temps={EN_TEMPS.has(b.format) || undefined}
                   onDragOver={(ev) => { pourDeposer(b.lettre).onDragOver(ev); glisserBloc(bi).onDragOver(ev) }}
                   onDragLeave={pourDeposer(b.lettre).onDragLeave}
                   onDrop={(ev) => { if (blocTenu !== null) glisserBloc(bi).onDrop(ev); else pourDeposer(b.lettre).onDrop(ev) }}>
@@ -264,7 +266,7 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
                       <span />
                       <span className="es2-colonnes__vide" />
                       {estEnSeries(b.format) && <span>Séries</span>}
-                      {!estActivite(b.format) && <span>Reps / mesure</span>}
+                      {!estActivite(b.format) && !EN_TEMPS.has(b.format) && <span>Reps / mesure</span>}
                       {!estActivite(b.format) && <span>Charge</span>}
                       {estEnSeries(b.format) && <span>RPE</span>}
                       {estEnSeries(b.format) && <span>Tempo</span>}
@@ -274,7 +276,7 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
                   )}
                   <ol className="es2-lignes">
                     {(b.elements ?? []).map((el, ei) => (
-                      <LigneExo key={el.id} element={el} code={`${b.lettre}${ei + 1}`} series={estEnSeries(b.format)} activite={estActivite(b.format)} verrou={verrou} rm={rm}
+                      <LigneExo key={el.id} element={el} code={`${b.lettre}${ei + 1}`} series={estEnSeries(b.format)} activite={estActivite(b.format)} enTemps={EN_TEMPS.has(b.format)} verrou={verrou} rm={rm}
                         maj={(cle, v) => majElement(bi, ei, cle, v)} retirer={() => retirer(el)}
                         avant={avant?.get(el.id)} remplacer={remplacer && !verrou ? () => setARemplacer(el) : null}
                         rang={ei}
@@ -418,7 +420,7 @@ function EnteteBloc({ bloc, verrou, renommer, idTitre }) {
 // Un exercice sur une ligne : séries, reps, charge, RPE et tempo visibles (18 novembre 2026), le commentaire juste en dessous ;
 // « ⋯ » garde le % du 1RM et « Retirer » (« se mesure en » est sur la ligne depuis le 25 novembre 2026). Repos par exercice revenu le 22 novembre 2026 ; plus de RPE de la semaine en exemple
 // (il se juge sur le ressenti global de fin de séance). Haltères : la charge est celle d'un haltère, « par main ».
-function LigneExo({ element: el, code, rang = 0, series, activite, verrou, rm, maj, retirer, avant, remplacer, photo, parMain, materiel, nbDansBloc, monter, descendre, tenu, depot, prendre, lacher, onDragOver, onDrop }) {
+function LigneExo({ element: el, code, rang = 0, series, activite, enTemps = false, verrou, rm, maj, retirer, avant, remplacer, photo, parMain, materiel, nbDansBloc, monter, descendre, tenu, depot, prendre, lacher, onDragOver, onDrop }) {
   const [plus, setPlus] = useState(false)
   const id = (cle) => `el-${el.id}-${cle}`
   // 1RM de l'exercice (calculé d'après les séances, 1er décembre 2026) : « 75 % » tapé dans la case Charge donne la charge, arrondie à 2,5 kg
@@ -453,7 +455,7 @@ function LigneExo({ element: el, code, rang = 0, series, activite, verrou, rm, m
         </p>
         {series && cellule('series', 'séries', 'numeric')}
         {/* répétitions : un nombre ou une fourchette « 8-10 » (le coaché note ce qu'il a fait) */}
-        {!activite && cellule('reps', distance ? 'distance en mètres' : duree ? 'durée' : 'répétitions (ex. 10 ou 8-10)', 'text', distance ? '400 m' : duree ? '45 s' : undefined)}
+        {!activite && !enTemps && cellule('reps', distance ? 'distance en mètres' : duree ? 'durée' : 'répétitions (ex. 10 ou 8-10)', 'text', distance ? '400 m' : duree ? '45 s' : undefined)}
         {!activite && (
           <span className={`es2-charge${parMain ? ' es2-charge--main' : ''}`}>
             <input id={id('charge')} className="es2-cellule" autoComplete="off" inputMode="text" aria-label={`${code} ${el.nom}, ${parMain ? 'charge d’un haltère, par main, en kilos' : 'charge en kilos'}${rm1 ? ', ou un pourcentage du 1RM (ex. 75 %)' : ''}`}
@@ -469,8 +471,8 @@ function LigneExo({ element: el, code, rang = 0, series, activite, verrou, rm, m
         <button type="button" className="es2-plus" aria-expanded={plus} aria-label={`Plus de réglages pour ${el.nom}`} onClick={() => setPlus((p) => !p)}><IconePoints /></button>
       </div>
       <div className="es2-ligne__note">
-        {/* « Se mesure en » visible sur chaque exercice (Marie, 25 novembre 2026) */}
-        {!activite && (
+        {/* « Se mesure en » visible sur chaque exercice (Marie, 25 novembre 2026), sauf en TABATA, HIIT, Fractionné */}
+        {!activite && !enTemps && (
           <label className="es2-mesure" htmlFor={id('mesure')}>
             <span>Se mesure en</span>
             <select id={id('mesure')} value={distance ? 'distance' : duree ? 'duree' : ''} onChange={(e) => maj('mesure', e.target.value)}>
