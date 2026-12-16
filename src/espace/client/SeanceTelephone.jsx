@@ -933,7 +933,7 @@ const RESERVE = {
   6: 'Plus que 4 répétitions en réserve', 7: 'Plus que 3 répétitions en réserve', 8: 'Plus que 2 répétitions en réserve',
   9: 'Plus qu’1 répétition en réserve', 10: 'Plus aucune répétition en réserve',
 }
-const reserve = (v) => (v === '' || v == null ? '' : RESERVE[v] ?? 'Plus de 5 répétitions en réserve')
+const reserve = (v) => (v === '' || v == null ? '' : RESERVE[v] ?? '+ que 5 répétitions en réserve')
 
 // une échelle 0 … 10 (une par exercice dans un super set)
 function EchelleRpe({ id, titre, valeur, changer, legende = true }) {
