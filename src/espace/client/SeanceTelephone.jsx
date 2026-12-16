@@ -949,7 +949,7 @@ function EchelleRpe({ id, titre, valeur, changer, legende = true }) {
         ))}
       </div>
       <p className={`ec-st-rpe__texte${valeur !== '' ? ` rpe-${valeur}` : ''}`} aria-live="polite">
-        {valeur !== '' && valeur != null && <><b>{ECHELLE.find(([v]) => v === String(valeur))?.[1] ?? ''}</b><span>- {reserve(String(valeur))}</span></>}
+        {valeur !== '' && valeur != null && <><b>{ECHELLE.find(([v]) => v === String(valeur))?.[1] ?? ''}</b><span>{reserve(String(valeur))}</span></>}
       </p>
     </>
   )
