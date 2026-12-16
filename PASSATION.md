@@ -764,4 +764,6 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   l'échauffement (remplace l'ancien, annulable).
 - **16 décembre 2026 — RPE et Tempo dans les circuits** : EMOM, AMRAP, TABATA, HIIT et Fractionné ont les colonnes RPE et
   Tempo par exercice dans l'éditeur ; le coaché les voit en étiquettes sous le nom (« Tempo 2-0-1 », « RPE 7 »).
+- **16 décembre 2026 — Éditeur de séance** : plus de case « En présentiel » (le bouton jaune « Noter en présentiel » reste) ;
+  les séances déjà cochées gardent leur étiquette « Présentiel » sur la grille.
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
