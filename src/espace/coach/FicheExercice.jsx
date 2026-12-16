@@ -1,4 +1,4 @@
-import { genreMateriel, nbHalteres } from '../donnees/banque.js'
+import { avecNombreCharges, genreMateriel, nbHalteres } from '../donnees/banque.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { doc, getDoc } from 'firebase/firestore'
@@ -58,10 +58,6 @@ export default function FicheExercice() {
   if (!fiche) return <p className="section espace-attente" role="status">{erreur || 'Chargement…'}</p>
 
   const maj = (champ) => (e) => setFiche({ ...fiche, [champ]: e.target.value })
-  const basculerMuscle = (m) => setFiche((f) => {
-    const liste = f.muscles ?? []
-    return { ...f, muscles: liste.includes(m) ? liste.filter((x) => x !== m) : [...liste, m] }
-  })
 
   async function ajouter(event) {
     const fichiers = [...event.target.files]
@@ -150,47 +146,38 @@ export default function FicheExercice() {
               <ChoixAvecAjout id="exo-mat" label="Matériel" cle="materiels" liste={reglages.materiels} libelleNouveau="Nouveau matériel"
                 valeur={fiche.materiel} changer={(v) => setFiche((f) => ({ ...f, materiel: v }))} />
             </div>
-            {/* haltères : 1 ou 2 (Marie, 26 novembre 2026), affiché au coaché (« 2 haltères ») */}
-            {genreMateriel(fiche.materiel) === 'haltere' && (
+            {/* « Se mesure en » et, pour les haltères et les kettlebells, combien en prendre : 1 ou 2 (Marie, 26 novembre puis
+                16 décembre 2026) ; affiché au coaché (« 2 kettlebells », charge « par main ») */}
+            <div className="formulaire-ligne">
               <div className="champ-groupe">
-                <label htmlFor="exo-halteres">Nombre d’haltères</label>
-                <select id="exo-halteres" className="champ" value={String(nbHalteres(fiche) ?? '')} onChange={(e) => setFiche((f) => ({ ...f, halteres: e.target.value }))}>
-                  <option value="">À préciser</option>
-                  <option value="1">1 haltère</option>
-                  <option value="2">2 haltères</option>
+                <label htmlFor="exo-mesure">Se mesure en</label>
+                <select id="exo-mesure" className="champ" value={['duree', 'distance'].includes(fiche.mesure) ? fiche.mesure : 'reps'} onChange={(e) => setFiche((f) => ({ ...f, mesure: e.target.value }))}>
+                  <option value="reps">Répétitions</option>
+                  <option value="duree">Durée (gainage, planche…)</option>
+                  <option value="distance">Distance (en mètres)</option>
                 </select>
               </div>
-            )}
-            <div className="champ-groupe">
-              <label htmlFor="exo-mesure">Se mesure en</label>
-              <select id="exo-mesure" className="champ" value={['duree', 'distance'].includes(fiche.mesure) ? fiche.mesure : 'reps'} onChange={(e) => setFiche((f) => ({ ...f, mesure: e.target.value }))}>
-                <option value="reps">Répétitions</option>
-                <option value="duree">Durée (gainage, planche…)</option>
-                <option value="distance">Distance (en mètres)</option>
-              </select>
+              {avecNombreCharges(fiche.materiel) && (() => {
+                const kb = genreMateriel(fiche.materiel) === 'kettlebell'
+                const nom = kb ? 'kettlebell' : 'haltère'
+                return (
+                  <div className="champ-groupe">
+                    <label htmlFor="exo-halteres">Nombre {kb ? 'de kettlebells' : 'd’haltères'}</label>
+                    <select id="exo-halteres" className="champ" value={String(nbHalteres(fiche) ?? '')} onChange={(e) => setFiche((f) => ({ ...f, halteres: e.target.value }))}>
+                      <option value="">À préciser</option>
+                      <option value="1">1 {nom}</option>
+                      <option value="2">2 {nom}s (poids par main)</option>
+                    </select>
+                  </div>
+                )
+              })()}
             </div>
             <div className="champ-groupe">
               <label htmlFor="exo-consignes">Consigne d’exécution</label>
               <textarea id="exo-consignes" className="champ espace-fiche__consigne" rows={8} value={fiche.consignes}
                 placeholder="Position de départ, mouvement, respiration, points à surveiller, erreurs à éviter…" onChange={maj('consignes')} />
             </div>
-            <div className="champ-groupe">
-              <label htmlFor="exo-video">Lien vidéo (facultatif)</label>
-              <input id="exo-video" className="champ" type="url" inputMode="url" placeholder="https://…" value={fiche.video ?? ''} onChange={maj('video')} />
-            </div>
-            {/* 15 novembre 2026 : seulement les muscles principaux (plus de muscles secondaires ni de « façons de le faire ») */}
-            <fieldset className="champ-groupe">
-              <legend>Muscles principaux</legend>
-              <p className="espace-aide">Les groupes musculaires prioritairement sollicités par l’exercice.</p>
-              <div className="espace-muscles">
-                {[...new Set([...reglages.muscles, ...(fiche.muscles ?? [])])].map((m) => (
-                  <label key={m} className="espace-case">
-                    <input type="checkbox" checked={(fiche.muscles ?? []).includes(m)} onChange={() => basculerMuscle(m)} />
-                    {m}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            {/* plus de lien vidéo ni de muscles (Marie, 16 décembre 2026) : le coaché ne les voit pas ; la fiche garde ce qui était noté */}
           </div>
 
           <section className="espace-carte espace-fiche__photos" aria-labelledby="exo-photos-titre">

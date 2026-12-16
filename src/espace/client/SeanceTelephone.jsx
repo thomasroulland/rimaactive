@@ -132,7 +132,8 @@ const IMAGE = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke
 function infosExo(el) {
   const { prescription, details } = lignesExercice(el, true)
   return {
-    prescription: [materielDe(el), prescription.replace(' · charge libre', '')].filter(Boolean).join(' · '),
+    // « 10 kg par main » quand on prend deux haltères ou deux kettlebells (Marie, 16 décembre 2026)
+    prescription: [materielDe(el), prescription.replace(' · charge libre', '').replace(/(\d) kg(?= ·|$)/, chargeParMainEl(el) ? '$1 kg par main' : '$1 kg')].filter(Boolean).join(' · '),
     reperes: details.split(' · ').filter((d) => d && !d.startsWith('Repos')),
     commentaire: Boolean((el.commentaire ?? '').trim()),
   }
@@ -853,10 +854,10 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
           <ListeExos els={els} codes={codes} voirConsignes={voirConsignes} actif={actif}
             kg={voirCharges && avecCharges ? (el) => avecChargeSeule(bloc, el) && (
               <label className="ec-st-kg">
-                <input className="ec-st-champ" type="text" inputMode="decimal" autoComplete="off" aria-label={`${el.nom} : charge en kg`}
+                <input className="ec-st-champ" type="text" inputMode="decimal" autoComplete="off" aria-label={`${el.nom} : charge en kg${chargeParMainEl(el) ? ' par main' : ''}`}
                   value={lignes(el)[0]?.charge ?? ''} placeholder={lecture ? '' : fr(el.charge ?? '')} readOnly={lecture}
                   onFocus={(ev) => ev.target.select()} onChange={(ev) => actions.chargeSeule(el.id, ev.target.value)} />
-                <span aria-hidden="true">kg</span>
+                <span aria-hidden="true">{chargeParMainEl(el) ? 'kg/main' : 'kg'}</span>
               </label>
             ) : null} />
         </>

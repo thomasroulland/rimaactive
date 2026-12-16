@@ -121,3 +121,19 @@ describe('nombre d’haltères (26 novembre 2026)', () => {
     expect(chargeParMainEl({ nom: 'Curl biceps', materiel: 'Haltère' })).toBe(true)
   })
 })
+
+describe('nombre de kettlebells (16 décembre 2026)', () => {
+  it('1 ou 2 choisi sur la fiche, « par main » seulement à 2', async () => {
+    const { nbHalteres, libelleMateriel, chargeParMainEl, avecNombreCharges } = await import('../../src/espace/donnees/banque.js')
+    expect(avecNombreCharges('Kettlebell')).toBe(true)
+    expect(avecNombreCharges('Barre')).toBe(false)
+    expect(nbHalteres({ nom: 'Swing', materiel: 'Kettlebell' })).toBe(null)
+    expect(nbHalteres({ nom: 'Goblet squat', materiel: 'Kettlebell' })).toBe(null)
+    expect(libelleMateriel({ nom: 'Swing', materiel: 'Kettlebell' })).toBe('Kettlebell')
+    expect(libelleMateriel({ nom: 'Swing', materiel: 'Kettlebell', halteres: '1' })).toBe('1 kettlebell')
+    expect(libelleMateriel({ nom: 'Front squat', materiel: 'Kettlebell', halteres: '2' })).toBe('2 kettlebells')
+    expect(chargeParMainEl({ nom: 'Swing', materiel: 'Kettlebell' })).toBe(false)
+    expect(chargeParMainEl({ nom: 'Swing', materiel: 'Kettlebell', halteres: '1' })).toBe(false)
+    expect(chargeParMainEl({ nom: 'Front squat', materiel: 'Kettlebell', halteres: '2' })).toBe(true)
+  })
+})

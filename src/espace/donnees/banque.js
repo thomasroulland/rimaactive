@@ -60,16 +60,24 @@ const HALTERES_PAR_DEFAUT = {
   'extensions mollets debout': 2, 'extensions mollets unilateral': 2, 'extensions mollets assis': 2,
 }
 const cleNom = (nom) => simplifie(nom).replace(/\s+/g, ' ').trim()
+// Kettlebells aussi (Marie, 16 décembre 2026) : 1 ou 2 choisi sur la fiche, sans valeur par défaut (« À préciser »)
+export const avecNombreCharges = (materiel) => ['haltere', 'kettlebell'].includes(genreMateriel(materiel))
 export function nbHalteres(exercice) {
-  if (genreMateriel(exercice?.materiel) !== 'haltere') return null
+  const genre = genreMateriel(exercice?.materiel)
+  if (genre !== 'haltere' && genre !== 'kettlebell') return null
   const choisi = Number(exercice?.halteres)
   if (choisi === 1 || choisi === 2) return choisi
-  return HALTERES_PAR_DEFAUT[cleNom(exercice?.nom)] ?? null
+  return genre === 'haltere' ? HALTERES_PAR_DEFAUT[cleNom(exercice?.nom)] ?? null : null
 }
-// « 1 haltère », « 2 haltères », sinon le matériel tel quel
+// « 1 haltère », « 2 haltères », « 1 kettlebell », « 2 kettlebells », sinon le matériel tel quel
 export function libelleMateriel(exercice) {
   const n = nbHalteres(exercice)
-  return n ? `${n} haltère${n > 1 ? 's' : ''}` : (exercice?.materiel ?? '')
+  if (!n) return exercice?.materiel ?? ''
+  const nom = genreMateriel(exercice?.materiel) === 'kettlebell' ? 'kettlebell' : 'haltère'
+  return `${n} ${nom}${n > 1 ? 's' : ''}`
 }
-// la charge est « par main » avec deux haltères ; avec un seul, c'est le poids de cet haltère
-export const chargeParMainEl = (exercice) => chargeParMain(exercice?.materiel) && nbHalteres(exercice) !== 1
+// la charge est « par main » avec deux haltères (ou sans précision) ; avec un seul, c'est le poids de cet haltère.
+// Kettlebells : « par main » seulement quand la fiche dit 2.
+export const chargeParMainEl = (exercice) => genreMateriel(exercice?.materiel) === 'kettlebell'
+  ? nbHalteres(exercice) === 2
+  : chargeParMain(exercice?.materiel) && nbHalteres(exercice) !== 1
