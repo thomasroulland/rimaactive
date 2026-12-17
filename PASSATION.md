@@ -770,4 +770,7 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   comme le marque-page de « Enregistrer comme modèle ».
 - **16 décembre 2026 — Circuits, repos** : pendant le repos (entre exercices ou entre tours), aucun exercice en couleur ;
   l'exercice se colore seulement pendant son effort.
+- **17 décembre 2026 — Bilan du bloc, séances par lettre** : le bilan lit la lettre ou le numéro au début du titre
+  (« A - Haut », « C », « Séance B », « B) Haut », « 2 · Course ») et compare A avec A, B avec B… ; une séance B absente une
+  semaine ne décale plus la C. Sans lettre : rangement par place dans la semaine, comme avant (`lettreSeance` dans bilanBloc.js).
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
