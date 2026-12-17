@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { estJourDeRappel, dernierRappel, rappelsAFaire, rappelsDuJour, derniersAjouts, texteRappels, notificationRappels } from '../../src/espace/donnees/rappels.js'
+import { estJourDeRappel, dernierRappel, prochainRappel, reglerPremier, rappelsAFaire, rappelsDuJour, derniersAjouts, texteRappels, notificationRappels } from '../../src/espace/donnees/rappels.js'
 
 // lundi 30 novembre 2026, lundi 7 décembre 2026, mardi 1er décembre 2026
 describe('jours de rappel', () => {
@@ -47,5 +47,24 @@ describe('textes', () => {
     expect(notificationRappels(['pesee']).titre).toBe('C’est le jour de votre pesée ⚖️')
     expect(notificationRappels(['pesee', 'photos'])).toEqual({ titre: 'C’est le jour de votre suivi 📋', texte: 'Pesée et photos à noter dans votre espace' })
     expect(rappelsDuJour({ pesee: { rythme: '1', jour: 0 } }, '2026-11-30')).toEqual(['pesee'])
+  })
+})
+
+describe('date du premier rappel (Marie, 17 décembre 2026)', () => {
+  it('rien avant la date choisie, puis le rythme repart de cette date', () => {
+    const r = reglerPremier({ rythme: '4' }, '2027-01-04') // lundi 4 janvier 2027
+    expect(r).toMatchObject({ premier: '2027-01-04', depuis: '2027-01-04', jour: 0 })
+    expect(estJourDeRappel(r, '2026-12-07')).toBe(false)
+    expect(estJourDeRappel(r, '2027-01-04')).toBe(true)
+    expect(estJourDeRappel(r, '2027-01-11')).toBe(false)
+    expect(estJourDeRappel(r, '2027-02-01')).toBe(true)
+  })
+  it('le jour de la semaine vient de la date (jeudi 7 janvier)', () => {
+    expect(reglerPremier({ rythme: '2' }, '2027-01-07').jour).toBe(3)
+  })
+  it('prochain rappel à partir d’aujourd’hui', () => {
+    expect(prochainRappel({ rythme: '4', jour: 0, depuis: '2026-12-17' }, '2026-12-17')).toBe('2027-01-11')
+    expect(prochainRappel(reglerPremier({ rythme: '2' }, '2027-01-04'), '2026-12-17')).toBe('2027-01-04')
+    expect(prochainRappel({ rythme: 'aucun' }, '2026-12-17')).toBe(null)
   })
 })

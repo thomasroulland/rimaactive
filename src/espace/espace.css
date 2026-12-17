@@ -2781,3 +2781,9 @@ select.champ.est-a-choisir { border-color: var(--vermillon); box-shadow: 0 0 0 1
   .es2-bloc[data-format="autre"][data-rpe] { --es2-cols: 34px minmax(80px, 1fr) 56px 60px 42px 54px 34px; }
   .es2-bloc[data-format="autre"][data-rpe][data-temps] { --es2-cols: 34px minmax(80px, 1fr) 60px 42px 54px 34px; }
 }
+/* Rappels : date du premier rappel et prochain rappel (Marie, 17 décembre 2026) */
+.rappels-reglage li { align-items: end; }
+.rappels-reglage__date { display: grid; gap: 2px; min-width: 0; }
+.rappels-reglage__date span { font: 600 12px/1.2 var(--font-sans); color: var(--gris-chaud, #57534E); }
+.rappels-reglage__prochain { grid-column: 1 / -1; margin: 0; font: 600 12.5px/1.3 var(--font-sans); color: var(--gris-chaud, #57534E); }
+.rappels-reglage__prochain::first-letter { text-transform: uppercase; }

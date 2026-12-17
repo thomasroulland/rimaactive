@@ -12,12 +12,29 @@ export const FENETRE = 3 // jours pendant lesquels l'encart reste sur l'accueil
 // « Chaque mois » : le premier jour choisi du mois (par exemple le 1er lundi).
 export function estJourDeRappel(r, iso) {
   if (!r || !r.rythme || r.rythme === 'aucun') return false
+  // rien avant la date du premier rappel choisie par Marie (17 décembre 2026)
+  if (r.premier && iso < r.premier) return false
   if (ecartJours(lundiDe(iso), iso) !== Number(r.jour ?? 0)) return false
   if (r.rythme === 'mois') return Number(iso.slice(8)) <= 7
   const n = Number(r.rythme)
   if (n === 1) return true
   const semaines = ecartJours(lundiDe(r.depuis || iso), lundiDe(iso)) / 7
   return semaines >= 0 && semaines % n === 0
+}
+
+// Date du premier rappel (Marie, 17 décembre 2026) : le jour de la semaine en vient, et le rythme repart de là
+export function reglerPremier(r, date) {
+  return { ...r, premier: date, depuis: date, jour: ecartJours(lundiDe(date), date) }
+}
+
+// Prochain jour de rappel à partir de `depuis` (inclus), sinon null
+export function prochainRappel(r, depuis) {
+  if (!r || !r.rythme || r.rythme === 'aucun') return null
+  for (let k = 0; k < 400; k++) {
+    const d = ajoutJours(depuis, k)
+    if (estJourDeRappel(r, d)) return d
+  }
+  return null
 }
 
 // Dernier jour de rappel dans la fenêtre (aujourd'hui ou les 2 jours d'avant), sinon null

@@ -11,7 +11,7 @@ import { exercicesDe } from '../donnees/seances.js'
 import { effortParSemaine } from '../donnees/alertes.js'
 import { nouveauDepuis, semaineCoache } from '../donnees/semaineCoache.js'
 import { arrondi25, chargesMax } from '../donnees/chargesMax.js'
-import { JOURS_RAPPEL, RYTHMES, TYPES_RAPPEL } from '../donnees/rappels.js'
+import { JOURS_RAPPEL, RYTHMES, TYPES_RAPPEL, prochainRappel, reglerPremier } from '../donnees/rappels.js'
 import { aUneSuite } from '../donnees/programme.js'
 import { frNombre } from '../donnees/resume.js'
 import { records } from '../donnees/records.js'
@@ -127,18 +127,30 @@ function SeancesEnCours({ prenom, programmes, seances }) {
 export function CarteRappels({ client, uid, majClient }) {
   const [erreur, setErreur] = useState('')
   const rappels = client.rappels ?? {}
-  const changer = async (type, cle, valeur) => {
-    const avant = rappels[type] ?? { rythme: 'aucun', jour: 0 }
-    const r = { ...avant, [cle]: cle === 'jour' ? Number(valeur) : valeur, depuis: aujourdhuiIso() }
+  const enregistrer = async (type, r) => {
     const maj = { rappels: { ...rappels, [type]: r } }
     majClient(maj); setErreur('')
     try { await majProfilSportif(uid, maj) } catch (e) { majClient({ rappels }); setErreur(messageErreur(e.code)) }
   }
+  const auj = aujourdhuiIso()
+  const changer = (type, cle, valeur) => {
+    const avant = rappels[type] ?? { rythme: 'aucun', jour: 0 }
+    // « Chaque mois » ou rythme sans date choisie : comme avant, le compte part de la semaine du réglage
+    let r = { ...avant, [cle]: cle === 'jour' ? Number(valeur) : valeur }
+    if (!(cle === 'rythme' && avant.premier && r.rythme !== 'mois')) r = { ...r, depuis: auj }
+    // rythme à la semaine sans date : on fixe tout de suite la date du prochain rappel, que Marie peut changer
+    if (cle === 'rythme' && !['aucun', 'mois'].includes(r.rythme) && !r.premier) r = reglerPremier(r, prochainRappel(r, auj) ?? auj)
+    if (r.rythme === 'mois') delete r.premier
+    enregistrer(type, r)
+  }
+  const dateLongue = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
   return (
     <Carte titre={`Rappels à ${client.prenom ?? ''}`.trim()} id="t-rappels">
       <ul className="rappels-reglage">
         {TYPES_RAPPEL.map(([type, nom]) => {
           const r = rappels[type] ?? { rythme: 'aucun', jour: 0 }
+          const semaine = !['aucun', 'mois'].includes(r.rythme)
+          const prochain = prochainRappel(r, auj)
           return (
             <li key={type}>
               <span className="rappels-reglage__nom">{nom}</span>
@@ -146,14 +158,23 @@ export function CarteRappels({ client, uid, majClient }) {
               <select id={`rap-${type}`} className="champ" value={r.rythme} onChange={(e) => changer(type, 'rythme', e.target.value)}>
                 {RYTHMES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
               </select>
-              {r.rythme !== 'aucun' && (
+              {/* date du premier rappel : elle donne le jour, et le rythme repart de là (Marie, 17 décembre 2026) */}
+              {semaine && (
+                <label className="rappels-reglage__date">
+                  <span>Premier rappel le</span>
+                  <input type="date" className="champ" value={r.premier ?? prochain ?? ''}
+                    onChange={(e) => { if (e.target.value) enregistrer(type, reglerPremier(r, e.target.value)) }} />
+                </label>
+              )}
+              {r.rythme === 'mois' && (
                 <>
                   <label className="sr-only" htmlFor={`rap-${type}-jour`}>{nom} : jour</label>
                   <select id={`rap-${type}-jour`} className="champ" value={r.jour ?? 0} onChange={(e) => changer(type, 'jour', e.target.value)}>
-                    {JOURS_RAPPEL.map((j, i) => <option key={j} value={i}>{r.rythme === 'mois' ? `1er ${j.toLowerCase()}` : j}</option>)}
+                    {JOURS_RAPPEL.map((j, i) => <option key={j} value={i}>{`1er ${j.toLowerCase()}`}</option>)}
                   </select>
                 </>
               )}
+              {prochain && <p className="rappels-reglage__prochain">Prochain rappel : {dateLongue(prochain)}</p>}
             </li>
           )
         })}
