@@ -92,12 +92,13 @@ export default function BilanBloc() {
             // plus de ligne « Prévu » ni de RPE visé : ce qui a été fait et le RPE ressenti (Marie, 9 décembre 2026)
             // pour chaque exercice : répétitions, volume, charge, RPE, tonnage (Marie, 9 décembre 2026)
             const rangs = l.autre ? (l.avecCharges ? ['Fait', 'Charge', 'RPE'] : ['Fait', 'RPE']) : ['Répétitions', 'Volume', 'Charge', 'RPE', 'Tonnage']
-            const titreSeance = b.seances[l.seance - 1]?.titre
+            const sea = b.seances[l.seance - 1]
+            const titreSeance = sea?.titre
             const nouvelleSeance = li === 0 || b.lignes[li - 1].seance !== l.seance
             return (
               <Fragment key={l.cle}>
               {nouvelleSeance && (
-                <tbody className="bb-seance"><tr><th scope="colgroup" colSpan={n + 3}>{titreSeance && /^séance\b/i.test(titreSeance) ? titreSeance : `Séance ${l.seance}${titreSeance ? ` · ${titreSeance}` : ''}`}</th></tr></tbody>
+                <tbody className="bb-seance"><tr><th scope="colgroup" colSpan={n + 3}>{titreSeance && (/^séance\b/i.test(titreSeance) || sea?.lettre) ? titreSeance : `${sea?.libelle ?? `Séance ${l.seance}`}${titreSeance ? ` · ${titreSeance}` : ''}`}</th></tr></tbody>
               )}
               <tbody className="bb-groupe">
                 {rangs.map((rang, k) => (
@@ -134,7 +135,7 @@ export default function BilanBloc() {
       {b.commentaires.length > 0 && (
         <section className="bb-coms" aria-labelledby="bb-coms">
           <h3 id="bb-coms" className="bb-coms__titre">Ses commentaires</h3>
-          <ul>{b.commentaires.map((c, i) => <li key={i}><i>Semaine {c.semaine} · Séance {c.seance} · {c.quoi}</i>« {c.texte} »</li>)}</ul>
+          <ul>{b.commentaires.map((c, i) => <li key={i}><i>Semaine {c.semaine} · {b.seances[c.seance - 1]?.libelle ?? `Séance ${c.seance}`} · {c.quoi}</i>« {c.texte} »</li>)}</ul>
         </section>
       )}
     </div>

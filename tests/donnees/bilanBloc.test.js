@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { bilanBloc } from '../../src/espace/donnees/bilanBloc.js'
+import { bilanBloc, lettreSeance } from '../../src/espace/donnees/bilanBloc.js'
 
 const el = (id, exoId, nom, reps, charge, extra = {}) => ({ id, exoId, nom, series: '3', reps, charge, materiel: 'Barre', ...extra })
 const seance = (id, els, blocs = []) => ({ id, titre: 'Séance A', type: 'force', blocs: [{ id: `${id}-A`, lettre: 'A', format: 'series', elements: els }, ...blocs] })
@@ -73,7 +73,7 @@ describe('bilanBloc : exercices classés par séance (9 décembre 2026)', () => 
   const b = bilanBloc(p, [])
   it('séance 1 d’abord, puis séance 2 ; le même exercice dans deux séances a deux lignes', () => {
     expect(b.lignes.map((l) => `${l.seance} ${l.nom}`)).toEqual(['1 Développé', '1 Tirage', '2 Squat', '2 Tirage']) // ordre de la dernière semaine (16 décembre 2026)
-    expect(b.seances).toEqual([{ numero: 1, titre: 'A - Upper' }, { numero: 2, titre: 'B - Lower' }])
+    expect(b.seances).toEqual([{ numero: 1, titre: 'A - Upper', lettre: 'A', libelle: 'Séance A' }, { numero: 2, titre: 'B - Lower', lettre: 'B', libelle: 'Séance B' }])
   })
   it('sous le nom : le matériel seulement', () => {
     expect(b.lignes[1].sousTitre).toBe('Barre')
@@ -130,5 +130,30 @@ describe('bilanBloc : charges notées dans les circuits (16 décembre 2026)', ()
     const l = v.lignes[0]
     expect(l.avecCharges).toBe(true)
     expect(l.semaines[0][0].chargesCircuit).toEqual([{ nom: 'Clean', texte: '12 kg/main' }, { nom: 'Swing', texte: '16 kg' }])
+  })
+})
+
+describe('bilanBloc : séances rangées par leur lettre (17 décembre 2026)', () => {
+  it('lettre ou numéro lus dans le titre', () => {
+    expect(['A - Upper', 'C', 'Séance B', 'séance c · Jambes', '2 · Course', 'B) Haut', 'Full body', 'A la maison', 'Séance', 'Séances', ''].map(lettreSeance))
+      .toEqual(['A', 'C', 'B', 'C', '2', 'B', null, null, null, null, null])
+  })
+  it('une séance B absente une semaine ne décale pas la séance C', () => {
+    const sea = (id, titre, els) => ({ id, titre, type: 'force', blocs: [{ id: `${id}-A`, lettre: 'A', format: 'series', elements: els }] })
+    const p = { id: 'p', semaines: [
+      { seances: [sea('a1', 'A - Haut', [el('x1', 'dc', 'Développé', '8', '20')]), sea('b1', 'B - Course', [el('y1', 'fe', 'Fentes', '10', '10')]), sea('c1', 'C - Bas', [el('z1', 'sq', 'Squat', '8', '60')])] },
+      { seances: [sea('a2', 'A - Haut', [el('x2', 'dc', 'Développé', '8', '22')]), sea('c2', 'C - Bas', [el('z2', 'sq', 'Squat', '8', '65')])] },
+    ] }
+    const v = bilanBloc(p, [])
+    expect(v.seances.map((x) => x.libelle)).toEqual(['Séance A', 'Séance B', 'Séance C'])
+    const squat = v.lignes.filter((l) => l.nom === 'Squat')
+    expect(squat).toHaveLength(1)
+    expect(squat[0].seance).toBe(3)
+    expect(squat[0].semaines.map((c) => c.length)).toEqual([1, 1])
+    expect(v.lignes.find((l) => l.nom === 'Fentes').semaines.map((c) => c.length)).toEqual([1, 0])
+  })
+  it('sans lettre : par place dans la semaine, comme avant', () => {
+    const p = { id: 'p', semaines: [{ seances: [{ ...seance('a1', [el('x1', 'sq', 'Squat', '8', '50')]), titre: 'Bas' }, { ...seance('a2', [el('y1', 'dc', 'Développé', '8', '30')]), titre: 'Haut' }] }] }
+    expect(bilanBloc(p, []).seances.map((x) => x.libelle)).toEqual(['Séance 1', 'Séance 2'])
   })
 })
