@@ -773,4 +773,11 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - **17 décembre 2026 — Bilan du bloc, séances par lettre** : le bilan lit la lettre ou le numéro au début du titre
   (« A - Haut », « C », « Séance B », « B) Haut », « 2 · Course ») et compare A avec A, B avec B… ; une séance B absente une
   semaine ne décale plus la C. Sans lettre : rangement par place dans la semaine, comme avant (`lettreSeance` dans bilanBloc.js).
+- **17 décembre 2026 — Rappels (Réglages du coaché)** : pour « Chaque semaine », « Toutes les 2 / 4 semaines », une date
+  « Premier rappel le » remplace le menu du jour (le jour en vient, le rythme repart de cette date, rien avant) ; changer
+  le rythme ne fait plus repartir le compte ; « Prochain rappel : … » sous chaque ligne. « Chaque mois » inchangé
+  (`premier`, `reglerPremier`, `prochainRappel` dans rappels.js).
+- **En attente** : squat de la séance C toujours absent du bilan chez Marie (le cas test marche) ; captures demandées
+  (bilan + séance de la semaine dernière ouverte). Pistes : ancienne version en cache, titre sans lettre au début,
+  squat dans un circuit.
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
