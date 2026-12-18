@@ -793,4 +793,14 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   Marie les a écrits). Obligatoire : sans choix, « Enregistrer ma séance » n'envoie rien, carte entourée et message
   « Choisissez comment vous vous sentez pour enregistrer la séance. » Course comprise (même écran). Anciennes séances :
   l'ancien mot reste affiché.
+- **18 décembre 2026, publié : éditeur de séance au téléphone (≤ 720 px, maquette 1 choisie par Marie)**.
+  Conception et plan : `docs/superpowers/specs/2026-12-18-editeur-seance-telephone-design.md`,
+  `docs/superpowers/plans/2026-12-18-editeur-seance-telephone.md`. Cases d'un exercice en 2 lignes de 3 avec leur nom
+  dedans (`.es2-case` / `.es2-case__lab`, `display: contents` sur ordinateur) ; « + Ajouter un exercice » au bout de
+  chaque bloc → `DialogueAjout` plein écran (pastilles de blocs + « Nouveau », `ChoixExercice` avec `ajoutes` : rond +
+  qui devient coche, « N ajoutés au bloc X », « Terminé ») ; banque du bas et « Glissez » cachés au téléphone. Haut de
+  page : carte du coaché et onglets cachés (`.ec-main:has(.page-seance)`), « ‹ Semaine N », titre visible, boutons
+  ronds, « 1 / 3 ». Infos de la séance repliées (`.es2-infos`). Barre : une ligne, deux s'il y a des changements à
+  envoyer ; « Annuler » / « Enregistrer » courts. Ordinateur vérifié identique (captures). Non capturé : la barre
+  d'un programme en brouillon au téléphone.
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
