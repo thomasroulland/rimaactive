@@ -780,4 +780,12 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - **En attente** : squat de la séance C toujours absent du bilan chez Marie (le cas test marche) ; captures demandées
   (bilan + séance de la semaine dernière ouverte). Pistes : ancienne version en cache, titre sans lettre au début,
   squat dans un circuit.
+- **18 décembre 2026, publié (séance de Julie)** : côté coach, « Bilan de la séance » n'a plus qu'une ligne
+  « RPE moyen de la séance : 7,9 / 7 » (moyenne des RPE des exercices, RPE des circuits compris / RPE visé ; rouge
+  au-dessus ; anciennes séances : l'effort noté à la fin). Renfo : plus d'« Effort global » à la fin, `effort` est
+  enregistré tout seul = moyenne des RPE des exercices au dixième (Seance.jsx `terminer`, `contenuFin` accepte 1 à 10
+  au dixième ; partout `Number.isFinite` au lieu de `isInteger`, virgule à l'affichage). Course : question gardée.
+  « Mon ressenti » (Très bien / Bien / Moyen / Difficile) gardé. « Par côté » coché : `parCote(el, texte)` dans
+  seances.js, écrit dans la prescription (« 3 × 20 m par côté »), l'aperçu de séance, la vue coach « Programmé », et en
+  tête du tableau des séries (« Reps / Distance par côté » ; super set mélangé : « 10 /côté »).
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
