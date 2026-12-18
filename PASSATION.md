@@ -788,4 +788,9 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   « Mon ressenti » (Très bien / Bien / Moyen / Difficile) gardé. « Par côté » coché : `parCote(el, texte)` dans
   seances.js, écrit dans la prescription (« 3 × 20 m par côté »), l'aperçu de séance, la vue coach « Programmé », et en
   tête du tableau des séries (« Reps / Distance par côté » ; super set mélangé : « 10 /côté »).
+- **18 décembre 2026, publié** : fin de séance, « Mon ressenti » devient « Comment je me sens à la fin de cette
+  séance ? » (écran au « je ») avec `RESSENTIS` = Frais, En forme, Satisfait, Fatigué, Épuisé (au masculin, comme
+  Marie les a écrits). Obligatoire : sans choix, « Enregistrer ma séance » n'envoie rien, carte entourée et message
+  « Choisissez comment vous vous sentez pour enregistrer la séance. » Course comprise (même écran). Anciennes séances :
+  l'ancien mot reste affiché.
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
