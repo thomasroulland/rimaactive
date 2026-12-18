@@ -523,7 +523,7 @@ export default function EditeurProgramme() {
           ) : publie ? (
             <>
               {changements > 0 && (
-                <button type="button" className="bouton bouton--secondaire" disabled={envoi} onClick={annulerModifications}>Annuler mes changements</button>
+                <button type="button" className="bouton bouton--secondaire" disabled={envoi} onClick={annulerModifications}>Annuler<span className="espace-barre__long"> mes changements</span></button>
               )}
               <button type="button" className="bouton bouton--secondaire" disabled={envoi || changements === 0} onClick={() => envoyerModifications(false)}>Enregistrer</button>
               <button type="button" className="bouton bouton--principal" disabled={envoi || changements === 0} onClick={() => envoyerModifications(true)}>
@@ -533,7 +533,7 @@ export default function EditeurProgramme() {
           ) : (
             <>
               <button type="button" className="bouton bouton--secondaire" disabled={envoi} onClick={() => enregistrer(false)}>
-                {envoi ? 'Enregistrement…' : 'Enregistrer le brouillon'}
+                {envoi ? 'Enregistrement…' : <>Enregistrer<span className="espace-barre__long"> le brouillon</span></>}
               </button>
               <button type="button" className="bouton bouton--principal" disabled={envoi} onClick={() => enregistrer(true)}>Publier</button>
             </>
@@ -671,7 +671,7 @@ export default function EditeurProgramme() {
                   {modele && <><Link to="/espace/coach/modeles">Modèles</Link><span aria-hidden="true">›</span></>}
                   <Link to={lienSeance(null)} className="page-seance__retour">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-                    {prog.nom || (modele ? 'Modèle' : 'Programme')}{estEchauf ? '' : ` · Semaine ${semIdx + 1}`}
+                    <span className="page-seance__fil-txt">{estEchauf ? (prog.nom || (modele ? 'Modèle' : 'Programme')) : <><span className="page-seance__prog">{prog.nom || (modele ? 'Modèle' : 'Programme')} · </span>Semaine {semIdx + 1}</>}</span>
                   </Link>
                 </nav>
                 {/* « Noter en présentiel » (1er décembre 2026) : programme envoyé, séance pas encore faite */}
@@ -679,21 +679,21 @@ export default function EditeurProgramme() {
                   <Link to={`/espace/coach/clients/${uid}/seance/${prog.id}/${seance.id}`} className="page-seance__modele page-seance__presentiel">
                     {/* picto Phosphor Light « note-pencil », comme celui de « Enregistrer comme modèle » (Marie, 16 décembre 2026) */}
                     <svg viewBox="0 0 256 256" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M228.24,59.76l-32-32a6,6,0,0,0-8.48,0l-96,96A6,6,0,0,0,90,128v32a6,6,0,0,0,6,6h32a6,6,0,0,0,4.24-1.76l96-96A6,6,0,0,0,228.24,59.76ZM125.51,154H102V130.49l66-66L191.51,88ZM200,79.51,176.49,56,192,40.49,215.51,64ZM222,128v80a14,14,0,0,1-14,14H48a14,14,0,0,1-14-14V48A14,14,0,0,1,48,34h80a6,6,0,0,1,0,12H48a2,2,0,0,0-2,2V208a2,2,0,0,0,2,2H208a2,2,0,0,0,2-2V128a6,6,0,0,1,12,0Z" /></svg>
-                    Noter en présentiel
+                    <span className="page-seance__lib">Noter en présentiel</span>
                   </Link>
                 )}
                 {/* l'échauffement aussi peut devenir un modèle (Marie, 16 décembre 2026) */}
                 {!modele && (
                   <button type="button" className="page-seance__modele" onClick={() => enregistrerSeanceCommeModele(seance)}>
                     <svg viewBox="0 0 256 256" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M184,34H72A14,14,0,0,0,58,48V224a6,6,0,0,0,9.18,5.09L128,190.08l60.83,39a6,6,0,0,0,9.17-5.08V48A14,14,0,0,0,184,34Zm2,179L131.24,177.94a6,6,0,0,0-6.48,0L70,213V48a2,2,0,0,1,2-2H184a2,2,0,0,1,2,2Z" /></svg>
-                    Enregistrer comme modèle
+                    <span className="page-seance__lib">Enregistrer comme modèle</span>
                   </button>
                 )}
                 {!estEchauf && <div className="page-seance__pager">
                   {place > 0
                     ? <Link to={lienSeance(duJour[place - 1].id)} className="page-seance__fleche" aria-label="Séance précédente"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></Link>
                     : <span className="page-seance__fleche" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></span>}
-                  <span className="page-seance__position">Séance {place + 1} sur {duJour.length}</span>
+                  <span className="page-seance__position"><span className="page-seance__long">Séance </span>{place + 1}<span className="page-seance__long"> sur</span><span className="page-seance__court" aria-hidden="true"> /</span> {duJour.length}</span>
                   {place < duJour.length - 1
                     ? <Link to={lienSeance(duJour[place + 1].id)} className="page-seance__fleche" aria-label="Séance suivante"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></Link>
                     : <span className="page-seance__fleche" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></span>}

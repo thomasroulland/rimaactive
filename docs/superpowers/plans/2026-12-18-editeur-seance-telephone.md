@@ -25,8 +25,8 @@ des étiquettes de cases (cachées sur ordinateur), un bouton et une fenêtre «
       avec l'étiquette dedans.
 - [ ] CSS : ordinateur `.es2-case{display:contents}`, `.es2-case__lab{display:none}` ; téléphone : grille 3 colonnes,
       nom sur toute la largeur, « ⋯ » en haut à droite, `.es2-colonnes` caché, vignette cachée.
-- [ ] Test : `tests/composants/editeurSeance.test.jsx` — les étiquettes « Séries », « Charge kg », « Repos » existent
-      dans une ligne en séries ; en EMOM, pas de « Séries » ni « Repos ».
+- [ ] Vérif (navigateur de test, pas de nouvelle dépendance) : étiquettes « Séries », « Charge kg », « Repos » visibles
+      sur une ligne en séries ; en EMOM, pas de « Séries » ni « Repos ».
 
 ### Tâche 2 — Fenêtre « Ajouter un exercice »
 - [ ] `ChoixExercice` : prop `ajoutes` (Set d'id) → le bouton devient un rond + / coche, prop `plein` (titre caché).
@@ -34,7 +34,7 @@ des étiquettes de cases (cachées sur ordinateur), un bouton et une fenêtre «
       de blocs (+ « Nouveau » = `prochaine`), compteur « N ajouté(s) au bloc X », « Terminé ».
 - [ ] Bouton `.es2-ajout` « + Ajouter un exercice » en fin de bloc et sous « Nouveau bloc » (pas si `verrou`, pas en course) ;
       caché au-dessus de 720 px ; `.es2-ajouter`, `.es2__banque` et « ou glissez un exercice ici » cachés au téléphone.
-- [ ] Test : ouvrir depuis le bloc B, toucher « + » sur un exercice → `ajouter('B', exo)` ; choisir « Nouveau » (C) puis
+- [ ] Vérif (navigateur de test) : ouvrir depuis le bloc B, toucher « + » sur un exercice → `ajouter('B', exo)` ; choisir « Nouveau » (C) puis
       deux ajouts → deux appels avec 'C'.
 
 ### Tâche 3 — Haut de page, infos repliées, barre fine

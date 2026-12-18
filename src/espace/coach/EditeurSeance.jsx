@@ -84,6 +84,8 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
   // glisser un exercice dans son bloc pour changer l'ordre (20 novembre 2026) : { bi, ei } tenu, et { bi, ei } où il tomberait
   const [exoTenu, setExoTenu] = useState(null)
   const [aRemplacer, setARemplacer] = useState(null) // exercice à remplacer (étape 3)
+  const [infos, setInfos] = useState(false) // téléphone : infos de la séance dépliées
+  const [ajoutDans, setAjoutDans] = useState(null) // téléphone : fenêtre « Ajouter un exercice » ouverte sur ce bloc
   const [placeExo, setPlaceExo] = useState(null)
   const finExo = () => { setExoTenu(null); setPlaceExo(null) }
   const glisserExo = (bi, ei) => ({
@@ -139,9 +141,15 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
         {verrou && (attente
           ? <p className="espace-verrou" role="status">Vérification des séances déjà faites…</p>
           : <p className="espace-verrou espace-verrou--fort">Séance faite : non modifiable</p>)}
+        {/* téléphone : les infos de la séance tiennent sur une ligne, un toucher les déplie (Marie, 18 décembre 2026) */}
+        <button type="button" className="es2-infos" aria-expanded={infos} aria-controls={ids('infos')} onClick={() => setInfos((o) => !o)}>
+          <span>{[nomType(seance.type, types), !echauf && seance.lieu, seance.type === 'course' ? seance.distance : null, !echauf && String(seance.rpe ?? '').trim() ? `RPE visé ${seance.rpe}` : null].filter(Boolean).map((t, i) => <span key={i}>{i > 0 && ' · '}{i === 0 ? <b>{t}</b> : t}</span>)}</span>
+          <svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={infos ? 'M212.24,100.24l-80,80a6,6,0,0,1-8.48,0l-80-80a6,6,0,0,1,8.48-8.48L128,167.51l75.76-75.75a6,6,0,0,1,8.48,8.48Z' : 'M225.9,74.78,181.21,30.09a14,14,0,0,0-19.8,0L38.1,153.41a13.94,13.94,0,0,0-4.1,9.9V208a14,14,0,0,0,14,14H92.69a13.94,13.94,0,0,0,9.9-4.1L225.9,94.58a14,14,0,0,0,0-19.8ZM94.1,209.41a2,2,0,0,1-1.41.59H48a2,2,0,0,1-2-2V163.31a2,2,0,0,1,.59-1.41L136,72.48,183.51,120ZM217.41,86.1,192,111.51,144.49,64,169.9,38.58a2,2,0,0,1,2.83,0l44.68,44.69a2,2,0,0,1,0,2.83Z'} /></svg>
+          <span className="sr-only">{infos ? 'Replier les infos de la séance' : 'Modifier les infos de la séance'}</span>
+        </button>
         <fieldset className="espace-seance__champs" disabled={verrou}>
           <legend className="sr-only">Séance {numero} de la semaine S{semaine}</legend>
-          <div className="espace-carte espace-params espace-params--seance">
+          <div id={ids('infos')} className={`espace-carte espace-params espace-params--seance${infos ? '' : ' est-replie'}`}>
             <Champ id={ids('titre')} label="Titre" large valeur={seance.titre} changer={(v) => majSeance('titre', v)} />
             {seance.type !== 'echauffement' && <div className="champ-groupe espace-param">
               {/* le type, parmi ceux du travail choisi avec « + Séance » (Marie, 11 décembre 2026) */}
@@ -305,6 +313,8 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
                       {survol === b.lettre ? 'Déposez l’exercice ici' : 'Glissez un exercice ici'}
                     </p>
                   )}
+                  {/* téléphone : on ne glisse pas, un bouton ouvre la banque en grand (Marie, 18 décembre 2026) */}
+                  {!verrou && <button type="button" className="es2-ajout" onClick={() => setAjoutDans(b.lettre)}><svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M222,128a6,6,0,0,1-6,6H134v82a6,6,0,0,1-12,0V134H40a6,6,0,0,1,0-12h82V40a6,6,0,0,1,12,0v82h82A6,6,0,0,1,222,128Z" /></svg> Ajouter un exercice<span className="sr-only"> au {nomBloc(b).toLowerCase()}</span></button>}
                 </section>
               ))}
               {!verrou && prochaine && (
@@ -313,6 +323,7 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
                   <span>{survol === prochaine ? 'Déposez l’exercice ici pour créer ce bloc' : 'ou glissez un exercice ici'}</span>
                 </div>
               )}
+              {!verrou && blocs.length === 0 && <button type="button" className="es2-ajout es2-ajout--seul" onClick={() => setAjoutDans(prochaine)}><svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M222,128a6,6,0,0,1-6,6H134v82a6,6,0,0,1-12,0V134H40a6,6,0,0,1,0-12h82V40a6,6,0,0,1,12,0v82h82A6,6,0,0,1,222,128Z" /></svg> Ajouter un exercice</button>}
             </>
           )}
         </fieldset>
@@ -322,6 +333,10 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
         <aside className="es2__banque" aria-label="Banque d’exercices">
           <ChoixExercice exercices={exercices} ajouter={(exo, lettre) => ajouter(lettre ?? dernier, exo)} laterale cibles={blocs.map((b) => ({ lettre: b.lettre, nom: nomBloc(b) }))} />
         </aside>
+      )}
+      {ajoutDans && seance.type !== 'course' && (
+        <DialogueAjout depart={ajoutDans} blocs={blocs} prochaine={prochaine} exercices={exercices}
+          ajouter={(lettre, exo) => ajouter(lettre, exo)} fermer={() => setAjoutDans(null)} />
       )}
       {aRemplacer && (
         <DialogueRemplacer element={aRemplacer} exercices={exercices} nbSemaines={nbSemaines} fermer={() => setARemplacer(null)}
@@ -345,6 +360,52 @@ function LigneAvant({ avant: a }) {
       <b>{morceaux.map((m, i) => <span key={i}>{i > 0 && ' · '}{m}</span>)}</b>
       {a.note && <i>« {a.note} »</i>}
     </p>
+  )
+}
+
+// Ajouter des exercices au téléphone (Marie, 18 décembre 2026) : comme « Remplacer », mais en plein écran ; on choisit
+// le bloc en haut (ou « Nouveau », qui crée le bloc suivant au premier ajout), on touche « + » sur autant d'exercices
+// que l'on veut, puis « Terminé ».
+function DialogueAjout({ depart, blocs, prochaine, exercices, ajouter, fermer }) {
+  const ref = useRef(null)
+  const [cible, setCible] = useState(depart)
+  const [compte, setCompte] = useState({}) // { lettre: { idExo: nombre } }
+  useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal() }, [])
+  const lettres = blocs.map((b) => b.lettre)
+  // le bloc « Nouveau » choisi reste la cible une fois créé (sa lettre existe alors)
+  const nouvelle = !lettres.includes(cible) ? cible : prochaine
+  const ici = compte[cible] ?? {}
+  const total = Object.values(ici).reduce((t, n) => t + n, 0)
+  const nomCible = `bloc ${cible}`
+  const ajouterUn = (exo) => {
+    ajouter(cible, exo)
+    setCompte((c) => ({ ...c, [cible]: { ...(c[cible] ?? {}), [exo.id]: ((c[cible] ?? {})[exo.id] ?? 0) + 1 } }))
+  }
+  return (
+    <dialog ref={ref} className="espace-dialogue es2-ajout-fen" aria-labelledby="ajout-titre" onClose={fermer}>
+      <div className="es2-ajout-fen__tete">
+        <h2 id="ajout-titre" className="espace-sous-titre">Ajouter un exercice</h2>
+        <button type="button" className="es2-ajout-fen__x" aria-label="Fermer" onClick={() => ref.current?.close()}>
+          <svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z" /></svg>
+        </button>
+      </div>
+      <div className="es2-ajout-fen__blocs" role="group" aria-label="Dans quel bloc ?">
+        <span>Dans le bloc</span>
+        {lettres.map((l) => (
+          <button key={l} type="button" aria-pressed={cible === l} title={nomBloc(blocs.find((b) => b.lettre === l))} onClick={() => setCible(l)}>{l}</button>
+        ))}
+        {nouvelle && (
+          <button type="button" aria-pressed={cible === nouvelle} onClick={() => setCible(nouvelle)}>{cible === nouvelle ? nouvelle : '+ Nouveau'}</button>
+        )}
+      </div>
+      <div className="es2-ajout-fen__banque">
+        <ChoixExercice exercices={exercices} ajouter={ajouterUn} ajoutes={ici} />
+      </div>
+      <div className="es2-ajout-fen__bas">
+        <p aria-live="polite">{total > 0 ? <><b>{total} ajouté{total > 1 ? 's' : ''}</b> au {nomCible}</> : <>Touchez + pour ajouter au {nomCible}</>}</p>
+        <button type="button" className="bouton bouton--principal" onClick={() => ref.current?.close()}>Terminé</button>
+      </div>
+    </dialog>
   )
 }
 
@@ -435,8 +496,13 @@ function LigneExo({ element: el, code, rang = 0, series, activite, enTemps = fal
   const aideCharge = el.pct ? (rm1 ? `${el.pct} % de ${frNombre(rm1)} kg` : 'Pas encore de 1RM : notez la charge') : ''
   const duree = el.mesure === 'duree' || el.mesure === 'distance'
   const distance = el.mesure === 'distance'
+  // téléphone (Marie, 18 décembre 2026) : le nom de la case est écrit dedans ; sur ordinateur, les titres de colonnes suffisent
+  const ETIQ = { series: 'Séries', reps: distance ? 'Distance' : duree ? 'Durée' : 'Reps', rpe: 'RPE', tempo: 'Tempo', repos: 'Repos' }
   const cellule = (cle, libelle, mode, indice) => (
-    <input id={id(cle)} className="es2-cellule" autoComplete="off" inputMode={mode} aria-label={`${code} ${el.nom}, ${libelle}`} value={el[cle] ?? ''} placeholder={indice} onChange={(e) => maj(cle, e.target.value)} />
+    <span className="es2-case">
+      <span className="es2-case__lab" aria-hidden="true">{ETIQ[cle]}</span>
+      <input id={id(cle)} className="es2-cellule" autoComplete="off" inputMode={mode} aria-label={`${code} ${el.nom}, ${libelle}`} value={el[cle] ?? ''} placeholder={indice} onChange={(e) => maj(cle, e.target.value)} />
+    </span>
   )
   return (
     <li className={`es2-ligne${tenu ? ' est-tenu' : ''}${depot ? ` depot-${depot}` : ''}`} onDragOver={onDragOver} onDrop={onDrop}>
@@ -458,7 +524,8 @@ function LigneExo({ element: el, code, rang = 0, series, activite, enTemps = fal
         {/* répétitions : un nombre ou une fourchette « 8-10 » (le coaché note ce qu'il a fait) */}
         {!activite && !enTemps && cellule('reps', distance ? 'distance en mètres' : duree ? 'durée' : 'répétitions (ex. 10 ou 8-10)', 'text', distance ? '400 m' : duree ? '45 s' : undefined)}
         {!activite && !echauf && (
-          <span className={`es2-charge${parMain ? ' es2-charge--main' : ''}`}>
+          <span className={`es2-case es2-charge${parMain ? ' es2-charge--main' : ''}`}>
+            <span className="es2-case__lab" aria-hidden="true">Charge kg</span>
             <input id={id('charge')} className="es2-cellule" autoComplete="off" inputMode="text" aria-label={`${code} ${el.nom}, ${parMain ? 'charge d’un haltère, par main, en kilos' : 'charge en kilos'}${rm1 ? ', ou un pourcentage du 1RM (ex. 75 %)' : ''}`}
               aria-describedby={aideCharge ? id('charge-aide') : undefined} value={el.charge ?? ''} placeholder={rm1 ? 'kg ou %' : undefined} onChange={(e) => changerCharge(e.target.value)} />
             {aideCharge && <span id={id('charge-aide')} className="es2-charge__pct">{aideCharge}</span>}

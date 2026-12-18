@@ -16,7 +16,12 @@ const VIDE = { nom: '', categorie: '', materiel: '', consignes: '' }
 // Glisser un exercice depuis la banque vers un bloc (EditeurSeance lit ce type de donnée au dépôt)
 export const TYPE_GLISSE = 'application/x-rimaactive-exercice'
 
-export default function ChoixExercice({ exercices, ajouter, laterale = false, action = 'Ajouter', cibles = [] }) {
+const PLUS = 'M222,128a6,6,0,0,1-6,6H134v82a6,6,0,0,1-12,0V134H40a6,6,0,0,1,0-12h82V40a6,6,0,0,1,12,0v82h82A6,6,0,0,1,222,128Z'
+const COCHE = 'M228.24,76.24l-128,128a6,6,0,0,1-8.48,0l-56-56a6,6,0,0,1,8.48-8.48L96,191.51,219.76,67.76a6,6,0,0,1,8.48,8.48Z'
+
+// `ajoutes` (fenêtre « Ajouter un exercice » du téléphone, Marie, 18 décembre 2026) : nombre d'ajouts par exercice ;
+// le bouton devient un rond « + », puis une coche une fois l'exercice ajouté (un nouveau toucher l'ajoute encore).
+export default function ChoixExercice({ exercices, ajouter, laterale = false, action = 'Ajouter', cibles = [], ajoutes = null }) {
   const u = useId()
   // plusieurs blocs dans la séance : « Ajouter » demande lequel (3 décembre 2026)
   const [choixBloc, setChoixBloc] = useState(null)
@@ -92,10 +97,15 @@ export default function ChoixExercice({ exercices, ajouter, laterale = false, ac
               </span>
               <MaterielPicto materiel={e.materiel} />
               {/* sur téléphone, on ne peut pas glisser : le « + » ajoute l'exercice au dernier bloc (accord de Thomas, 18 novembre 2026) */}
-              <button type="button" className="bouton bouton--secondaire bouton--compact espace-choix__ajout" aria-expanded={cibles.length > 1 ? choixBloc === e.id : undefined}
+              {ajoutes ? (
+                <button type="button" className={`espace-choix__rond${ajoutes[e.id] ? ' est-ajoute' : ''}`} onClick={() => ajouter(e)}
+                  aria-label={ajoutes[e.id] ? `${e.nom} ajouté. Toucher pour l’ajouter encore` : `Ajouter ${e.nom}`}>
+                  <svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d={ajoutes[e.id] ? COCHE : PLUS} /></svg>
+                </button>
+              ) : <button type="button" className="bouton bouton--secondaire bouton--compact espace-choix__ajout" aria-expanded={cibles.length > 1 ? choixBloc === e.id : undefined}
                 onClick={() => (cibles.length > 1 ? setChoixBloc(choixBloc === e.id ? null : e.id) : ajouter(e))}>
                 {action}<span className="sr-only"> {e.nom}{action === 'Ajouter' ? ' à la séance' : ''}</span>
-              </button>
+              </button>}
               <span className="espace-choix__poignee" aria-hidden="true"><svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor"><circle cx="2" cy="2" r="1.5" /><circle cx="8" cy="2" r="1.5" /><circle cx="2" cy="8" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="2" cy="14" r="1.5" /><circle cx="8" cy="14" r="1.5" /></svg></span>
               {choixBloc === e.id && (
                 <span className="espace-choix__blocs" role="group" aria-label={`Ajouter ${e.nom} dans le bloc`}>

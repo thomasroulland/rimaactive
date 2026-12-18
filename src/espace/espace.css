@@ -2787,3 +2787,99 @@ select.champ.est-a-choisir { border-color: var(--vermillon); box-shadow: 0 0 0 1
 .rappels-reglage__date span { font: 600 12px/1.2 var(--font-sans); color: var(--gris-chaud, #57534E); }
 .rappels-reglage__prochain { grid-column: 1 / -1; margin: 0; font: 600 12.5px/1.3 var(--font-sans); color: var(--gris-chaud, #57534E); }
 .rappels-reglage__prochain::first-letter { text-transform: uppercase; }
+
+/* ========== Éditeur de séance au téléphone (Marie, 18 décembre 2026 : maquette 1) ==========
+   Ordinateur : rien ne change (étiquettes cachées, cases dans la grille, bouton d'ajout et ligne d'infos cachés). */
+.es2-case { display: contents; }
+.page-seance__court { display: none; }
+.es2-case.es2-charge { display: block; }
+.es2-case__lab { display: none; }
+.es2-ajout, .es2-infos { display: none; }
+.espace-choix__rond { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--filet); background: #fff; color: var(--encre); cursor: pointer; transition: background-color .15s ease, color .15s ease, transform .15s ease; }
+.espace-choix__rond.est-ajoute { background: var(--encre); border-color: var(--encre); color: var(--craie); }
+.espace-choix__rond:active { transform: scale(.92); }
+.espace-choix__rond:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .espace-choix__rond { transition: none; } .espace-choix__rond:active { transform: none; } }
+
+@media (max-width: 720px) {
+  /* haut de page : la séance commence tout de suite (la carte du coaché et les onglets restent sur la grille) */
+  .ec-main:has(.page-seance) .coache-tete2, .ec-main:has(.page-seance) .onglets-coache { display: none; }
+  .page-seance__nav { flex-wrap: nowrap; gap: 6px; }
+  .page-seance__fil { flex: 1 1 auto; }
+  .page-seance__lib { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .page-seance__modele { width: 40px; height: 40px; min-height: 0; padding: 0 !important; justify-content: center; border-radius: 50%; flex: none; }
+  .page-seance__position { padding: 0 2px; }
+  .page-seance__long, .page-seance__prog { display: none; }
+  .page-seance__court { display: inline; }
+  .page-seance__pager { gap: 4px; flex: none; }
+  .page-seance__jour { display: none; }
+  .page-seance__titre-ligne { position: static; width: auto; height: auto; margin: 2px 0 0; overflow: visible; clip: auto; white-space: normal; }
+  .page-seance__titre { font-size: 24px; }
+  .page-seance__fil { min-width: 0; flex: 1 1 0; }
+  .page-seance__fil a { min-width: 0; white-space: nowrap; }
+  .page-seance__retour { display: flex !important; overflow: hidden; }
+  .page-seance__retour > svg { flex: none; }
+  .page-seance__fil a .page-seance__fil-txt { overflow: hidden; text-overflow: ellipsis; }
+  .page-seance__presentiel, .page-seance__modele { width: 40px; height: 40px; }
+  /* infos de la séance sur une ligne, un toucher les déplie */
+  .es2-infos { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 46px; margin: 0 0 4px; padding: 10px 14px; border: 1px solid var(--craie-fonce); border-radius: 14px; background: #fff; color: var(--gris-chaud); font: 500 14px/1.3 var(--font-sans); text-align: left; cursor: pointer; }
+  .es2-infos b { color: var(--encre); font-weight: 600; }
+  .es2-infos > svg { flex: none; color: var(--encre); }
+  .es2-infos[aria-expanded="true"] { border-color: var(--encre); }
+  .espace-params--seance.est-replie { display: none; }
+  .es2__resume { display: none; }
+  /* un exercice : le nom sur toute la largeur, « ⋯ » à droite, puis 2 lignes de 3 cases avec leur nom dedans */
+  .es2-colonnes { display: none !important; }
+  .es2-ligne__principal { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 12px 12px 6px; }
+  .es2-ligne__principal::after { display: none; }
+  .es2-ligne__principal > * { order: 0 !important; margin: 0; }
+  .es2-ligne__principal > .espace-vignette { display: none; }
+  .es2-ligne__principal > .es2-ligne__nom { grid-column: 1 / -1; padding-right: 46px; min-height: 36px; align-self: center; }
+  .es2-ligne__principal > .es2-plus { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; }
+  .es2-case, .es2-case.es2-charge { display: block; position: relative; min-width: 0; padding: 6px 10px 4px; border: 1px solid var(--filet); border-radius: 12px; background: #fff; }
+  .es2-case:focus-within { border-color: var(--encre); box-shadow: 0 0 0 1px var(--encre); }
+  .es2-case__lab { display: block; font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--gris-chaud); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .es2-case .es2-cellule { display: block; width: 100%; height: 30px; padding: 0; border: 0; border-radius: 0; background: transparent; text-align: left; font: 700 18px/1 var(--font-sans); }
+  .es2-case .es2-cellule:focus-visible { outline: 0; }
+  .es2-case.es2-charge--main .es2-cellule { padding-bottom: 0; }
+  .es2-case .es2-charge__main { left: auto; right: 8px; top: 7px; bottom: auto; font-size: 10px; }
+  .es2-case .es2-charge__pct { position: static; display: block; margin: 0 0 2px; text-align: left; white-space: normal; }
+  .es2-ligne__note { padding: 0 12px 12px; }
+  /* ajouter : un bouton au bout de chaque bloc ; plus de banque en bas ni de zone « glissez » */
+  .es2__banque, p.es2-ajouter, .es2-nouveau > span { display: none; }
+  .es2-ajout { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 24px); min-height: 48px; margin: 4px 12px 14px; border: 1.5px dashed #bdb7ab; border-radius: 14px; background: rgba(255, 255, 255, .6); color: var(--encre); font: 700 15px/1 var(--font-sans); cursor: pointer; }
+  .es2-ajout:active { background: var(--craie-fonce); }
+  .es2-ajout:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+  .es2-ajout--seul { width: 100%; margin: 10px 0 0; }
+  /* barre d'enregistrement : une ligne */
+  .espace-barre__etat > span:not(.espace-statut):not(.espace-barre__modifie), .espace-barre__long { display: none; }
+  /* une ligne quand tout tient ; s'il reste des changements à envoyer, l'état passe au-dessus des boutons */
+  .espace-barre__ligne { flex-wrap: wrap; gap: 6px 8px; }
+  .espace-barre__etat { flex-wrap: nowrap; }
+  .espace-barre__etat:has(.espace-barre__modifie) { flex: 1 0 100%; }
+  .espace-barre .espace-actions { width: auto; flex: 1 1 auto; justify-content: flex-end; flex-wrap: nowrap; gap: 6px; }
+  .espace-barre .bouton { flex: 1 1 auto; min-height: 40px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+  .espace-barre__modifie { font-size: 12.5px; line-height: 1.2; }
+}
+
+/* fenêtre « Ajouter un exercice » (téléphone ; plein écran, comme « Remplacer ») */
+.es2-ajout-fen { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; border-radius: 0; display: flex; flex-direction: column; background: #fff; }
+.es2-ajout-fen:not([open]) { display: none; }
+.es2-ajout-fen::backdrop { background: rgba(22, 21, 20, .45); }
+.es2-ajout-fen__tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(14px, env(safe-area-inset-top)) 16px 6px; }
+.es2-ajout-fen__tete h2 { margin: 0; }
+.es2-ajout-fen__x { width: 44px; height: 44px; flex: none; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--filet); background: #fff; color: var(--encre); cursor: pointer; }
+.es2-ajout-fen__blocs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 16px 10px; color: var(--gris-chaud); font-size: 14px; }
+.es2-ajout-fen__blocs > span { margin-right: 4px; }
+.es2-ajout-fen__blocs button { min-width: 44px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--filet); background: #fff; color: var(--encre); font: 700 15px/1 var(--font-sans); cursor: pointer; }
+.es2-ajout-fen__blocs button[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: var(--craie); }
+.es2-ajout-fen__banque { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 16px; -webkit-overflow-scrolling: touch; }
+.es2-ajout-fen__banque .espace-choix { margin: 0; padding: 0; border: 0; box-shadow: none; background: none; }
+.es2-ajout-fen__banque .espace-choix__tete, .es2-ajout-fen__banque .espace-choix__poignee { display: none; }
+.es2-ajout-fen__banque .espace-choix__liste { max-height: none; overflow: visible; }
+.es2-ajout-fen__banque .espace-choix__ligne { cursor: default; }
+.es2-ajout-fen__banque .espace-choix__exo { white-space: normal; overflow-wrap: normal; hyphens: none; }
+.es2-ajout-fen__bas { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--craie-fonce); background: #fff; }
+.es2-ajout-fen__bas p { margin: 0; color: var(--gris-chaud); font-size: 14px; line-height: 1.3; }
+.es2-ajout-fen__bas b { color: var(--encre); }
+.es2-ajout-fen__bas .bouton { flex: none; }
