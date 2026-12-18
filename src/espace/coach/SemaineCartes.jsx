@@ -26,7 +26,7 @@ function Cases({ semaine, passee, ouvrir }) {
             <button type="button" className="sc__case est-faite" onClick={() => ouvrir(s.date)}>
               <i className="sc__etat" aria-hidden="true">✓</i>
               <b>{s.titre}</b>
-              <span>{jourCourt(s.date)}{s.effort !== null && <> · <em className={rpeTropHaut(s.effort, semaine.rpeVise) ? 'est-haut' : ''}>RPE {s.effort}</em></>}</span>
+              <span>{jourCourt(s.date)}{s.effort !== null && <> · <em className={rpeTropHaut(s.effort, semaine.rpeVise) ? 'est-haut' : ''}>RPE {String(s.effort).replace(".", ",")}</em></>}</span>
             </button>
           ) : (
             <span className={`sc__case${passee ? ' est-manquee' : ''}`}>

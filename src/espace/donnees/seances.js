@@ -81,14 +81,17 @@ export function resumeFormat(bloc) {
   return 'Séries classiques'
 }
 
+// « 3 × 20 m par côté » : partout où la séance est écrite, dès que « Par côté » est coché (Marie, 18 décembre 2026)
+export const parCote = (el, t) => (el?.parCote && t ? `${t} par côté` : t)
+
 // Ce que Marie a prévu pour un élément : '3 × 8 · 40 kg · RPE 7 · repos 90 s'
 export function prescription(element, enSeries = true) {
   const e = element ?? {}
   const parties = []
   const mesure = enDuree(e) ? texteDuree(e.reps, e) : e.reps
-  if (enSeries && e.series && e.reps) parties.push(`${e.series} × ${mesure}`)
+  if (enSeries && e.series && e.reps) parties.push(parCote(e, `${e.series} × ${mesure}`))
   else if (enSeries && e.series) parties.push(`${e.series} séries`)
-  else if (e.reps) parties.push(fr(mesure))
+  else if (e.reps) parties.push(parCote(e, fr(mesure)))
   if (e.charge) parties.push(`${fr(e.charge)} kg`)
   if (e.pct) parties.push(`${fr(e.pct)} % de 1RM`)
   if (enSeries && e.rpe) parties.push(`RPE ${fr(e.rpe)}`)
@@ -186,7 +189,8 @@ export function contenuFin(base, fin = {}) {
     seance: base.seance,
     date: jourFait(fin.date, base.date, fin.debut),
     statut: 'terminée',
-    effort: Number.isInteger(fin.effort) && fin.effort >= 5 && fin.effort <= 10 ? fin.effort : null,
+    // course : 5 à 10 choisi à la fin ; renfo : moyenne des RPE des exercices, au dixième (18 décembre 2026)
+    effort: Number.isFinite(fin.effort) && fin.effort >= 1 && fin.effort <= 10 ? Math.round(fin.effort * 10) / 10 : null,
     ressenti: RESSENTIS.includes(fin.ressenti) ? fin.ressenti : '',
     commentaire: texte(fin.commentaire).trim(),
     distance: texte(fin.distance).trim(),
@@ -303,7 +307,7 @@ const repsParDefaut = (element) => (rempli(element?.reps) && !estFourchette(elem
 export function lignesExercice(element, enSeries = true) {
   const e = element ?? {}
   // « 3 × 20 m par côté » : écrit dans la séance dès que « Par côté » est coché (Marie, 18 décembre 2026)
-  const cote = (t) => (e.parCote ? `${t} par côté` : t)
+  const cote = (t) => parCote(e, t)
   const charge = estZero(e.charge) ? 'poids du corps'
     : rempli(e.charge) ? `${fr(String(e.charge).trim())} kg`
       : rempli(e.pct) ? `${fr(String(e.pct).trim())} % de 1RM` : ''

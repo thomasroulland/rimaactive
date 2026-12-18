@@ -37,7 +37,7 @@ export function semaineCoache({ programme, seances, aujourdhui, suite = false, a
 
   if (semaine === nbSemaines && !suite) return { ...r, alerte: 'Dernière semaine : prévoyez le bloc suivant' }
   if (!actif) return r
-  const efforts = terminees.filter((s) => liste.some((x) => x.id === s.seance) && Number.isInteger(s.effort)).map((s) => s.effort)
+  const efforts = terminees.filter((s) => liste.some((x) => x.id === s.seance) && Number.isFinite(s.effort)).map((s) => s.effort)
   const vise = borneHaute(rpeVise)
   if (efforts.length && vise !== null) {
     const moyenne = efforts.reduce((t, e) => t + e, 0) / efforts.length
@@ -52,7 +52,7 @@ export function semaineCoache({ programme, seances, aujourdhui, suite = false, a
 // RPE noté au-dessus de la borne haute du RPE visé (rien de lisible : jamais)
 export function rpeTropHaut(effort, rpeVise) {
   const vise = borneHaute(rpeVise)
-  return Number.isInteger(effort) && vise !== null && effort > vise
+  return Number.isFinite(effort) && vise !== null && effort > vise
 }
 
 // Cartes « Cette semaine » / « Semaine passée » (option A, 30 novembre 2026) : les séances comptées de la semaine n du
@@ -64,7 +64,7 @@ export function seancesDeSemaine(programme, seances, n) {
   const terminees = (seances ?? []).filter((s) => s.statut === 'terminée' && s.programme === programme.id)
   const liste = seancesComptees(sem).map((x) => {
     const sf = terminees.filter((s) => s.seance === x.id).reduce((m, s) => (!m || (s.date ?? '') > (m.date ?? '') ? s : m), null)
-    return { id: x.id, titre: x.titre || 'Séance', date: sf?.date ?? null, effort: Number.isInteger(sf?.effort) ? sf.effort : null, sfId: sf?.id ?? null }
+    return { id: x.id, titre: x.titre || 'Séance', date: sf?.date ?? null, effort: Number.isFinite(sf?.effort) ? sf.effort : null, sfId: sf?.id ?? null }
   })
   return { n, lundi, dimanche: ajoutJours(lundi, 6), rpeVise: String(sem.rpe ?? '').trim(), liste }
 }

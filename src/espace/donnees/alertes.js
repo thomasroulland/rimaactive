@@ -31,7 +31,7 @@ export function suiviCoache({ programme, seances, visio, aujourdhui, actif = fal
       const vise = nombre(programme.semaines[i].rpe)
       if (Number.isNaN(vise)) continue
       const ids = new Set(seancesComptees(programme.semaines[i]).map((s) => s.id))
-      const efforts = terminees.filter((s) => s.programme === programme.id && ids.has(s.seance) && Number.isInteger(s.effort)).map((s) => s.effort)
+      const efforts = terminees.filter((s) => s.programme === programme.id && ids.has(s.seance) && Number.isFinite(s.effort)).map((s) => s.effort)
       if (!efforts.length) continue
       const moyenne = efforts.reduce((t, e) => t + e, 0) / efforts.length
       if (moyenne > vise) { alertes.push(`Effort ressenti au-dessus du prévu en S${i + 1}`); break }
@@ -61,7 +61,7 @@ export function chiffresCoache({ programme, seances, aujourdhui }) {
   const passees = liste.filter((x) => x.fin < aujourdhui) // semaines terminées
   const regularite = passees.length ? Math.round((passees.filter((x) => faites.has(x.seance.id)).length / passees.length) * 100) : null
   // RPE moyen des séances : l'effort ressenti noté en fin de séance (demande de Thomas, 14 novembre 2026)
-  const rpes = terminees.map((s) => s.effort).filter((v) => Number.isInteger(v))
+  const rpes = terminees.map((s) => s.effort).filter((v) => Number.isFinite(v))
   const rpeMoyen = rpes.length ? Math.round((rpes.reduce((t, v) => t + v, 0) / rpes.length) * 10) / 10 : null
   return { faites: liste.filter((x) => faites.has(x.seance.id)).length, prevues: liste.length, regularite, rpeMoyen }
 }
@@ -71,7 +71,7 @@ export function effortParSemaine(programme, seances) {
   const terminees = (seances ?? []).filter((s) => s.statut === 'terminée' && programme && s.programme === programme.id)
   return (programme?.semaines ?? []).map((sem, i) => {
     const ids = new Set(seancesComptees(sem).map((s) => s.id))
-    const efforts = terminees.filter((s) => ids.has(s.seance) && Number.isInteger(s.effort)).map((s) => s.effort)
+    const efforts = terminees.filter((s) => ids.has(s.seance) && Number.isFinite(s.effort)).map((s) => s.effort)
     const vise = nombre(sem.rpe)
     const ressenti = efforts.length ? Math.round((efforts.reduce((t, e) => t + e, 0) / efforts.length) * 10) / 10 : null
     const ecart = Number.isNaN(vise) || ressenti === null ? null : Math.round((ressenti - vise) * 10) / 10

@@ -31,7 +31,7 @@ export function ecartPoids(mesures) {
 // Effort moyen des n dernières séances terminées qui ont un effort (arrondi au dixième), ou null.
 export function effortMoyen(seances, n = 3) {
   const avec = (seances ?? [])
-    .filter((s) => s.statut === 'terminée' && Number.isInteger(s.effort))
+    .filter((s) => s.statut === 'terminée' && Number.isFinite(s.effort))
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
     .slice(0, n)
   if (!avec.length) return null

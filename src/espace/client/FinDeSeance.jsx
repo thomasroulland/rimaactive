@@ -42,7 +42,8 @@ export default function FinDeSeance({ course, fait, etat, envoyer, suite, vientD
         <h2 id="titre-fin" className="ec-st__sur ec-fin__titre">Fin de séance</h2>
         {!terminee && <ChoixJour valeur={fin.date} changer={(d) => maj('date', d)} debut={debut} />}
         {/* des blocs simples plutôt que fieldset / legend : sur iPhone, le titre sortait de la carte blanche (23 novembre 2026) */}
-        {(!terminee || v.effort) && <div className="ec-st-carte ec-fin__groupe" role="group" aria-labelledby="fin-effort">
+        {/* renfo : plus de RPE à la fin, il se calcule avec les RPE des exercices (Marie, 18 décembre 2026) ; course : gardé */}
+        {course && (!terminee || v.effort) && <div className="ec-st-carte ec-fin__groupe" role="group" aria-labelledby="fin-effort">
           <p id="fin-effort" className="ec-st-feuille__lab ec-fin__lab">Effort global de la séance</p>
           <p className="ec-st-legende" aria-hidden="true"><span>Modéré</span><span>Maximal</span></p>
           <div className="ec-st-rpe ec-fin__efforts" role="radiogroup" aria-labelledby="fin-effort">

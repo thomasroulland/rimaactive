@@ -5,6 +5,7 @@ import { listeSeances, fusionnerNotes, aDesNotes, preRemplir, etatAccueil, aujou
 import { avancement } from '../donnees/progression.js'
 import { nomBloc } from '../donnees/programme.js'
 import { allureVitesse, estEnSeries, exercicesDe, premierBlocAFaire, progressionBlocs, resumeFormat, saisirSerie, serieTerminee } from '../donnees/seances.js'
+import { bilanSeance } from '../donnees/ecarts.js'
 import { nouveauxRecords } from '../donnees/records.js'
 import { corrigerSeance, effacerMaSeance, effacerSeanceEnCours, ecrirePresentiel, noterSeance, terminerSeance } from '../depots.js'
 import Picto from '../../components/Picto.jsx'
@@ -262,7 +263,9 @@ function EcranSeance({ programmeId, seanceId, programmes, seances, presentiel = 
       }
     }
     // plus de durée de séance (Marie, 29 novembre 2026)
-    ecrire.terminer(programmeId, seanceId, { ...fin, ...(course ? sortie : {}), series: toutes, notes, blocs }).catch(erreurEnvoi)
+    // renfo : l'effort de la séance est la moyenne des RPE notés sur les exercices (Marie, 18 décembre 2026)
+    const effort = course ? fin.effort : bilanSeance(seance, { series: toutes, blocs }).rpeMoyen
+    ecrire.terminer(programmeId, seanceId, { ...fin, effort, ...(course ? sortie : {}), series: toutes, notes, blocs }).catch(erreurEnvoi)
   }
 
   const infos = [

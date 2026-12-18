@@ -253,10 +253,13 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, ouvrir, act
   }
   const sansCode = groupe.every(({ code }) => !code) // un seul exercice dans le bloc
   const libMesure = groupe.some(({ el }) => !enDuree(el)) ? 'Reps' : nomMesure(groupe[0].el)
+  // « Par côté » coché : écrit en tête de colonne, ou à côté du chiffre si le super set mélange les deux (Marie, 18 décembre 2026)
+  const toutCote = groupe.every(({ el }) => el.parCote)
+  const cote = (el, t) => (el.parCote && !toutCote && t && t !== '–' ? `${t} /côté` : t)
   return (
     <div className="ec-sg-groupe">
       <div className={`ec-sg${sansCharge ? ' sans-charge' : ''}${sansCode ? ' sans-code' : ''}`} role="table" aria-label={`Séries : ${groupe.map(({ el }) => el.nom).join(', ')}`}>
-        <div className="ec-sg__tete" role="row"><span role="columnheader">Série</span>{!sansCode && <span aria-hidden="true" />}<span role="columnheader">{libMesure}</span>{!sansCharge && <span role="columnheader">Kg</span>}<span aria-hidden="true" /></div>
+        <div className="ec-sg__tete" role="row"><span role="columnheader">Série</span>{!sansCode && <span aria-hidden="true" />}<span role="columnheader">{libMesure}{toutCote ? " par côté" : ""}</span>{!sansCharge && <span role="columnheader">Kg</span>}<span aria-hidden="true" /></div>
         {Array.from({ length: nb }, (_, t) => t).map((t) => {
           const faite = serieFaite(t)
           const enCours = actif && t === actuelle
@@ -270,7 +273,7 @@ function Enchainement({ groupe, lignes, notes, noteId, fin, actions, ouvrir, act
                 {code && <span className={`ec-sg__code est-rang${k % 3}`}>{code}</span>}
                 {enCours || corrige ? cases(el, t) : (
                   <>
-                    <span className="ec-sg__val">{faite ? texteMesure(el, l) : lecture ? '–' : prevuMesure(el)}</span>
+                    <span className="ec-sg__val">{cote(el, faite ? texteMesure(el, l) : lecture ? '–' : prevuMesure(el))}</span>
                     {!sansCharge && <span className="ec-sg__val">{faite ? texteKg(l) : lecture ? '–' : prevuKg(el)}</span>}
                   </>
                 )}

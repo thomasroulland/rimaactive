@@ -1,6 +1,6 @@
 import { comparerSeance, detailSeries, bilanSeance } from '../donnees/ecarts.js'
 import { nomBloc } from '../donnees/programme.js'
-import { enDuree, estEnSeries, resumeFormat, fr, texteDuree, texteRepos } from '../donnees/seances.js'
+import { enDuree, estEnSeries, resumeFormat, fr, parCote, texteDuree, texteRepos } from '../donnees/seances.js'
 import { frNombre } from '../donnees/resume.js'
 import PhotoStockee from './PhotoStockee.jsx'
 import { tableauTours } from '../donnees/tours.js'
@@ -27,7 +27,7 @@ function LigneSerie({ el, code, lignes, verdict, photo, note = '' }) {
   const mesure = duree ? texteDuree(el.reps, el) : String(el.reps ?? '').trim()
   const charge = String(el.charge ?? '').trim()
   const programme = [
-    [String(el.series ?? '').trim() && mesure ? `${String(el.series).trim()} × ${mesure}` : mesure, charge && `${fr(charge)} kg`].filter(Boolean).join(' · '),
+    [parCote(el, String(el.series ?? '').trim() && mesure ? `${String(el.series).trim()} × ${mesure}` : mesure), charge && `${fr(charge)} kg`].filter(Boolean).join(' · '),
     [String(el.rpe ?? '').trim() && `RPE ${el.rpe}`, String(el.tempo ?? '').trim() && `tempo ${el.tempo}`, texteRepos(el.repos) && `repos ${texteRepos(el.repos)}`].filter(Boolean).join(' · '),
   ]
   return (
@@ -113,6 +113,7 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
   // en rouge seulement au-dessus d'un RPE prévu noté (« 7-8 » : la borne haute)
   const vise = Math.max(...String(rpeVise ?? '').replace(',', '.').split('-').map(Number).filter((x) => !Number.isNaN(x) && x > 0), 0)
   const rpeHaut = (v) => vise > 0 && v > vise
+  const rpeSeance = bilan.rpeMoyen ?? (Number.isFinite(sf?.effort) ? sf.effort : null)
   const photoDe = (e) => e.photos?.[0] || (banque ?? []).find((x) => x.id === e.exoId)?.photos?.[0]
 
   return (
@@ -121,15 +122,11 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
         <h2>Bilan de la séance</h2>
         {/* en haut, bien visibles : RPE et commentaire de la séance (30 novembre 2026, Marie) */}
         <dl className="sf-bilan__liste">
-          {Number.isInteger(sf?.effort) && (
-            <div className={rpeHaut(sf.effort) ? 'est-haut' : ''}>
-              <dt>RPE de la séance</dt><dd>{sf.effort}<small>{rpeVise ? ` / prévu ${fr(rpeVise)}` : ' / 10'}</small></dd>
-            </div>
-          )}
-          {/* moyenne des RPE notés pendant la séance, face au RPE visé (Marie, 18 décembre 2026) */}
-          {bilan.rpeMoyen !== null && (
-            <div className={rpeHaut(bilan.rpeMoyen) ? 'est-haut' : ''}>
-              <dt>RPE moyen</dt><dd>{fr(bilan.rpeMoyen)}<small>{rpeVise ? ` / visé ${fr(rpeVise)}` : ' / 10'}</small></dd>
+          {/* une seule ligne : moyenne des RPE notés pendant la séance / RPE visé par Marie (18 décembre 2026) ;
+              séances plus anciennes sans RPE d'exercice : l'effort noté à la fin */}
+          {rpeSeance !== null && (
+            <div className={rpeHaut(rpeSeance) ? 'est-haut' : ''}>
+              <dt>RPE moyen de la séance</dt><dd>{fr(rpeSeance)}<small>{` / ${rpeVise ? fr(rpeVise) : '10'}`}</small></dd>
             </div>
           )}
         </dl>

@@ -164,7 +164,7 @@ export function bilanSeance(type, sf) {
     const base = (sf.distance ? `${String(sf.distance).replace('.', ',')} km` : '') + (sf.temps ? ` en ${sf.temps}` : '')
     return [base.trim(), al].filter(Boolean).join(' · ')
   }
-  return (sf.effort ? `Effort séance ${sf.effort}` : 'Effort séance non noté') + (sf.ressenti ? ` · ${sf.ressenti}` : '')
+  return (sf.effort ? `Effort séance ${String(sf.effort).replace(".", ",")}` : 'Effort séance non noté') + (sf.ressenti ? ` · ${sf.ressenti}` : '')
 }
 
 // Onglet « Mesures et photos » du coach : pour chaque mesure, la dernière valeur,

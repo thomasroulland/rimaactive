@@ -205,7 +205,7 @@ export function SeanceFaite({ sf, seance, prenom, nouvelle, ouvrirSiEcart = fals
   const titre = seance ? seance.titre || 'Séance' : 'Séance retirée du programme'
   const meta = [
     `${dateLongue(sf.date)}${terminee && heure(sf.majLe) && !noteeLe(sf) ? ` · ${heure(sf.majLe)}` : ''}`,
-    terminee && Number.isInteger(sf.effort) ? `effort ${sf.effort} sur 10` : '',
+    terminee && Number.isFinite(sf.effort) ? `effort ${frNombre(sf.effort)} sur 10` : '',
     sf.commentaire ? 'a laissé un commentaire' : '',
   ].filter(Boolean).join(' · ')
   const verdict = [cmp.verdict, douleur ? 'douleur signalée' : ''].filter(Boolean).join(' · ')

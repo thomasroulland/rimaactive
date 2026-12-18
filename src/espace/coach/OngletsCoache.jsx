@@ -435,7 +435,7 @@ function JourCalendrier({ date, evts, programmes, prenom, jours, aller, fermer }
                 <button key={k} type="button" className={`jour2__item${k === actif ? ' est-actif' : ''}`} aria-current={k === actif ? 'true' : undefined} onClick={() => setActif(k)}>
                   <span className={`jour2__pastille jour2__pastille--${e.genre}`}>{e.genre === 'seance' ? 'Séance' : 'Bilan'}</span>
                   <span className="jour2__item-nom">{e.genre === 'seance' ? (s ? s.titre || 'Séance' : 'Séance retirée') : (e.b.titre || 'Bilan')}</span>
-                  {e.genre === 'seance' && <span className="jour2__item-infos">{[noteeLe(e.sf) ? '' : heure(e.sf), Number.isInteger(e.sf.effort) ? `effort ${e.sf.effort}/10` : ''].filter(Boolean).join(' · ')}</span>}
+                  {e.genre === 'seance' && <span className="jour2__item-infos">{[noteeLe(e.sf) ? '' : heure(e.sf), Number.isFinite(e.sf.effort) ? `effort ${frNombre(e.sf.effort)}/10` : ''].filter(Boolean).join(' · ')}</span>}
                 </button>
               )
             })}
@@ -486,7 +486,7 @@ function SeanceDetail({ sf, programmes, prenom }) {
   const sem = p ? (p.semaines ?? []).findIndex((w) => (w.seances ?? []).some((x) => x.id === sf.seance)) + 1 : 0
   const t = tonnage(sf)
   const cmp = comparerSeance(s, sf)
-  const infos = [sem ? `Semaine ${sem}` : '', Number.isInteger(sf.effort) ? `effort ${sf.effort}/10` : '', sf.ressenti, t > 0 ? `${frNombre(Math.round(t))} kg soulevés` : ''].filter(Boolean).join(' · ')
+  const infos = [sem ? `Semaine ${sem}` : '', Number.isFinite(sf.effort) ? `effort ${frNombre(sf.effort)}/10` : '', sf.ressenti, t > 0 ? `${frNombre(Math.round(t))} kg soulevés` : ''].filter(Boolean).join(' · ')
   return (
     <>
       <p className="calendrier__pastille calendrier__pastille--seance">Séance faite</p>

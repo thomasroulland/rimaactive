@@ -54,13 +54,15 @@ describe('contenu écrit dans seancesFaites', () => {
     expect(contenuFin(base, { effort: 5, notes: {}, blocs: {} })).not.toHaveProperty('blocs')
     expect(contenuFin(base, { effort: 5, notes: { e1: 'Dur' } }).notes).toEqual({ e1: 'Dur' })
   })
-  it('fin : statut terminée, effort 5 à 10, ressenti de la liste, commentaire, plus de douleur', () => {
+  it('fin : statut terminée, effort 1 à 10 au dixième, ressenti de la liste, commentaire, plus de douleur', () => {
     const c = contenuFin(base, { effort: 7, ressenti: 'Bien', commentaire: '  Bonne séance ' })
     expect(c).toEqual({
       ...base, statut: 'terminée', effort: 7, ressenti: 'Bien', commentaire: 'Bonne séance', distance: '', temps: '',
     })
     expect(contenuFin(base, {}).effort).toBeNull()
-    expect(contenuFin(base, { effort: 4 }).effort).toBeNull()
+    expect(contenuFin(base, { effort: 4 }).effort).toBe(4)
+    expect(contenuFin(base, { effort: 7.86 }).effort).toBe(7.9)
+    expect(contenuFin(base, { effort: 0 }).effort).toBeNull()
     expect(contenuFin(base, { effort: 8 }).effort).toBe(8)
     expect(contenuFin(base, { effort: 11 }).effort).toBeNull()
     expect(contenuFin(base, { ressenti: 'Moyen' }).ressenti).toBe('Moyen')
@@ -407,5 +409,13 @@ describe('« par côté » dans la prescription (18 décembre 2026)', () => {
     expect(lignesExercice({ series: '3', reps: '10', parCote: true, charge: '12' }).prescription).toBe('3 × 10 par côté · 12 kg')
     expect(lignesExercice({ reps: '10', parCote: true }, false).prescription).toBe('10 reps par côté')
     expect(lignesExercice({ series: '3', reps: '10' }).prescription).toBe('3 × 10 · charge libre')
+  })
+})
+
+describe('par côté (Marie, 18 décembre 2026)', () => {
+  it('écrit « par côté » dans la prescription', async () => {
+    const { prescription, parCote } = await import('../../src/espace/donnees/seances.js')
+    expect(prescription({ series: '3', reps: '20', mesure: 'distance', parCote: true, charge: '12' })).toMatch(/^3 × 20 m par côté · 12 kg/)
+    expect(parCote({}, '3 × 10')).toBe('3 × 10')
   })
 })

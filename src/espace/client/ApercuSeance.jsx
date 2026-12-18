@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { jourCourt } from '../donnees/calculs.js'
 import { nomBloc } from '../donnees/programme.js'
-import { estEnSeries, resumeFormat, texteReps } from '../donnees/seances.js'
+import { estEnSeries, parCote, resumeFormat, texteReps } from '../donnees/seances.js'
 
 // Aperçu d'une séance avant le début du programme (Marie, 22 novembre 2026) : une bulle par-dessus la page,
 // l'ordre des blocs et des exercices avec séries et répétitions. La séance elle-même ne s'ouvre pas.
@@ -55,6 +55,6 @@ export default function ApercuSeance({ seance, numero, debut, fermer }) {
 function dose(el, bloc) {
   const reps = texteReps(el.reps)
   const r = reps && (el.mesure === 'duree' ? `${reps} s` : el.mesure === 'distance' ? `${reps} m` : reps)
-  if (!estEnSeries(bloc.format)) return r || ''
-  return [el.series, r].filter(Boolean).join(' × ')
+  if (!estEnSeries(bloc.format)) return parCote(el, r || '')
+  return parCote(el, [el.series, r].filter(Boolean).join(' × '))
 }
