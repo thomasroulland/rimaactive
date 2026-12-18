@@ -17,6 +17,7 @@ export default function FinDeSeance({ course, fait, etat, envoyer, suite, vientD
   const [fin, setFin] = useState(() => ({ effort: null, ressenti: '', commentaire: '', date: aujourdhuiIso() }))
   const [envoye, setEnvoye] = useState(false) // un seul envoi, même après un double appui
   const [revoir, setRevoir] = useState(false)
+  const [manque, setManque] = useState(false) // « Enregistrer » touché sans ressenti
   const v = terminee
     ? { effort: fait.effort ?? null, ressenti: fait.ressenti ?? '', commentaire: fait.commentaire ?? '' }
     : fin
@@ -25,6 +26,8 @@ export default function FinDeSeance({ course, fait, etat, envoyer, suite, vientD
   const valider = (e) => {
     e.preventDefault()
     if (envoye) return
+    // le ressenti est obligatoire (Marie, 18 décembre 2026)
+    if (!fin.ressenti) { setManque(true); document.getElementById('fin-ressenti')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return }
     setEnvoye(true)
     envoyer({ ...fin, debut })
   }
@@ -58,14 +61,15 @@ export default function FinDeSeance({ course, fait, etat, envoyer, suite, vientD
           </p>
         </div>}
         {/* séance relue : seulement ce qui a été rempli (25 novembre 2026) */}
-        {(!terminee || v.ressenti) && <div className="ec-st-carte ec-fin__groupe" role="group" aria-labelledby="fin-ressenti">
-          <p id="fin-ressenti" className="ec-st-feuille__lab ec-fin__lab">Mon ressenti</p>
+        {(!terminee || v.ressenti) && <div className={`ec-st-carte ec-fin__groupe${manque && !fin.ressenti ? ' est-a-remplir' : ''}`} role="group" aria-labelledby="fin-ressenti">
+          <p id="fin-ressenti" className="ec-st-feuille__lab ec-fin__lab">Comment je me sens à la fin de cette séance ?</p>
           <div className="ec-fin__ressentis">
             {RESSENTIS.map((r) => (
               <button key={r} type="button" className="ec-choix" aria-pressed={v.ressenti === r} disabled={terminee}
                 onClick={() => maj('ressenti', r)}>{r}</button>
             ))}
           </div>
+          {manque && !fin.ressenti && <p className="ec-st-alerte" role="alert">Choisissez comment vous vous sentez pour enregistrer la séance.</p>}
         </div>}
         {(!terminee || v.commentaire) && <div className="ec-st-carte ec-fin__groupe">
           <label htmlFor="fin-commentaire" className="ec-st-feuille__lab ec-fin__lab">{course ? 'Mes sensations' : 'Mon commentaire'}</label>

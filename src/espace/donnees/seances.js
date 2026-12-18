@@ -101,7 +101,8 @@ export function prescription(element, enSeries = true) {
 }
 
 // Ressentis proposés à la fin de séance (maquette de Marie)
-export const RESSENTIS = ['Très bien', 'Bien', 'Moyen', 'Difficile']
+// Choix de Marie (18 décembre 2026), obligatoire pour enregistrer la séance ; les anciens mots restent lisibles sur les séances faites
+export const RESSENTIS = ['Frais', 'En forme', 'Satisfait', 'Fatigué', 'Épuisé']
 
 const texte = (v) => (v == null ? '' : String(v))
 

@@ -55,9 +55,9 @@ describe('contenu écrit dans seancesFaites', () => {
     expect(contenuFin(base, { effort: 5, notes: { e1: 'Dur' } }).notes).toEqual({ e1: 'Dur' })
   })
   it('fin : statut terminée, effort 1 à 10 au dixième, ressenti de la liste, commentaire, plus de douleur', () => {
-    const c = contenuFin(base, { effort: 7, ressenti: 'Bien', commentaire: '  Bonne séance ' })
+    const c = contenuFin(base, { effort: 7, ressenti: 'En forme', commentaire: '  Bonne séance ' })
     expect(c).toEqual({
-      ...base, statut: 'terminée', effort: 7, ressenti: 'Bien', commentaire: 'Bonne séance', distance: '', temps: '',
+      ...base, statut: 'terminée', effort: 7, ressenti: 'En forme', commentaire: 'Bonne séance', distance: '', temps: '',
     })
     expect(contenuFin(base, {}).effort).toBeNull()
     expect(contenuFin(base, { effort: 4 }).effort).toBe(4)
@@ -65,10 +65,10 @@ describe('contenu écrit dans seancesFaites', () => {
     expect(contenuFin(base, { effort: 0 }).effort).toBeNull()
     expect(contenuFin(base, { effort: 8 }).effort).toBe(8)
     expect(contenuFin(base, { effort: 11 }).effort).toBeNull()
-    expect(contenuFin(base, { ressenti: 'Moyen' }).ressenti).toBe('Moyen')
+    expect(contenuFin(base, { ressenti: 'Fatigué' }).ressenti).toBe('Fatigué')
     expect(contenuFin(base, { ressenti: 'Facile' }).ressenti).toBe('')
     expect('douleur' in contenuFin(base, {})).toBe(false)
-    expect(RESSENTIS).toEqual(['Très bien', 'Bien', 'Moyen', 'Difficile'])
+    expect(RESSENTIS).toEqual(['Frais', 'En forme', 'Satisfait', 'Fatigué', 'Épuisé'])
   })
 })
 
