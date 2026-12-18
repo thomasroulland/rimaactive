@@ -126,6 +126,12 @@ export default function SeanceFaiteCoach({ seance, sf, prenom, banque, rpeVise, 
               <dt>RPE de la séance</dt><dd>{sf.effort}<small>{rpeVise ? ` / prévu ${fr(rpeVise)}` : ' / 10'}</small></dd>
             </div>
           )}
+          {/* moyenne des RPE notés pendant la séance, face au RPE visé (Marie, 18 décembre 2026) */}
+          {bilan.rpeMoyen !== null && (
+            <div className={rpeHaut(bilan.rpeMoyen) ? 'est-haut' : ''}>
+              <dt>RPE moyen</dt><dd>{fr(bilan.rpeMoyen)}<small>{rpeVise ? ` / visé ${fr(rpeVise)}` : ' / 10'}</small></dd>
+            </div>
+          )}
         </dl>
         {(sf?.ressenti || sf?.commentaire) && (
           <div className="sf-bilan__mot">

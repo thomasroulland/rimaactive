@@ -400,3 +400,12 @@ describe('jour où la séance a été faite', () => {
     expect(contenuCorrection({})).toEqual({})
   })
 })
+
+describe('« par côté » dans la prescription (18 décembre 2026)', () => {
+  it('séries et circuits', () => {
+    expect(lignesExercice({ series: '3', reps: '20', mesure: 'distance', parCote: true }).prescription).toBe('3 × 20 m par côté · charge libre')
+    expect(lignesExercice({ series: '3', reps: '10', parCote: true, charge: '12' }).prescription).toBe('3 × 10 par côté · 12 kg')
+    expect(lignesExercice({ reps: '10', parCote: true }, false).prescription).toBe('10 reps par côté')
+    expect(lignesExercice({ series: '3', reps: '10' }).prescription).toBe('3 × 10 · charge libre')
+  })
+})

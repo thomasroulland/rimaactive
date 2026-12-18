@@ -165,7 +165,8 @@ export function detailSeries(el, lignes) {
 export function bilanSeance(seance, sf) {
   let faites = 0; let total = 0; const rpes = []
   for (const b of seance?.blocs ?? []) {
-    if (!estEnSeries(b.format)) continue
+    // circuits : le RPE noté pour tout le bloc compte aussi dans la moyenne (Marie, 18 décembre 2026)
+    if (!estEnSeries(b.format)) { const r = nombre(sf?.blocs?.[b.id]?.rpe); if (!Number.isNaN(r)) rpes.push(r); continue }
     for (const el of b.elements ?? []) {
       const l = sf?.series?.[el.id] ?? []
       total += Math.max(parseInt(String(el.series ?? '').trim(), 10) || 0, l.length)

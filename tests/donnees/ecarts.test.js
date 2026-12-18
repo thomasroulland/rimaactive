@@ -105,3 +105,11 @@ describe('bilan d’une séance : RPE de chaque série (30 novembre 2026)', () =
     expect(d[1].rpe).toBe('')
   })
 })
+
+describe('RPE moyen de la séance avec les circuits (18 décembre 2026)', () => {
+  it('le RPE noté pour un circuit compte dans la moyenne', () => {
+    const s = { blocs: [{ id: 'a', format: 'series', elements: [{ id: 'e1', series: '2' }] }, { id: 'c', format: 'emom', elements: [{ id: 'k' }] }] }
+    const sf = { series: { e1: [{ reps: '8', rpe: '6', fait: true }, { reps: '8', rpe: '6', fait: true }] }, blocs: { c: { rpe: '9' } } }
+    expect(bilanSeance(s, sf).rpeMoyen).toBe(7)
+  })
+})

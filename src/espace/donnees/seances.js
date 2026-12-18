@@ -302,17 +302,19 @@ const repsParDefaut = (element) => (rempli(element?.reps) && !estFourchette(elem
 
 export function lignesExercice(element, enSeries = true) {
   const e = element ?? {}
+  // « 3 × 20 m par côté » : écrit dans la séance dès que « Par côté » est coché (Marie, 18 décembre 2026)
+  const cote = (t) => (e.parCote ? `${t} par côté` : t)
   const charge = estZero(e.charge) ? 'poids du corps'
     : rempli(e.charge) ? `${fr(String(e.charge).trim())} kg`
       : rempli(e.pct) ? `${fr(String(e.pct).trim())} % de 1RM` : ''
   if (!enSeries) {
     const reps = String(e.reps ?? '').trim()
     const r = enDuree(e) ? texteDuree(reps, e) : /^\d+$/.test(reps) || estFourchette(reps) ? `${texteReps(reps)} reps` : reps
-    return { prescription: [r, charge].filter(Boolean).join(' · '), details: '' }
+    return { prescription: [r && cote(r), charge].filter(Boolean).join(' · '), details: '' }
   }
   const n = String(e.series ?? '').trim()
   const reps = enDuree(e) ? texteDuree(e.reps, e) : texteReps(e.reps)
-  const volume = n && reps ? `${n} × ${reps}` : n ? `${n} séries` : reps ? (enDuree(e) ? reps : `${reps} reps`) : ''
+  const volume = n && reps ? cote(`${n} × ${reps}`) : n ? `${n} séries` : reps ? cote(enDuree(e) ? reps : `${reps} reps`) : ''
   const details = [
     rempli(e.repos) && `Repos ${texteRepos(e.repos)}`,
     rempli(e.tempo) && `Tempo ${String(e.tempo).trim()}`,
