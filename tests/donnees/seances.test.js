@@ -458,3 +458,16 @@ describe('durée d’un exercice écrite avec apostrophes', () => {
     expect(texteDuree('400', { mesure: 'distance' })).toBe('400 m')
   })
 })
+
+describe('durées écrites 00:00 (Marie, 19 décembre 2026)', () => {
+  it('lit mm:ss partout', async () => {
+    const { secondesSaisie, secondesRepos, etapesChrono, resumeFormat } = await import('../../src/espace/donnees/seances.js')
+    expect(secondesRepos('01:30')).toBe(90)
+    expect(secondesSaisie('00:20', 's')).toBe(20)
+    expect(secondesSaisie('10:00', 'min')).toBe(600)
+    const els = [{ id: 'a' }]
+    expect(etapesChrono({ format: 'emom', duree: '10:00', elements: els })).toHaveLength(10)
+    expect(resumeFormat({ format: 'emom', duree: '10:00' })).toBe('EMOM 10 min')
+    expect(resumeFormat({ format: 'tabata', travail: '00:20', repos: '00:10', tours: '8' })).toBe('TABATA 8 × 20 s / 10 s')
+  })
+})

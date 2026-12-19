@@ -224,7 +224,7 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
                   </div>
                   {b.format === 'continu' && (
                     <div className="espace-params espace-params--bloc es2-bloc__reglages">
-                      <Champ id={`bloc-${b.id}-duree`} label="Durée" indice="min" valeur={b.duree} changer={(v) => majBloc(bi, 'duree', v)} />
+                      <Champ id={`bloc-${b.id}-duree`} label="Durée" indice="00:00" valeur={b.duree} changer={(v) => majBloc(bi, 'duree', v)} />
                       <Champ id={`bloc-${b.id}-distance`} label="Distance" indice="km" mode="decimal" valeur={b.distance} changer={(v) => majBloc(bi, 'distance', v)} />
                       <Champ id={`bloc-${b.id}-allure`} label="Allure" valeur={b.allure} changer={(v) => majBloc(bi, 'allure', v)} indice="min/km" />
                       <ChoixZone id={`bloc-${b.id}-zone`} valeur={b.zone} changer={(v) => majBloc(bi, 'zone', v)} />
@@ -233,8 +233,8 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
                   {b.format === 'intervalles' && (
                     <div className="espace-params espace-params--bloc es2-bloc__reglages">
                       <Champ id={`bloc-${b.id}-repetitions`} label="Répétitions" mode="numeric" valeur={b.repetitions} changer={(v) => majBloc(bi, 'repetitions', v)} />
-                      <Champ id={`bloc-${b.id}-effort`} label="Effort" valeur={b.effort} changer={(v) => majBloc(bi, 'effort', v)} indice="' / '' ou m" />
-                      <Champ id={`bloc-${b.id}-recup`} label="Récupération" valeur={b.recup} changer={(v) => majBloc(bi, 'recup', v)} indice="' / ''" />
+                      <Champ id={`bloc-${b.id}-effort`} label="Effort" valeur={b.effort} changer={(v) => majBloc(bi, 'effort', v)} indice="00:00 ou m" />
+                      <Champ id={`bloc-${b.id}-recup`} label="Récupération" valeur={b.recup} changer={(v) => majBloc(bi, 'recup', v)} indice="00:00" />
                       <Champ id={`bloc-${b.id}-allure`} label="Allure" valeur={b.allure} changer={(v) => majBloc(bi, 'allure', v)} indice="min/km" />
                       <ChoixZone id={`bloc-${b.id}-zone`} valeur={b.zone} changer={(v) => majBloc(bi, 'zone', v)} />
                     </div>
@@ -244,29 +244,29 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
                   {b.format === 'tours' && (
                     <div className="espace-params espace-params--bloc es2-bloc__reglages">
                       <Champ id={`bloc-${b.id}-tours`} label="Tours" mode="numeric" valeur={b.tours} changer={(v) => majBloc(bi, 'tours', v)} />
-                      <Champ id={`bloc-${b.id}-repostour`} label="Repos entre les tours" valeur={b.reposTour} changer={(v) => majBloc(bi, 'reposTour', v)} indice="' / ''" />
-                      <Champ id={`bloc-${b.id}-reposfin`} label="Repos après le bloc" valeur={b.reposFin} changer={(v) => majBloc(bi, 'reposFin', v)} indice="' / ''" />
+                      <Champ id={`bloc-${b.id}-repostour`} label="Repos entre les tours" valeur={b.reposTour} changer={(v) => majBloc(bi, 'reposTour', v)} indice="00:00" />
+                      <Champ id={`bloc-${b.id}-reposfin`} label="Repos après le bloc" valeur={b.reposFin} changer={(v) => majBloc(bi, 'reposFin', v)} indice="00:00" />
                       <p className="espace-aide es2-tours__aide">Une distance ou des répétitions (ex. 500 m) : chronométré. Un temps (ex. 6 min) : compte à rebours, puis la personne note ce que dit « Se mesure en ».</p>
                     </div>
                   )}
                   {(b.format === 'emom' || b.format === 'amrap' || enIntervalles(b.format)) && (
                     <div className="espace-params espace-params--bloc es2-bloc__reglages">
                       {(b.format === 'emom' || b.format === 'amrap') && (
-                        <Champ id={`bloc-${b.id}-duree`} label="Durée" indice="min" valeur={b.duree} changer={(v) => majBloc(bi, 'duree', v)} />
+                        <Champ id={`bloc-${b.id}-duree`} label="Durée" indice="00:00" valeur={b.duree} changer={(v) => majBloc(bi, 'duree', v)} />
                       )}
                       {enIntervalles(b.format) && (
                         <>
-                          <Champ id={`bloc-${b.id}-travail`} label={b.format === 'fractionne' ? 'Effort' : 'Travail'} indice="s" valeur={b.travail} changer={(v) => majBloc(bi, 'travail', v)} />
-                          <Champ id={`bloc-${b.id}-repos`} label="Repos" indice="s" valeur={b.repos} changer={(v) => majBloc(bi, 'repos', v)} />
+                          <Champ id={`bloc-${b.id}-travail`} label={b.format === 'fractionne' ? 'Effort' : 'Travail'} indice="00:00" valeur={b.travail} changer={(v) => majBloc(bi, 'travail', v)} />
+                          <Champ id={`bloc-${b.id}-repos`} label="Repos" indice="00:00" valeur={b.repos} changer={(v) => majBloc(bi, 'repos', v)} />
                           <Champ id={`bloc-${b.id}-tours`} label="Tours" mode="numeric" valeur={b.tours} changer={(v) => majBloc(bi, 'tours', v)} />
                           {/* Fractionné : repos à la fin de chaque tour, en plus du repos après le bloc (Marie, 27 novembre 2026) */}
                           {b.format === 'fractionne' && (
-                            <Champ id={`bloc-${b.id}-repostour`} label="Repos entre les tours" valeur={b.reposTour} changer={(v) => majBloc(bi, 'reposTour', v)} indice="' / ''" />
+                            <Champ id={`bloc-${b.id}-repostour`} label="Repos entre les tours" valeur={b.reposTour} changer={(v) => majBloc(bi, 'reposTour', v)} indice="00:00" />
                           )}
                         </>
                       )}
                       {/* repos avant d'enchaîner le bloc suivant (Marie, 25 novembre 2026), comme le repos des séries en Renforcement */}
-                      <Champ id={`bloc-${b.id}-reposfin`} label="Repos après le bloc" valeur={b.reposFin} changer={(v) => majBloc(bi, 'reposFin', v)} indice="' / ''" />
+                      <Champ id={`bloc-${b.id}-reposfin`} label="Repos après le bloc" valeur={b.reposFin} changer={(v) => majBloc(bi, 'reposFin', v)} indice="00:00" />
                     </div>
                   )}
                   {(b.elements ?? []).length > 0 && (
@@ -522,7 +522,7 @@ function LigneExo({ element: el, code, rang = 0, series, activite, enTemps = fal
         </p>
         {series && cellule('series', 'séries', 'numeric')}
         {/* répétitions : un nombre ou une fourchette « 8-10 » (le coaché note ce qu'il a fait) */}
-        {!activite && !enTemps && cellule('reps', distance ? 'distance en mètres' : duree ? 'durée' : 'répétitions (ex. 10 ou 8-10)', 'text', distance ? 'm' : duree ? "' / ''" : undefined)}
+        {!activite && !enTemps && cellule('reps', distance ? 'distance en mètres' : duree ? 'durée' : 'répétitions (ex. 10 ou 8-10)', 'text', distance ? 'm' : duree ? '00:00' : undefined)}
         {!activite && !echauf && (
           <span className={`es2-case es2-charge${parMain ? ' es2-charge--main' : ''}`}>
             <span className="es2-case__lab" aria-hidden="true">Charge</span>
@@ -535,7 +535,7 @@ function LigneExo({ element: el, code, rang = 0, series, activite, enTemps = fal
         {(series || rpeTempo) && !echauf && cellule('rpe', 'RPE', 'decimal')}
         {(series || rpeTempo) && !echauf && cellule('tempo', 'tempo (ex. 3-1-1)', 'text')}
         {/* repos après la série, de retour (Marie, 22 novembre 2026) : séries classiques et supersets */}
-        {series && cellule('repos', 'repos (ex. 1\' pour une minute, 30\'\' pour 30 secondes)', 'text', "' / ''")}
+        {series && cellule('repos', 'repos en minutes et secondes (ex. 01:30)', 'text', "00:00")}
         <button type="button" className="es2-plus" aria-expanded={plus} aria-label={`Plus de réglages pour ${el.nom}`} onClick={() => setPlus((p) => !p)}><IconePoints /></button>
       </div>
       <div className="es2-ligne__note">
