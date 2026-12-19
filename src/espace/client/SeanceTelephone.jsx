@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import PhotoStockee from '../coach/PhotoStockee.jsx'
 import { nomBloc } from '../donnees/programme.js'
-import { avecChargeSeule, chargeANoterSerie, champsResultat, etapesChrono, enDuree, nomMesure, estEnSeries, estFourchette, fr, lignesExercice, resumeFormat, allureVitesse, secondesRepos, texteDuree, texteRepos, texteReps } from '../donnees/seances.js'
+import { avecChargeSeule, chargeANoterSerie, champsResultat, etapesChrono, enDuree, nomMesure, estEnSeries, estFourchette, fr, lignesExercice, resumeFormat, allureVitesse, secondesRepos, secondesSaisie, texteDuree, texteRepos, texteReps } from '../donnees/seances.js'
 import { chargeParMainEl, libelleMateriel } from '../donnees/banque.js'
 import { installee } from '../../components/installation.js'
 import { cleNombre, cleTour, etapeAReprendre, etapesTours, lireTemps, mmss as hms, nbTours, questionTours } from '../donnees/tours.js'
@@ -833,7 +833,7 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
   const [fractFini, setFractFini] = useState(false) // fin du chrono (Fractionné, EMOM, TABATA)
   const avecCharges = els.some((el) => avecChargeSeule(bloc, el))
   const [actif, setActif] = useState(null) // Fractionné : exercice en cours dans le chrono
-  const minutes = parseFloat(String(bloc.duree ?? '').replace(',', '.'))
+  const minutes = (secondesSaisie(bloc.duree, 'min') ?? NaN) / 60
   const [amrapFini, setAmrapFini] = useState(false)
   const fract = bloc.format === 'fractionne'
   // EMOM, TABATA, HIIT, Fractionné : le même chrono, qui enchaîne tout seul (Marie, 28 novembre 2026)

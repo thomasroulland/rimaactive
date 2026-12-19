@@ -2814,7 +2814,6 @@ select.champ.est-a-choisir { border-color: var(--vermillon); box-shadow: 0 0 0 1
   .page-seance__pager { gap: 4px; flex: none; }
   .page-seance__jour { display: none; }
   .page-seance__titre-ligne { position: static; width: auto; height: auto; margin: 2px 0 0; overflow: visible; clip: auto; white-space: normal; }
-  .page-seance__titre { font-size: 24px; }
   .page-seance__fil { min-width: 0; flex: 1 1 0; }
   .page-seance__fil a { min-width: 0; white-space: nowrap; }
   .page-seance__retour { display: flex !important; overflow: hidden; }
@@ -2828,23 +2827,49 @@ select.champ.est-a-choisir { border-color: var(--vermillon); box-shadow: 0 0 0 1
   .es2-infos[aria-expanded="true"] { border-color: var(--encre); }
   .espace-params--seance.est-replie { display: none; }
   .es2__resume { display: none; }
-  /* un exercice : le nom sur toute la largeur, « ⋯ » à droite, puis 2 lignes de 3 cases avec leur nom dedans */
+  /* un exercice (Marie, 19 décembre 2026) : le nom sur toute la largeur, « ⋯ » à droite ; 1re ligne Séries, Reps, Charge, RPE,
+     Tempo ; 2e ligne Repos, Se mesure en, Par côté ; puis le commentaire. Le nom de la case est écrit dedans, l'unité en gris clair. */
   .es2-colonnes { display: none !important; }
-  .es2-ligne__principal { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 12px 12px 6px; }
+  li.es2-ligne { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 5px; padding: 12px; }
+  li.es2-ligne > * { grid-column: 1 / -1; }
+  li.es2-ligne > .es2-ligne__principal, li.es2-ligne > .es2-ligne__note { display: contents; }
   .es2-ligne__principal::after { display: none; }
-  .es2-ligne__principal > * { order: 0 !important; margin: 0; }
+  .es2-ligne__principal > * { order: 0 !important; margin: 0; grid-column: auto; }
   .es2-ligne__principal > .espace-vignette { display: none; }
-  .es2-ligne__principal > .es2-ligne__nom { grid-column: 1 / -1; padding-right: 46px; min-height: 36px; align-self: center; }
-  .es2-ligne__principal > .es2-plus { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; }
-  .es2-case, .es2-case.es2-charge { display: block; position: relative; min-width: 0; padding: 6px 10px 4px; border: 1px solid var(--filet); border-radius: 12px; background: #fff; }
+  .es2-ligne__principal > .es2-ligne__nom { grid-column: 1 / -1; padding-right: 46px; min-height: 36px; align-self: center; font-size: 15px; font-weight: 700; line-height: 1.25; }
+  .es2-ligne__nom small, .es2-ligne__nom .es2-mat, .es2-ligne__nom .es2-rm { font-size: 12.5px; }
+  .es2-ligne__principal > .es2-plus { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; }
+  .es2-case, .es2-case.es2-charge { display: flex; flex-direction: column; position: relative; min-width: 0; padding: 6px 6px 4px; border: 1px solid var(--filet); border-radius: 10px; background: #fff; }
   .es2-case:focus-within { border-color: var(--encre); box-shadow: 0 0 0 1px var(--encre); }
-  .es2-case__lab { display: block; font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--gris-chaud); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .es2-case .es2-cellule { display: block; width: 100%; height: 30px; padding: 0; border: 0; border-radius: 0; background: transparent; text-align: left; font: 700 18px/1 var(--font-sans); }
+  .es2-case__lab { display: block; font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .02em; text-transform: uppercase; color: var(--gris-chaud); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .es2-case .es2-cellule { display: block; width: 100%; height: 28px; padding: 0; border: 0; border-radius: 0; background: transparent; text-align: left; font: 700 16px/1 var(--font-sans); color: var(--encre); }
+  .es2-case .es2-cellule::placeholder, li.es2-ligne .es2-note::placeholder { color: var(--gris-controle); opacity: .75; font-weight: 500; }
   .es2-case .es2-cellule:focus-visible { outline: 0; }
   .es2-case.es2-charge--main .es2-cellule { padding-bottom: 0; }
-  .es2-case .es2-charge__main { left: auto; right: 8px; top: 7px; bottom: auto; font-size: 10px; }
-  .es2-case .es2-charge__pct { position: static; display: block; margin: 0 0 2px; text-align: left; white-space: normal; }
-  .es2-ligne__note { padding: 0 12px 12px; }
+  /* « par main » dans la case blanche, sous le poids */
+  .es2-case .es2-charge__main { position: static; order: 3; text-align: left; font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .02em; }
+  .es2-case .es2-charge__pct { position: static; order: 4; display: block; margin: 0; text-align: left; white-space: normal; font: 600 10.5px/1.2 var(--font-sans); }
+  /* 2e ligne : Repos (1 case) · Se mesure en (2 cases) · Par côté (2 cases) */
+  .es2-ligne__note > .es2-mesure { grid-column: span 2; }
+  .es2-ligne__note > .es2-cote { grid-column: span 2; }
+  .es2-ligne__note > .es2-note { grid-column: 1 / -1; }
+  .es2-ligne__note > .sr-only { grid-column: 1 / -1; }
+  .es2-mesure { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; height: auto; min-width: 0; padding: 6px 6px 4px; border: 1px solid var(--filet); border-radius: 10px; }
+  .es2-mesure span { display: block; font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .02em; text-transform: uppercase; color: var(--gris-chaud); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .es2-mesure select { width: 100%; height: 28px; padding: 0; font: 700 16px/1 var(--font-sans); }
+  .es2-cote { display: flex; align-items: center; justify-content: flex-start; gap: 8px; height: auto; min-height: 44px; min-width: 0; padding: 0 10px; border: 1px solid var(--filet); border-radius: 10px; font: 600 14px/1.2 var(--font-sans); }
+  .es2-cote input { width: 20px; height: 20px; }
+  li.es2-ligne .es2-note { height: 40px; font: 500 16px/1 var(--font-sans); }
+  /* échelle des tailles au téléphone : titre 22 · bloc 17 · saisies 16 · exercice 15 · boutons 14 · infos 12,5 · étiquettes 10,5 */
+  .page-seance__titre { font-size: 22px !important; font-weight: 800; }
+  .es2-nom__titre { font-size: 17px; font-weight: 800; }
+  .es2-lettre { width: 28px; height: 28px; font-size: 14px; }
+  .es2-code { font-size: 10.5px; }
+  .es2-ajout { font-size: 14px; font-weight: 700; }
+  /* réglages du bloc (durée, repos…) : même étiquette que dans les cases, unité en gris clair dans la case */
+  .ec-main .section .espace-params--bloc .champ-groupe > label, .espace-params--bloc .espace-param > label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .02em; text-transform: uppercase; color: var(--gris-chaud); }
+  .espace-params--bloc .champ { font-size: 16px; font-weight: 700; }
+  .espace-params--bloc .champ::placeholder { color: var(--gris-controle); opacity: .75; font-weight: 500; }
   /* ajouter : un bouton au bout de chaque bloc ; plus de banque en bas ni de zone « glissez » */
   .es2__banque, p.es2-ajouter, .es2-nouveau > span { display: none; }
   .es2-ajout { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 24px); min-height: 48px; margin: 4px 12px 14px; border: 1.5px dashed #bdb7ab; border-radius: 14px; background: rgba(255, 255, 255, .6); color: var(--encre); font: 700 15px/1 var(--font-sans); cursor: pointer; }

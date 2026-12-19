@@ -43,7 +43,7 @@ export function resumeFormat(bloc) {
     const n = (bloc.elements ?? []).length
     return n === 2 ? 'Biset' : n === 3 ? 'Triset' : 'Superset'
   }
-  if (f === 'emom' || f === 'amrap') return bloc.duree ? `${f.toUpperCase()} ${bloc.duree} min` : f.toUpperCase()
+  if (f === 'emom' || f === 'amrap') return bloc.duree ? `${f.toUpperCase()} ${texteSaisie(bloc.duree, 'min')}` : f.toUpperCase()
   // Tours chronométrés (1er décembre 2026) : « 3 tours - 3 min de repos entre chaque tour »
   if (f === 'tours') {
     const n = parseInt(bloc.tours, 10) || 1
@@ -53,14 +53,14 @@ export function resumeFormat(bloc) {
   // TABATA / HIIT (maquette de Marie) : « TABATA 8 × 20 s / 10 s » = tours × travail / repos
   // Fractionné, texte de Marie (27 novembre 2026) : « 30 s effort / 30 s repos - 3 tours - 1 min de repos entre chaque tour »
   if (f === 'fractionne') {
-    const cycle = [bloc.travail && `${bloc.travail} s effort`, bloc.repos && `${bloc.repos} s repos`].filter(Boolean).join(' / ')
+    const cycle = [bloc.travail && `${texteSaisie(bloc.travail)} effort`, bloc.repos && `${texteSaisie(bloc.repos)} repos`].filter(Boolean).join(' / ')
     const tours = bloc.tours && `${bloc.tours} tour${Number(bloc.tours) > 1 ? 's' : ''}`
     const entre = texteRepos(bloc.reposTour) && `${texteRepos(bloc.reposTour)} de repos entre chaque tour`
     return [cycle, tours, entre].filter(Boolean).join(' - ') || 'Fractionné'
   }
   if (f === 'tabata' || f === 'hiit') {
-    const effort = bloc.travail ? `${bloc.travail} s` : ''
-    const cycle = [bloc.tours && effort ? `${bloc.tours} × ${effort}` : effort, bloc.repos && `${bloc.repos} s`].filter(Boolean).join(' / ')
+    const effort = bloc.travail ? texteSaisie(bloc.travail) : ''
+    const cycle = [bloc.tours && effort ? `${bloc.tours} × ${effort}` : effort, bloc.repos && texteSaisie(bloc.repos)].filter(Boolean).join(' / ')
     return `${f.toUpperCase()}${cycle ? ` ${cycle}` : ''}`
   }
   // Continu et Intervalles classiques (23 novembre 2026) : « Continu 30 min · 5 km · allure 6:00 /km · Zone 2 »,
@@ -70,7 +70,7 @@ export function resumeFormat(bloc) {
     const zone = t(bloc.zone) && (/^\d$/.test(t(bloc.zone)) ? `Zone ${t(bloc.zone)}` : t(bloc.zone))
     const allure = t(bloc.allure) && `allure ${t(bloc.allure)}`
     if (f === 'continu') {
-      const parties = [t(bloc.duree) && `${t(bloc.duree)} min`, t(bloc.distance) && `${fr(t(bloc.distance))} km`, allure, zone].filter(Boolean)
+      const parties = [t(bloc.duree) && texteSaisie(bloc.duree, 'min'), t(bloc.distance) && `${fr(t(bloc.distance))} km`, allure, zone].filter(Boolean)
       return ['Continu', parties.join(' · ')].filter(Boolean).join(' ')
     }
     const effort = t(bloc.effort)
@@ -244,7 +244,10 @@ export function exercicesDe(programmes) {
 // `element` (facultatif) : un exercice qui se mesure en distance affiche des mètres au lieu de secondes
 export function texteDuree(v, element) {
   const t = String(v ?? '').trim()
-  return /^\d+([.,]\d+)?$/.test(t) ? `${t} ${enDistance(element) ? 'm' : 's'}` : t
+  if (enDistance(element)) return /^\d+([.,]\d+)?$/.test(t) ? `${t} m` : t
+  // une durée : « 45 » → « 45 s », « 30'' » → « 30 s », « 1'30 » → « 1 min 30 » (Marie, 19 décembre 2026)
+  if (/^\d+([.,]\d+)?$/.test(t)) return `${t} s`
+  return /['"]/.test(normaliserTemps(t)) ? texteSaisie(t, 's') : t
 }
 // Un exercice se mesure en répétitions (par défaut), en durée (gainage…) ou en distance (25 novembre 2026).
 // La distance suit le même chemin que la durée (valeur notée dans `duree`), seule l'unité change.
@@ -446,8 +449,13 @@ export function texteRepos(repos) {
   return r ? `${m} min ${String(r).padStart(2, '0')}` : `${m} min`
 }
 
+// Apostrophes (Marie, 19 décembre 2026) : 1' = une minute, 30'' = 30 secondes, y compris les apostrophes courbes de l'iPhone
+export function normaliserTemps(v) {
+  return String(v ?? '').replace(/[’‘′´`]/g, "'").replace(/[”“″]/g, '"').replace(/''/g, '"')
+}
+
 export function secondesRepos(repos) {
-  const t = String(repos ?? '').trim().toLowerCase().replace(',', '.')
+  const t = normaliserTemps(repos).trim().toLowerCase().replace(',', '.')
   if (!t) return null
   let m = t.match(/^(\d+):(\d{1,2})$/)
   if (m) return Number(m[1]) * 60 + Number(m[2])
@@ -472,17 +480,36 @@ export function minutesSecondes(s) {
 // [{ type: 'effort' | 'repos' | 'tour', secondes, tour (1…), exo (indice) }]
 // EMOM (Marie, 28 novembre 2026) : une étape par minute, exercice après exercice ; TABATA / HIIT : un exercice par intervalle,
 // effort puis repos, sur le nombre de tours prévu. `tour` : la minute (EMOM) ou l'intervalle (TABATA).
+// Durée tapée dans une case dont l'unité par défaut est `unite` ('s' ou 'min') : « 30 » = 30 s (ou 30 min),
+// sinon comme un repos (« 1' », « 30'' », « 1 min 30 », « 1:30 ») ; vide ou illisible → null
+export function secondesSaisie(v, unite = 's') {
+  const t = normaliserTemps(v).trim().replace(',', '.')
+  if (!t) return null
+  if (/^\d+(?:\.\d+)?$/.test(t)) return Math.round(Number(t) * (unite === 'min' ? 60 : 1))
+  if (unite === 'min' && /^\d+(?:\.\d+)?\s*min$/i.test(t)) return Math.round(parseFloat(t) * 60)
+  return secondesRepos(t)
+}
+
+// La même durée, écrite pour l'affichage : « 30 s », « 8 min », « 1 min 30 » ; illisible → tel que saisi
+export function texteSaisie(v, unite = 's') {
+  const s = secondesSaisie(v, unite)
+  if (s === null) return String(v ?? '').trim()
+  if (s < 60) return `${s} s`
+  const m = Math.floor(s / 60), r = s % 60
+  return r ? `${m} min ${String(r).padStart(2, '0')}` : `${m} min`
+}
+
 export function etapesChrono(bloc) {
   const n = (bloc?.elements ?? []).length
   if (!n) return []
   if (bloc?.format === 'fractionne') return etapesFractionne(bloc)
   if (bloc?.format === 'emom') {
-    const minutes = Math.min(120, Math.round(parseFloat(String(bloc.duree ?? '').replace(',', '.')) || 0))
+    const minutes = Math.min(120, Math.round((secondesSaisie(bloc.duree, 'min') ?? 0) / 60))
     return Array.from({ length: minutes }, (_, m) => ({ type: 'effort', secondes: 60, tour: m + 1, exo: m % n }))
   }
   if (bloc?.format === 'tabata' || bloc?.format === 'hiit') {
-    const travail = parseInt(bloc.travail, 10) || 0
-    const repos = parseInt(bloc.repos, 10) || 0
+    const travail = secondesSaisie(bloc.travail, 's') ?? 0
+    const repos = secondesSaisie(bloc.repos, 's') ?? 0
     const tours = Math.min(100, parseInt(bloc.tours, 10) || 0)
     const etapes = []
     if (travail <= 0) return etapes
@@ -497,8 +524,8 @@ export function etapesChrono(bloc) {
 
 export function etapesFractionne(bloc) {
   const n = (bloc?.elements ?? []).length
-  const travail = parseInt(bloc?.travail, 10) || 0
-  const repos = parseInt(bloc?.repos, 10) || 0
+  const travail = secondesSaisie(bloc?.travail, 's') ?? 0
+  const repos = secondesSaisie(bloc?.repos, 's') ?? 0
   const tours = Math.min(50, parseInt(bloc?.tours, 10) || 1)
   const entre = secondesRepos(bloc?.reposTour) ?? 0
   const etapes = []

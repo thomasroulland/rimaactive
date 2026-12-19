@@ -1,13 +1,13 @@
 // Format « Tours » (Marie, 1er décembre 2026, WOD de Julie : 3 × (500 m course + 6' SkiErg), 3' de repos entre les tours).
 // Chaque exercice d'un tour est soit chronométré (distance ou répétitions : le chrono monte, « Fini » note le temps),
 // soit en compte à rebours (durée : à la fin, le coaché note ses mètres ou ses répétitions). Calculs purs.
-import { secondesRepos } from './seances.js'
+import { normaliserTemps, secondesRepos } from './seances.js'
 
 export const MAX_TOURS = 20
 export const nbTours = (bloc) => Math.min(MAX_TOURS, Math.max(1, parseInt(bloc?.tours, 10) || 1))
 // Compte à rebours si l'exercice est en durée ou si ce qui est prévu est un temps (« 6 min » au SkiErg réglé en Distance) ;
 // sinon chronométré (« 500 m », « 20 reps » : le chrono monte) (Marie, 4 décembre 2026)
-const prevuEnTemps = (v) => /\d\s*(min|mn|'|"|s\b|sec)|\d:\d/i.test(String(v ?? ''))
+const prevuEnTemps = (v) => /\d\s*(min|mn|'|"|s\b|sec)|\d:\d/i.test(normaliserTemps(v))
 export const modeExo = (el) => (el?.mesure === 'duree' || prevuEnTemps(el?.reps) ? 'compte' : 'chrono')
 // Ce que le coaché note en plus de son temps sur un exercice chronométré : ses mètres ou ses répétitions (clé « …_n »)
 export const cleNombre = (tour, elId) => `${cleTour(tour, elId)}_n`
@@ -74,7 +74,7 @@ export const toursFaits = (bloc, resultat) => tableauTours(bloc, resultat).filte
 // Temps tapé à la main (« Sans chrono », Marie, 4 décembre 2026) : « 1:45 », « 1'45 », « 1 min 45 », « 1h02:30 »
 // ou un nombre seul, en minutes (« 2 », « 2,5 »). Rend des secondes, ou null si on ne comprend pas.
 export function lireTemps(texte) {
-  const t = String(texte ?? '').trim().replace(',', '.')
+  const t = normaliserTemps(texte).trim().replace(',', '.')
   if (!t) return null
   if (/^\d+(\.\d+)?$/.test(t)) return Math.round(parseFloat(t) * 60) || null
   const parts = t.match(/\d+/g)

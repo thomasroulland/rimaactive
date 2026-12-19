@@ -419,3 +419,42 @@ describe('par côté (Marie, 18 décembre 2026)', () => {
     expect(parCote({}, '3 × 10')).toBe('3 × 10')
   })
 })
+
+describe('durées écrites avec apostrophes (Marie, 19 décembre 2026)', () => {
+  it("comprend 1' (minute) et 30'' (secondes), apostrophes de l'iPhone comprises", async () => {
+    const { secondesRepos, secondesSaisie, texteSaisie } = await import('../../src/espace/donnees/seances.js')
+    expect(secondesRepos("30''")).toBe(30)
+    expect(secondesRepos("1'")).toBe(60)
+    expect(secondesRepos('1’30')).toBe(90)
+    expect(secondesRepos('30’’')).toBe(30)
+    expect(secondesRepos('45″')).toBe(45)
+    expect(secondesRepos("1'30''")).toBe(90)
+    expect(secondesSaisie('30', 's')).toBe(30)
+    expect(secondesSaisie("1'", 's')).toBe(60)
+    expect(secondesSaisie('8', 'min')).toBe(480)
+    expect(secondesSaisie('8 min', 'min')).toBe(480)
+    expect(secondesSaisie('', 's')).toBeNull()
+    expect(texteSaisie("30''", 's')).toBe('30 s')
+    expect(texteSaisie('8', 'min')).toBe('8 min')
+    expect(texteSaisie("1'30", 's')).toBe('1 min 30')
+    expect(texteSaisie('n’importe', 's')).toBe('n’importe')
+  })
+  it('le chrono EMOM et TABATA lit ces durées', async () => {
+    const { etapesChrono } = await import('../../src/espace/donnees/seances.js')
+    const els = [{ id: 'a' }]
+    expect(etapesChrono({ format: 'emom', duree: '8 min', elements: els })).toHaveLength(8)
+    const t = etapesChrono({ format: 'tabata', travail: "20''", repos: "10''", tours: '2', elements: els })
+    expect(t.map((e) => e.secondes)).toEqual([20, 10, 20])
+  })
+})
+
+describe('durée d’un exercice écrite avec apostrophes', () => {
+  it('affiche 30 s et 1 min', async () => {
+    const { texteDuree } = await import('../../src/espace/donnees/seances.js')
+    const el = { mesure: 'duree' }
+    expect(texteDuree("30''", el)).toBe('30 s')
+    expect(texteDuree("1'", el)).toBe('1 min')
+    expect(texteDuree('1:30', el)).toBe('1:30')
+    expect(texteDuree('400', { mesure: 'distance' })).toBe('400 m')
+  })
+})

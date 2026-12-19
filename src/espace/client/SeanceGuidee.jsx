@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PhotoStockee from '../coach/PhotoStockee.jsx'
 import { nomBloc } from '../donnees/programme.js'
-import { enDuree, estFourchette, fr, lignesExercice, resumeFormat, texteDuree, texteRepos, texteReps } from '../donnees/seances.js'
+import { enDuree, estFourchette, fr, lignesExercice, resumeFormat, texteDuree, texteRepos, texteReps, texteSaisie } from '../donnees/seances.js'
 import { ChoixRpe } from './BlocResultat.jsx'
 import { chargeParMainEl, libelleMateriel } from '../donnees/banque.js'
 
@@ -146,7 +146,7 @@ export function SupersetInfo({ bloc, tour, compact = false, actuel = -1, choisir
   const [ouvert, setOuvert] = useState(() => { try { return localStorage.getItem('rima-superset-ouvert') === '1' } catch { return false } })
   const basculer = () => setOuvert((o) => { try { localStorage.setItem('rima-superset-ouvert', o ? '0' : '1') } catch { /* rien */ } return !o })
   const materiel = (e) => [e.materiel && e.materiel !== 'Poids du corps' && e.materiel !== 'À préciser' ? libelleMateriel(e) : '', String(e.charge ?? '').trim() ? `${fr(e.charge)} kg${chargeParMainEl(e) ? ' par main' : ''}` : ''].filter(Boolean).join(' ')
-  const consigne = `Enchaînez ${els.length} exercices sans pause${bloc.repos ? `, puis ${bloc.repos} s de repos` : ''}`
+  const consigne = `Enchaînez ${els.length} exercices sans pause${bloc.repos ? `, puis ${texteSaisie(bloc.repos)} de repos` : ''}`
   const tourTxt = tours > 0 ? (tour ? `tour ${tour} sur ${tours}` : `${tours} tours`) : ''
   if (compact) {
     return (
