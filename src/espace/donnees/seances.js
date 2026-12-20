@@ -341,7 +341,7 @@ export function champsResultat(bloc) {
   // EMOM « Toutes les » : une seule question à la fin du bloc, le tour lâché ou « tous finis » (Marie, 20 décembre 2026)
   if (f === 'emom' && toursEmom(bloc) > 0) {
     const n = toursEmom(bloc)
-    return [{ cle: 'resultat', label: 'À quel tour n’avez-vous pas fini avant le top ?', aide: '', choix: ['tous', ...Array.from({ length: n }, (_, i) => String(i + 1))] }]
+    return [{ cle: 'resultat', label: 'À quel tour n’avez-vous pas fini avant le top\u00a0?', aide: '', choix: ['tous', ...Array.from({ length: n }, (_, i) => String(i + 1))] }]
   }
   if (f === 'emom') return []
   // AMRAP : seulement les tours complets, obligatoires (Marie, 25 novembre 2026 : plus de « reps en plus »)

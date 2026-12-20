@@ -34,7 +34,7 @@ describe('EMOM « Toutes les »', () => {
     const c = champsResultat(bloc('10:00', '02:00'))
     expect(c).toHaveLength(1)
     expect(c[0].cle).toBe('resultat')
-    expect(c[0].label).toBe('À quel tour n’avez-vous pas fini avant le top ?')
+    expect(c[0].label).toBe('À quel tour n’avez-vous pas fini avant le top\u00a0?')
     expect(c[0].choix).toEqual(['tous', '1', '2', '3', '4', '5'])
     expect(champsResultat(bloc('01:00', '02:00'))).toEqual([])
   })
