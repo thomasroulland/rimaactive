@@ -285,6 +285,7 @@ export function detailSeance(seanceDuProgramme, series) {
 
 // ---------- Écran de la séance (maquette de Marie) ----------
 
+const SANS_CHARGE = /ergom|poids du corps/i
 const estZero = (v) => String(v ?? '').trim() !== '' && parseFloat(String(v).replace(',', '.')) === 0
 // Case kg d'une série (Marie, 3 décembre 2026) : en répétitions, toujours ; en durée, même sans charge prévue (Marie laisse
 // souvent la personne choisir), sauf « 0 » (poids du corps, voulu par Marie). En distance (course, rameur…) : seulement si
@@ -364,7 +365,9 @@ export function champsResultat(bloc) {
 // Un exercice d'un bloc EMOM ou AMRAP a un champ « Charge (kg) », sauf au poids du corps (maquette)
 // Circuits : la charge de chaque exercice se note une fois, à la fin du chrono (EMOM, AMRAP, TABATA, Fractionné : Marie, 27 novembre 2026)
 export function avecChargeSeule(bloc, element) {
-  return ['emom', 'amrap', 'tabata', 'fractionne', 'hiit'].includes(bloc?.format) && !estZero(element?.charge)
+  if (!['emom', 'amrap', 'tabata', 'fractionne', 'hiit'].includes(bloc?.format) || estZero(element?.charge)) return false
+  // ergomètre ou poids du corps : pas de case kg, en distance comme en durée, sauf charge prévue (Marie, 20 décembre 2026)
+  return String(element?.charge ?? '').trim() !== '' || !SANS_CHARGE.test(String(element?.materiel ?? ''))
 }
 
 // '0:30:00' → 1800 s ; '30:00' → 1800 s ; sinon null

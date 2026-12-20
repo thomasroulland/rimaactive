@@ -68,3 +68,22 @@ describe('EMOM « Toutes les » : coach et progression', () => {
     expect(d[0].passages[1].record).toBe(true)
   })
 })
+
+import { avecChargeSeule } from '../../src/espace/donnees/seances.js'
+describe('circuits : pas de case kg sur ergomètre ni au poids du corps (Marie, 20 décembre 2026)', () => {
+  const em = { format: 'emom' }
+  it('ergomètre et poids du corps : pas de case, en distance comme en durée', () => {
+    expect(avecChargeSeule(em, { materiel: 'Ergomètre', mesure: 'distance', charge: '' })).toBe(false)
+    expect(avecChargeSeule({ format: 'tours' }, { materiel: 'Ergomètre', mesure: 'duree', charge: '' })).toBe(false)
+    expect(avecChargeSeule({ format: 'amrap' }, { materiel: 'Ergomètre', mesure: 'duree', charge: '' })).toBe(false)
+    expect(avecChargeSeule(em, { materiel: 'Poids du corps', charge: '' })).toBe(false)
+  })
+  it('une charge prévue fait revenir la case', () => {
+    expect(avecChargeSeule(em, { materiel: 'Poids du corps', charge: '10' })).toBe(true)
+  })
+  it('autres matériels : comme avant', () => {
+    expect(avecChargeSeule(em, { materiel: 'Haltère', charge: '' })).toBe(true)
+    expect(avecChargeSeule(em, { materiel: 'Sandbag', charge: '' })).toBe(true)
+    expect(avecChargeSeule(em, { materiel: 'Haltère', charge: '0' })).toBe(false)
+  })
+})
