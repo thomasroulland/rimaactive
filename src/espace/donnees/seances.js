@@ -43,6 +43,8 @@ export function resumeFormat(bloc) {
     const n = (bloc.elements ?? []).length
     return n === 2 ? 'Biset' : n === 3 ? 'Triset' : 'Superset'
   }
+  // EMOM « Toutes les » (Marie, 20 décembre 2026) : « EMOM 10 min · toutes les 2 min »
+  if (f === 'emom' && toursEmom(bloc) !== null) return [`EMOM${bloc.duree ? ` ${texteSaisie(bloc.duree, 'min')}` : ''}`, `toutes les ${texteSaisie(bloc.toutesLes, 'min')}`].join(' · ')
   if (f === 'emom' || f === 'amrap') return bloc.duree ? `${f.toUpperCase()} ${texteSaisie(bloc.duree, 'min')}` : f.toUpperCase()
   // Tours chronométrés (1er décembre 2026) : « 3 tours - 3 min de repos entre chaque tour »
   if (f === 'tours') {
@@ -336,6 +338,11 @@ export function lignesExercice(element, enSeries = true) {
 export function champsResultat(bloc) {
   const f = bloc?.format
   // EMOM, TABATA, HIIT : le chrono fait tout, rien à noter à part les charges (Marie, 28 novembre 2026)
+  // EMOM « Toutes les » : une seule question à la fin du bloc, le tour lâché ou « tous finis » (Marie, 20 décembre 2026)
+  if (f === 'emom' && toursEmom(bloc) > 0) {
+    const n = toursEmom(bloc)
+    return [{ cle: 'resultat', label: 'À quel tour n’avez-vous pas fini avant le top ?', aide: '', choix: ['tous', ...Array.from({ length: n }, (_, i) => String(i + 1))] }]
+  }
   if (f === 'emom') return []
   // AMRAP : seulement les tours complets, obligatoires (Marie, 25 novembre 2026 : plus de « reps en plus »)
   if (f === 'amrap') return [{ cle: 'resultat', label: 'Tours complets', aide: '' }]
@@ -503,6 +510,10 @@ export function etapesChrono(bloc) {
   const n = (bloc?.elements ?? []).length
   if (!n) return []
   if (bloc?.format === 'fractionne') return etapesFractionne(bloc)
+  if (bloc?.format === 'emom' && toursEmom(bloc) !== null) {
+    const cycle = secondesSaisie(bloc.toutesLes, 'min')
+    return Array.from({ length: Math.min(120, toursEmom(bloc)) }, (_, t) => ({ type: 'effort', secondes: cycle, tour: t + 1, exo: -1 }))
+  }
   if (bloc?.format === 'emom') {
     const minutes = Math.min(120, Math.round((secondesSaisie(bloc.duree, 'min') ?? 0) / 60))
     return Array.from({ length: minutes }, (_, m) => ({ type: 'effort', secondes: 60, tour: m + 1, exo: m % n }))
@@ -554,4 +565,18 @@ export function doseApercu(el, bloc) {
   else if (t && el?.mesure === 'duree' && secondesSaisie(t, 's') !== null) r = texteSaisie(t, 's')
   if (!estEnSeries(bloc?.format)) return parCote(el, r)
   return parCote(el, [el?.series, r].filter(Boolean).join(' × '))
+}
+
+// EMOM « Toutes les » (Marie, 20 décembre 2026, séance « C2 · Endurance ») : toutes les 2 min, tous les exercices du bloc,
+// puis repos jusqu'au top suivant. Nombre de tours = durée ÷ « toutes les », arrondi en dessous ; null sans « toutes les ».
+export function toursEmom(bloc) {
+  const cycle = secondesSaisie(bloc?.toutesLes, 'min')
+  if (!(cycle > 0)) return null
+  return Math.floor((secondesSaisie(bloc?.duree, 'min') ?? 0) / cycle)
+}
+// Le résultat noté : « tous » ou le numéro du tour pas fini avant le top
+export function texteTop(v) {
+  const t = String(v ?? '').trim()
+  if (!t) return ''
+  return t === 'tous' ? 'Tous les tours finis' : `Pas fini au tour ${t}`
 }
