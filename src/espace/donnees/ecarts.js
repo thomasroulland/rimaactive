@@ -1,6 +1,6 @@
 import { estEnSeries } from './seances.js'
 import { nbTours, toursFaits } from './tours.js'
-import { enDuree, fr, lignesExercice, resumeFormat, texteDuree } from './seances.js'
+import { enDuree, fr, lignesExercice, resumeFormat, texteDuree, texteTop, toursEmom } from './seances.js'
 // Prévu / fait d'une séance, pour le coach (15 novembre 2026) : exercice par exercice, ce que Marie avait prévu,
 // ce que le coaché a noté, et l'écart en une phrase. Calculs purs.
 
@@ -60,6 +60,13 @@ function blocAutreFormat(bloc, r) {
     const n = nbTours(bloc); const faits = toursFaits(bloc, r)
     if (!faits && !r?.fait) return { ...base, fait: '', statut: 'pas-fait', ecart: 'Pas fait' }
     return { ...base, fait: `${faits} tour${faits > 1 ? 's' : ''} sur ${n}`, statut: faits < n ? 'moins' : 'prevu', ecart: faits < n ? `${pluriel(n - faits, 'tour')} manquant` : 'Comme prévu' }
+  }
+  // EMOM « Toutes les » (20 décembre 2026) : « Tous les tours finis » ou « Pas fini au tour 4 »
+  if (bloc.format === 'emom' && toursEmom(bloc) !== null) {
+    const v = String(r?.resultat ?? '').trim()
+    if (!r?.fait && !v) return { ...base, fait: '', statut: 'pas-fait', ecart: 'Pas fait' }
+    if (!v || v === 'tous') return { ...base, fait: v ? texteTop(v) : 'validé', statut: 'prevu', ecart: 'Comme prévu' }
+    return { ...base, fait: texteTop(v), statut: 'moins', ecart: `Pas fini au tour ${v} sur ${toursEmom(bloc)}` }
   }
   const res = String(r?.resultat ?? '').trim()
   if (!r?.fait && !res) return { ...base, fait: '', statut: 'pas-fait', ecart: 'Pas fait' }

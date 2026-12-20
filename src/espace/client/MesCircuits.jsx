@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { circuitsDuClient } from '../donnees/circuits.js'
 import { mmss } from '../donnees/tours.js'
+import { texteTop } from '../donnees/seances.js'
 import { Coupe } from './MaProgression.jsx'
 
 // Onglet « Circuits » de Ma progression (Marie, 11 décembre 2026) : un circuit n'est comparé qu'avec lui-même
@@ -13,6 +14,7 @@ function resultat(x) {
   const morceaux = []
   if (x.tours !== null) morceaux.push(`${fr(x.tours)} tour${x.tours > 1 ? 's' : ''}`)
   if (x.temps !== null) morceaux.push(mmss(x.temps))
+  if (x.top) morceaux.push(texteTop(x.top))
   if (x.charges.length) morceaux.push(x.charges.map((c) => `${c.nom} ${fr(c.kg)} kg`).join(' · '))
   return morceaux.join(' · ') || 'Fait'
 }

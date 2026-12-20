@@ -44,3 +44,27 @@ describe('EMOM « Toutes les »', () => {
     expect(texteTop('')).toBe('')
   })
 })
+
+import { comparerSeance } from '../../src/espace/donnees/ecarts.js'
+import { circuitsDuClient } from '../../src/espace/donnees/circuits.js'
+
+describe('EMOM « Toutes les » : coach et progression', () => {
+  const b = { ...bloc('10:00', '02:00'), lettre: 'A', nom: 'Bloc 1' }
+  const seance = { id: 's1', titre: 'C2', blocs: [b] }
+  it('écarts : tous finis = comme prévu ; tour 4 = en dessous', () => {
+    const l1 = comparerSeance(seance, { statut: 'terminée', blocs: { B1: { resultat: 'tous', fait: true } } }).lignes[0]
+    expect(l1.fait).toBe('Tous les tours finis'); expect(l1.statut).toBe('prevu')
+    const l2 = comparerSeance(seance, { statut: 'terminée', blocs: { B1: { resultat: '4', fait: true } } }).lignes[0]
+    expect(l2.fait).toBe('Pas fini au tour 4'); expect(l2.statut).toBe('moins')
+  })
+  it('Mes circuits : le résultat et le progrès', () => {
+    const prog = { id: 'P', semaines: [{ seances: [seance] }] }
+    const sf = (id, date, res) => ({ id, statut: 'terminée', programme: 'P', seance: 's1', date, blocs: { B1: { resultat: res, fait: true } }, series: {} })
+    const c = circuitsDuClient([sf('f1', '2026-12-01', '3'), sf('f2', '2026-12-08', '4')], [prog])
+    expect(c[0].passages.map((p) => p.top)).toEqual(['3', '4'])
+    expect(c[0].progres).toEqual([{ texte: '1 tour de plus avant de lâcher', mieux: true }])
+    const d = circuitsDuClient([sf('f1', '2026-12-01', '4'), sf('f2', '2026-12-08', 'tous')], [prog])
+    expect(d[0].progres).toEqual([{ texte: 'Tous finis cette fois', mieux: true }])
+    expect(d[0].passages[1].record).toBe(true)
+  })
+})
