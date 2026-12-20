@@ -13,7 +13,7 @@ export default function GestionListes({ titre, listes, reglages, fermer, exercic
     <dialog ref={ref} className={`espace-dialogue gestion-listes${listes.length > 1 ? ` gestion-listes--colonnes gestion-listes--${listes.length}` : ''}`} aria-labelledby="gl-titre" onClose={fermer}
       onClick={(e) => { if (e.target === ref.current) ref.current.close() }}>
       <div className="gestion__tete">
-        <h2 id="gl-titre" className="titre titre--tuile">{titre}</h2>
+        <h2 id="gl-titre" className="titre titre--tuile titre--outil-carte">{titre}</h2>
         <button type="button" className="panneau-seance__fermer" aria-label="Fermer" onClick={() => ref.current.close()}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>

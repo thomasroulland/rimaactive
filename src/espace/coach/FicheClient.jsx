@@ -445,7 +445,7 @@ export function DialogueSuppression({ client, uid, fermer, fini }) {
       onCancel={(e) => { if (envoi) e.preventDefault() }}
       onClick={(e) => { if (e.target === ref.current && !envoi) ref.current.close() }}>
       <form className="espace-formulaire" onSubmit={supprimer} noValidate>
-        <h2 id="supp-titre" className="titre titre--tuile">Supprimer {client.prenom} {client.nom} ?</h2>
+        <h2 id="supp-titre" className="titre titre--tuile titre--outil-carte">Supprimer {client.prenom} {client.nom} ?</h2>
         <p id="supp-texte" className="espace-texte">
           Son compte, ses programmes, ses séances et ses photos seront effacés définitivement. Cette action ne peut pas être annulée.
         </p>

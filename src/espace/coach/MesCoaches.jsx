@@ -43,7 +43,7 @@ export default function MesCoaches() {
     <section className="section">
       <div className="conteneur espace-coach mes-coaches mc">
         <header className="espace-coach__entete mes-coaches__tete">
-          <h1 className="titre titre--section">Mes coachés</h1>
+          <h1 className="titre titre--section titre--outil">Mes coachés</h1>
           <button type="button" className="bouton bouton--principal bouton--compact espace-coach__action" onClick={() => { setMessage(''); setDialogue(true) }}>
             <Picto nom="users" taille={18} /> Inviter<span className="mes-coaches__suite"> un coaché</span>
           </button>
@@ -182,7 +182,7 @@ function DialogueInvitation({ fermer, invite }) {
     <dialog ref={ref} className="espace-dialogue" aria-labelledby="espace-inviter-titre" onClose={fermer}
       onClick={(e) => { if (e.target === ref.current) ref.current.close() }}>
       <form className="espace-formulaire" onSubmit={envoyer} noValidate>
-        <h2 id="espace-inviter-titre" className="titre titre--tuile">Inviter un client</h2>
+        <h2 id="espace-inviter-titre" className="titre titre--tuile titre--outil-carte">Inviter un client</h2>
         <p className="espace-texte">Votre client reçoit un e-mail pour choisir son mot de passe. Le lien est valable 7 jours.</p>
         <div className="champ-groupe">
           <label htmlFor="inv-prenom">Prénom</label>

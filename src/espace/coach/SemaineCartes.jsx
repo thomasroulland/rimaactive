@@ -73,7 +73,7 @@ function PreparerBloc({ programme, uid, prenom, fermer }) {
   return (
     <dialog ref={ref} className="espace-dialogue sc-bloc" aria-labelledby="bloc-titre" onClose={fermer}>
       <div className="espace-formulaire">
-        <h2 id="bloc-titre" className="titre titre--tuile">Préparer le bloc suivant{prenom ? ` ${/^[aeiouyhàâéèêëîïôûü]/i.test(prenom) ? 'd’' : 'de '}${prenom}` : ''}</h2>
+        <h2 id="bloc-titre" className="titre titre--tuile titre--outil-carte">Préparer le bloc suivant{prenom ? ` ${/^[aeiouyhàâéèêëîïôûü]/i.test(prenom) ? 'd’' : 'de '}${prenom}` : ''}</h2>
         <p className="espace-aide">Le bloc commence avec une semaine : la dernière de ce bloc, recopiée. Vous l’ajustez, puis vous dupliquez semaine après semaine. {prenom || 'La personne'} ne le voit qu’une fois envoyé.</p>
         <div className="champ-groupe">
           <label htmlFor="bloc-nom">Nom</label>

@@ -44,7 +44,7 @@ export default function GestionProgramme({ prog, prenom, aDesModifs, fermer, fai
       <div className="gestion__tete">
         <div>
           <p className="surtitre">Programme de {prenom}</p>
-          <h2 id="gestion-titre" className="titre titre--tuile">Gérer « {prog.nom || 'Programme sans nom'} »</h2>
+          <h2 id="gestion-titre" className="titre titre--tuile titre--outil-carte">Gérer « {prog.nom || 'Programme sans nom'} »</h2>
         </div>
         <button type="button" className="panneau-seance__fermer" aria-label="Fermer" onClick={() => ref.current.close()}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>

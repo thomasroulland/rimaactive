@@ -130,7 +130,7 @@ export default function FicheExercice() {
         <Link to="/espace/coach/exercices" className="espace-retour"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 256 256" fill="none" stroke="currentColor" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"><path d="M216 128H40M112 56l-72 72 72 72" /></svg> Banque d’exercices</Link>
         <header>
           <p className="surtitre">{id ? 'Fiche exercice' : 'Nouvel exercice'}</p>
-          <h1 className="titre titre--section">{fiche.nom || 'Nouvel exercice'}</h1>
+          <h1 className="titre titre--section titre--outil">{fiche.nom || 'Nouvel exercice'}</h1>
           {fiche.retire && <p className="espace-texte espace-verrou">Exercice archivé : il n’apparaît plus dans la recherche des séances. Les séances qui l’utilisent déjà ne changent pas.</p>}
         </header>
 

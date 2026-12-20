@@ -11,7 +11,7 @@ export default function Confirmation({ titre, texte, libelle, action, fermer }) 
     <dialog ref={ref} className="espace-dialogue" aria-labelledby="confirmation-titre" aria-describedby="confirmation-texte"
       onClose={fermer} onClick={(e) => { if (e.target === ref.current) ref.current.close() }}>
       <div className="espace-formulaire">
-        <h2 id="confirmation-titre" className="titre titre--tuile">{titre}</h2>
+        <h2 id="confirmation-titre" className="titre titre--tuile titre--outil-carte">{titre}</h2>
         <p id="confirmation-texte" className="espace-texte">{texte}</p>
         <div className="espace-actions">
           <button type="button" className="bouton bouton--principal" onClick={() => { action(); ref.current.close() }}>{libelle}</button>

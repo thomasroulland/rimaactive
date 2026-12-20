@@ -1,0 +1,18 @@
+/* Une seule échelle de tailles de texte dans tout l'outil (Marie, 20 décembre 2026).
+   Toutes les tailles de l'espace coach et de l'espace coaché viennent d'ici : pour tout grossir ou réduire, c'est ici. */
+:root {
+  --t-page: 32px;      /* titre de page */
+  --t-carte: 22px;     /* titre de carte ou de rubrique */
+  --t-texte: 16px;     /* texte, saisies (jamais moins : zoom de l'iPhone), menus, noms d'exercice */
+  --t-bouton: 15px;    /* boutons */
+  --t-petit: 14px;     /* petites infos */
+  --t-etiquette: 12px; /* étiquettes, surtitres, codes A1 */
+  --t-chiffre: 32px;   /* grands chiffres */
+  --t-chrono: 56px;    /* chrono */
+}
+@media (max-width: 720px) {
+  :root { --t-page: 24px; --t-carte: 18px; }
+}
+/* titres du site repris dans l'outil */
+.titre.titre--outil { font-size: var(--t-page); line-height: 1.05; }
+.titre.titre--outil-carte { font-size: var(--t-carte); line-height: 1.15; }

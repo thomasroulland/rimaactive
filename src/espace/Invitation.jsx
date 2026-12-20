@@ -78,7 +78,7 @@ export default function Invitation() {
 
             {(etat === 'invalide' || etat === 'expire') && (
               <>
-                <h1 className="titre titre--tuile connexion__titre">{etat === 'expire' ? 'Ce lien a expiré.' : 'Ce lien ne fonctionne plus.'}</h1>
+                <h1 className="titre titre--tuile titre--outil connexion__titre">{etat === 'expire' ? 'Ce lien a expiré.' : 'Ce lien ne fonctionne plus.'}</h1>
                 <p className="espace-texte connexion__intro">
                   {etat === 'expire'
                     ? 'Il était valable 7 jours. Marie peut vous en renvoyer un nouveau en un clic.'
@@ -91,7 +91,7 @@ export default function Invitation() {
 
             {etat === 'pret' && (
               <>
-                <h1 className="titre titre--tuile connexion__titre">Bienvenue{prenom ? ` ${prenom}` : ''}.</h1>
+                <h1 className="titre titre--tuile titre--outil connexion__titre">Bienvenue{prenom ? ` ${prenom}` : ''}.</h1>
                 <p className="espace-texte connexion__intro">Choisissez votre mot de passe pour ouvrir votre espace.</p>
                 <form className="espace-formulaire connexion__form" onSubmit={valider} noValidate>
                   <div className="champ-groupe">

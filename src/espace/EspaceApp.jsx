@@ -61,7 +61,7 @@ function Page({ titre, children }) {
     <section className="section">
       <div className="conteneur">
         <div className="espace-carte">
-          <h1 className="titre titre--tuile">{titre}</h1>
+          <h1 className="titre titre--tuile titre--outil">{titre}</h1>
           {children}
         </div>
       </div>

@@ -17,7 +17,7 @@ function Fenetre({ fermer }) {
   return (
     <dialog ref={ref} className="espace-dialogue reglages-coache" aria-labelledby="reglages-titre" onClose={fermer}>
       <div className="reglages-coache__tete">
-        <h2 id="reglages-titre" className="titre titre--tuile">Réglages {/^[aeiouyhàâéèêëîïôûü]/i.test(client.prenom ?? '') ? 'd’' : 'de '}{client.prenom}</h2>
+        <h2 id="reglages-titre" className="titre titre--tuile titre--outil-carte">Réglages {/^[aeiouyhàâéèêëîïôûü]/i.test(client.prenom ?? '') ? 'd’' : 'de '}{client.prenom}</h2>
         <button type="button" className="reglages-coache__fermer" aria-label="Fermer" onClick={() => ref.current?.close()}>✕</button>
       </div>
       <CarteRappels client={client} uid={uid} majClient={majClient} />

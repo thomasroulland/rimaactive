@@ -26,7 +26,7 @@ export default function Accord({ uid, prenom }) {
     <section className="section espace-connexion">
       <div className="conteneur">
         <div className="espace-carte espace-connexion__carte">
-          <h1 className="titre titre--tuile">{prenom ? `Bienvenue, ${prenom}` : 'Bienvenue'}</h1>
+          <h1 className="titre titre--tuile titre--outil">{prenom ? `Bienvenue, ${prenom}` : 'Bienvenue'}</h1>
           <p className="espace-texte">
             Pour suivre votre programme, Marie enregistre vos mesures, vos séances et, si vous le souhaitez, vos photos.
             Ces informations liées à votre santé et à votre pratique ne sont visibles que par vous et par Marie.

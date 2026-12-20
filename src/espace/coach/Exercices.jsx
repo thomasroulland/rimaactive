@@ -75,7 +75,7 @@ export default function Exercices() {
       <div className="conteneur espace-coach banque">
         <header className="espace-coach__entete">
           <div>
-            <h1 className="titre titre--section">Banque d’exercices</h1>
+            <h1 className="titre titre--section titre--outil">Banque d’exercices</h1>
           </div>
           <Link to="/espace/coach/exercices/nouveau" className="bouton bouton--principal banque__nouveau">
             <Picto nom="barbell" taille={20} /> Nouvel exercice
