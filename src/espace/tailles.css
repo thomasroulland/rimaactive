@@ -14,5 +14,5 @@
   :root { --t-page: 24px; --t-carte: 18px; }
 }
 /* titres du site repris dans l'outil */
-.titre.titre--outil { font-size: var(--t-page); line-height: 1.05; }
-.titre.titre--outil-carte { font-size: var(--t-carte); line-height: 1.15; }
+.titre.titre--outil.titre--outil.titre--outil { font-size: var(--t-page) !important; line-height: 1.05 !important; } /* le site impose 36 px au téléphone (!important, sélecteur plus fort) */
+.titre.titre--outil-carte.titre--outil-carte.titre--outil-carte { font-size: var(--t-carte) !important; line-height: 1.15 !important; }
