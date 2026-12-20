@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ajoutJours } from '../donnees/calculs.js'
 import { seancesDeLaSemaine } from '../donnees/progression.js'
-import { statutSeance } from '../donnees/seances.js'
+import { avecApercu, statutSeance } from '../donnees/seances.js'
 import { Chevron, Statut } from './Statut.jsx'
 import ApercuSeance from './ApercuSeance.jsx'
 
@@ -23,7 +23,7 @@ export default function CetteSemaine({ programme, semaine, faites, seances, comm
   const total = (programme.semaines ?? []).length || 1
   const [vue, setVue] = useState(semaine)
   const [sens, setSens] = useState(0)
-  const [apercu, setApercu] = useState(null) // programme pas commencé : aperçu de la séance au lieu de l'ouvrir
+  const [apercu, setApercu] = useState(null) // aperçu de la séance avant de l'ouvrir (séance à faire, ou programme pas commencé)
   useEffect(() => { setVue(semaine) }, [semaine])
   const aller = (n) => { if (n < 1 || n > total || n === vue) return; setSens(n > vue ? 1 : -1); setVue(n) }
   const lignes = seancesDeLaSemaine(programme, vue, faites)
@@ -65,10 +65,11 @@ export default function CetteSemaine({ programme, semaine, faites, seances, comm
               {lignes.map((x) => {
                 const statut = statutSeance(seances, programme.id, x.seance.id)
                 const classe = statut === 'Faite' ? 'cochee' : statut === 'En cours' ? 'encours' : ''
+                const apercuIci = avecApercu({ commence, statut })
                 return (
                   <li key={x.seance.id}>
                     <Link className="ec-ligne" to={`/espace/seance/${programme.id}/${x.seance.id}`}
-                      onClick={commence ? undefined : (e) => { e.preventDefault(); setApercu(x) }} aria-haspopup={commence ? undefined : 'dialog'}>
+                      onClick={apercuIci ? (e) => { e.preventDefault(); setApercu(x) } : undefined} aria-haspopup={apercuIci ? 'dialog' : undefined}>
                       <span className={`ec-case-regul ${classe}`.trim()} aria-hidden="true" />
                       <span className="ec-ligne__corps">
                         <span className="ec-ligne__titre">Séance {x.numero}</span>
@@ -85,7 +86,8 @@ export default function CetteSemaine({ programme, semaine, faites, seances, comm
             </ul>
           )}
       </div>
-      {apercu && <ApercuSeance seance={apercu.seance} numero={apercu.numero} debut={programme.debut} fermer={() => setApercu(null)} />}
+      {apercu && <ApercuSeance seance={apercu.seance} numero={apercu.numero} debut={programme.debut} fermer={() => setApercu(null)}
+        commencer={commence ? { to: `/espace/seance/${programme.id}/${apercu.seance.id}` } : undefined} />}
     </section>
   )
 }

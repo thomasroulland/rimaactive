@@ -2721,3 +2721,8 @@ button.ec-sg__n { cursor: pointer; }
 /* Fin de séance : ressenti obligatoire, carte entourée si oubliée (Marie, 18 décembre 2026) */
 .ec-fin__groupe.est-a-remplir { box-shadow: 0 0 0 2px var(--ec-vermillon, #ff4a1c); }
 .ec-fin__groupe .ec-st-alerte { margin: 10px 0 0; }
+/* aperçu à chaque fois (Marie, 20 décembre 2026) : « Commencer la séance » en jaune, « Fermer » en dessous */
+.ec-apercu__actions { position: sticky; bottom: 0; display: grid; gap: 8px; margin: 18px -4px 0; padding: 14px 4px calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 18px); }
+.ec-apercu .ec-tuto__corps:has(.ec-apercu__actions) { padding-bottom: 0; }
+.ec-apercu__actions .ec-tuto__ok { margin-top: 0; text-decoration: none; }
+.ec-apercu__fermer { width: 100%; justify-content: center; }

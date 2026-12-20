@@ -541,3 +541,17 @@ export function etapesFractionne(bloc) {
   }
   return etapes
 }
+
+// Aperçu de la séance (Marie, 20 décembre 2026) : il s'ouvre quand on touche une séance à faire, et toujours avant le
+// début du programme ; une séance en cours ou faite s'ouvre directement
+export const avecApercu = ({ commence, statut }) => !commence || statut === 'À faire'
+
+// « 4 × 10 », « 3 × 8 à 10 », « 3 × 45 s » (« 00:45 », « 45 », « 45'' »), « 3 × 400 m » ; hors séries (EMOM…) les répétitions seules
+export function doseApercu(el, bloc) {
+  const t = String(el?.reps ?? '').trim()
+  let r = texteReps(t)
+  if (t && el?.mesure === 'distance') r = /^\d+([.,]\d+)?$/.test(t) ? `${t} m` : t
+  else if (t && el?.mesure === 'duree' && secondesSaisie(t, 's') !== null) r = texteSaisie(t, 's')
+  if (!estEnSeries(bloc?.format)) return parCote(el, r)
+  return parCote(el, [el?.series, r].filter(Boolean).join(' × '))
+}

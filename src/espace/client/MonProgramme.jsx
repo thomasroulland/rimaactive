@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ajoutJours, aujourdhuiIso } from '../donnees/calculs.js'
 import { avancement, blocsDuClient, dateSeance, seancesDeLaSemaine } from '../donnees/progression.js'
-import { dateLongue, statutSeance } from '../donnees/seances.js'
+import { avecApercu, dateLongue, statutSeance } from '../donnees/seances.js'
 import ApercuSeance from './ApercuSeance.jsx'
 import { Chevron, Statut } from './Statut.jsx'
 import { CarteEchauffement } from './Echauffement.jsx'
@@ -135,8 +135,8 @@ function Semaines({ bloc, nb, faites, seances }) {
                     return (
                       <li key={x.seance.id}>
                         <Link className="ec-ligne" to={`/espace/seance/${bloc.programme.id}/${x.seance.id}`} state={{ depuis: 'programme' }}
-                          onClick={avant && statut === 'À faire' ? (e) => { e.preventDefault(); setApercu(x) } : undefined}
-                          aria-haspopup={avant && statut === 'À faire' ? 'dialog' : undefined}>
+                          onClick={avecApercu({ commence: !avant, statut }) ? (e) => { e.preventDefault(); setApercu(x) } : undefined}
+                          aria-haspopup={avecApercu({ commence: !avant, statut }) ? 'dialog' : undefined}>
                           <span className={`ec-case-regul ${classe}`.trim()} aria-hidden="true" />
                           <span className="ec-ligne__corps">
                             <span className="ec-ligne__titre">Séance {x.numero}</span>
@@ -154,7 +154,8 @@ function Semaines({ bloc, nb, faites, seances }) {
           </article>
         )
       })}
-      {apercu && <ApercuSeance seance={apercu.seance} numero={apercu.numero} debut={bloc.programme.debut} fermer={() => setApercu(null)} />}
+      {apercu && <ApercuSeance seance={apercu.seance} numero={apercu.numero} debut={bloc.programme.debut} fermer={() => setApercu(null)}
+        commencer={avant ? undefined : { to: `/espace/seance/${bloc.programme.id}/${apercu.seance.id}`, state: { depuis: 'programme' } }} />}
     </section>
   )
 }

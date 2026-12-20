@@ -471,3 +471,23 @@ describe('durées écrites 00:00 (Marie, 19 décembre 2026)', () => {
     expect(resumeFormat({ format: 'tabata', travail: '00:20', repos: '00:10', tours: '8' })).toBe('TABATA 8 × 20 s / 10 s')
   })
 })
+
+describe('aperçu de la séance (Marie, 20 décembre 2026)', () => {
+  it('s’ouvre pour une séance à faire, ou avant le début du programme', async () => {
+    const { avecApercu } = await import('../../src/espace/donnees/seances.js')
+    expect(avecApercu({ commence: true, statut: 'À faire' })).toBe(true)
+    expect(avecApercu({ commence: true, statut: 'En cours' })).toBe(false)
+    expect(avecApercu({ commence: true, statut: 'Faite' })).toBe(false)
+    expect(avecApercu({ commence: false, statut: 'À faire' })).toBe(true)
+  })
+  it('écrit la dose sans « 00:45 s »', async () => {
+    const { doseApercu } = await import('../../src/espace/donnees/seances.js')
+    const s = { format: 'series' }
+    expect(doseApercu({ series: '3', reps: '00:45', mesure: 'duree' }, s)).toBe('3 × 45 s')
+    expect(doseApercu({ series: '3', reps: "30''", mesure: 'duree' }, s)).toBe('3 × 30 s')
+    expect(doseApercu({ series: '3', reps: '45', mesure: 'duree' }, s)).toBe('3 × 45 s')
+    expect(doseApercu({ series: '3', reps: '400', mesure: 'distance' }, s)).toBe('3 × 400 m')
+    expect(doseApercu({ reps: '10' }, { format: 'emom' })).toBe('10')
+    expect(doseApercu({ series: '4', reps: '6', parCote: true }, s)).toBe('4 × 6 par côté')
+  })
+})

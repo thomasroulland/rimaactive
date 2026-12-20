@@ -1,11 +1,14 @@
 import { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { jourCourt } from '../donnees/calculs.js'
 import { nomBloc } from '../donnees/programme.js'
-import { estEnSeries, parCote, resumeFormat, texteReps } from '../donnees/seances.js'
+import { doseApercu, estEnSeries, resumeFormat } from '../donnees/seances.js'
 
 // Aperçu d'une séance avant le début du programme (Marie, 22 novembre 2026) : une bulle par-dessus la page,
 // l'ordre des blocs et des exercices avec séries et répétitions. La séance elle-même ne s'ouvre pas.
-export default function ApercuSeance({ seance, numero, debut, fermer }) {
+// À chaque fois (Marie, 20 décembre 2026) : une fois le programme commencé, `commencer` ({ to, state }) ajoute
+// « Commencer la séance », qui ouvre la séance.
+export default function ApercuSeance({ seance, numero, debut, fermer, commencer }) {
   const ref = useRef(null)
   useEffect(() => {
     const d = ref.current
@@ -35,7 +38,7 @@ export default function ApercuSeance({ seance, numero, debut, fermer }) {
                           <li key={el.id}>
                             <span className="ec-apercu__code">{b.lettre}{i + 1}</span>
                             <span className="ec-apercu__nom">{el.nom || 'Exercice'}</span>
-                            <span className="ec-apercu__dose">{dose(el, b)}</span>
+                            <span className="ec-apercu__dose">{doseApercu(el, b)}</span>
                           </li>
                         ))}
                       </ul>
@@ -44,17 +47,20 @@ export default function ApercuSeance({ seance, numero, debut, fermer }) {
                 })}
               </ol>
             )}
-        <p className="ec-apercu__quand">Vous pourrez la commencer {jourCourt(debut)}</p>
-        <button type="button" className="ec-bouton ec-tuto__ok" onClick={fermer}>Fermer</button>
+        {commencer
+          ? (
+            <div className="ec-apercu__actions">
+              <Link className="ec-bouton ec-tuto__ok" to={commencer.to} state={commencer.state}>Commencer la séance</Link>
+              <button type="button" className="ec-bouton ec-bouton--clair ec-apercu__fermer" onClick={fermer}>Fermer</button>
+            </div>
+            )
+          : (
+            <>
+              <p className="ec-apercu__quand">Vous pourrez la commencer {jourCourt(debut)}</p>
+              <button type="button" className="ec-bouton ec-tuto__ok" onClick={fermer}>Fermer</button>
+            </>
+            )}
       </div>
     </dialog>
   )
-}
-
-// « 4 × 10 », « 3 × 8 à 10 », « 3 × 45 s », ou seulement les répétitions hors séries (EMOM…)
-function dose(el, bloc) {
-  const reps = texteReps(el.reps)
-  const r = reps && (el.mesure === 'duree' ? `${reps} s` : el.mesure === 'distance' ? `${reps} m` : reps)
-  if (!estEnSeries(bloc.format)) return parCote(el, r || '')
-  return parCote(el, [el.series, r].filter(Boolean).join(' × '))
 }
