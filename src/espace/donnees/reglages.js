@@ -31,7 +31,7 @@ const ANCIENS_TYPES = { contraste: 'Contraste', course: 'Endurance fondamentale'
 // Formats de bloc proposés selon le type de séance (Marie, 23 novembre 2026). Un ancien type garde tous les formats.
 export const FORMATS_PAR_TYPE = {
   force: ['series', 'superset', 'emom'],
-  circuit: ['amrap', 'emom', 'tabata', 'fractionne'], // plus de « Tours chronométrés » dans la liste (Marie, 15 décembre 2026) ; les blocs déjà faits ainsi marchent toujours
+  circuit: ['amrap', 'emom', 'tabata', 'fractionne', 'tours'], // « Tours chronométrés » retiré le 15 décembre, remis le 20 décembre 2026 (Marie : 3 × (500 m course + 6' SkiErg), 3' de repos)
   liss: ['continu'],
   tempo: ['continu'],
   echauffement: ['series', 'superset'],
