@@ -254,6 +254,10 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
                       {(b.format === 'emom' || b.format === 'amrap') && (
                         <Champ id={`bloc-${b.id}-duree`} label="Durée" indice="00:00" valeur={b.duree} changer={(v) => majBloc(bi, 'duree', v)} />
                       )}
+                      {/* EMOM « Toutes les » (Marie, 20 décembre 2026) : toutes les 2 min, tous les exercices du bloc ; vide = 1 exercice par minute */}
+                      {b.format === 'emom' && (
+                        <Champ id={`bloc-${b.id}-toutesles`} label="Toutes les" indice="00:00" valeur={b.toutesLes} changer={(v) => majBloc(bi, 'toutesLes', v)} />
+                      )}
                       {enIntervalles(b.format) && (
                         <>
                           <Champ id={`bloc-${b.id}-travail`} label={b.format === 'fractionne' ? 'Effort' : 'Travail'} indice="00:00" valeur={b.travail} changer={(v) => majBloc(bi, 'travail', v)} />

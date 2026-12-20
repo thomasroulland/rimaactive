@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import PhotoStockee from '../coach/PhotoStockee.jsx'
 import { nomBloc } from '../donnees/programme.js'
-import { avecChargeSeule, chargeANoterSerie, champsResultat, etapesChrono, enDuree, nomMesure, estEnSeries, estFourchette, fr, lignesExercice, resumeFormat, allureVitesse, secondesRepos, secondesSaisie, texteDuree, texteRepos, texteReps } from '../donnees/seances.js'
+import { avecChargeSeule, chargeANoterSerie, champsResultat, etapesChrono, enDuree, nomMesure, estEnSeries, estFourchette, fr, lignesExercice, resumeFormat, allureVitesse, secondesRepos, secondesSaisie, texteDuree, texteRepos, texteReps, toursEmom } from '../donnees/seances.js'
 import { chargeParMainEl, libelleMateriel } from '../donnees/banque.js'
 import { installee } from '../../components/installation.js'
 import { cleNombre, cleTour, etapeAReprendre, etapesTours, lireTemps, mmss as hms, nbTours, questionTours } from '../donnees/tours.js'
@@ -45,7 +45,8 @@ export default function BlocTelephone({ bloc, etape, blocs, prog, lignes, notes,
   const apresBloc = () => (reposApres && !dernier ? setReposBloc(true) : suivant())
   const blocFait = (valeurs = {}) => {
     // AMRAP : les tours complets sont obligatoires, comme les répétitions en Renforcement (Marie, 25 novembre 2026)
-    if (bloc.format === 'amrap' && vide(resultats[bloc.id]?.resultat)) { setAlerteTours(true); document.getElementById(`res-${bloc.id}-resultat`)?.focus(); return }
+    // EMOM « Toutes les » : la réponse « tour pas fini / tous finis » est obligatoire aussi (Marie, 20 décembre 2026)
+    if ((bloc.format === 'amrap' || champsResultat(bloc)[0]?.choix) && vide(resultats[bloc.id]?.resultat)) { setAlerteTours(true); document.getElementById(`res-${bloc.id}-resultat`)?.focus(); return }
     setAlerteTours(false)
     actions.blocValeurs(bloc.id, { ...valeurs, fait: true, ...allureCalculee(bloc, resultats[bloc.id]) }); setFeuille({ type: 'bloc' })
   }
@@ -622,6 +623,7 @@ function bip() {
 function MinuteurFractionne({ bloc, surEtape, fini }) {
   const etapes = etapesChrono(bloc)
   const emom = bloc.format === 'emom'
+  const toutes = emom && toursEmom(bloc) !== null // EMOM « Toutes les » : chaque tour = tous les exercices
   const els = bloc.elements ?? []
   const tours = etapes.length ? etapes[etapes.length - 1].tour : 0
   const [indice, setIndice] = useState(-1) // -1 : pas encore lancé
@@ -655,11 +657,11 @@ function MinuteurFractionne({ bloc, surEtape, fini }) {
     ? `M${C} ${C - R} A${R} ${R} 0 1 1 ${C - 0.01} ${C - R}`
     : `M${C} ${C - R} A${R} ${R} 0 ${frac > 0.5 ? 1 : 0} 1 ${px.toFixed(1)} ${py.toFixed(1)}`
   const nom = (i) => els[i]?.nom ?? ''
-  const libelle = emom ? (etape ? 'Minute en cours' : 'Par minute') : !etape ? 'Effort' : effort ? 'Effort' : etape.type === 'tour' ? 'Repos entre les tours' : 'Repos'
-  const titre = !etape ? `Prêt ? ${nom(0)} pour commencer` : effort ? nom(etape.exo) : `Ensuite : ${nom(etape.exo)}`
+  const libelle = toutes ? 'Avant le top' : emom ? (etape ? 'Minute en cours' : 'Par minute') : !etape ? 'Effort' : effort ? 'Effort' : etape.type === 'tour' ? 'Repos entre les tours' : 'Repos'
+  const titre = toutes ? (etape ? `Tour ${etape.tour} : tous les exercices` : 'Prêt ?') : !etape ? `Prêt ? ${nom(0)} pour commencer` : effort ? nom(etape.exo) : `Ensuite : ${nom(etape.exo)}`
   return (
     <div className={`ec-st-repos ec-st-minuteur ec-st-fract${effort ? ' est-effort' : etape ? ' est-repos' : ''}`}>
-      <p className="ec-st-fract__tour">{emom
+      <p className="ec-st-fract__tour">{emom && !toutes
         ? (etape ? `Minute ${etape.tour} sur ${tours}` : `${tours} minute${tours > 1 ? 's' : ''} · ${els.length} exercice${els.length > 1 ? 's' : ''}`)
         : (etape ? `Tour ${etape.tour} sur ${tours}` : `${tours} tour${tours > 1 ? 's' : ''} · ${els.length} exercice${els.length > 1 ? 's' : ''}`)}</p>
       {/* pas de phrase sous « Tour 1 sur 3 » (Marie, 27 novembre 2026) : l'exercice en cours est surligné dans la liste */}
@@ -840,7 +842,8 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
   const enChrono = ['fractionne', 'emom', 'tabata', 'hiit'].includes(bloc.format) && etapesChrono(bloc).length > 0
   // Fractionné : en gris sous le titre, le repos entre les tours, comme « Un maximum de tours : » de l'AMRAP (Marie, 27 novembre 2026)
   const titre = fract ? resumeFormat({ ...bloc, reposTour: '' }) : resumeFormat(bloc)
-  const phrase = fract ? (texteRepos(bloc.reposTour) && `${texteRepos(bloc.reposTour)} de repos entre chaque tour`) : PHRASES[bloc.format]
+  const phrase = fract ? (texteRepos(bloc.reposTour) && `${texteRepos(bloc.reposTour)} de repos entre chaque tour`)
+    : bloc.format === 'emom' && toursEmom(bloc) !== null ? `${toursEmom(bloc)} tours : tous les exercices, puis repos jusqu’au top` : PHRASES[bloc.format]
   // AMRAP avec un minuteur : « Tours complets » se note à la fin du chrono, pas pendant (Marie, 27 novembre 2026)
   const avecMinuteur = !lecture && bloc.format === 'amrap' && minutes > 0 && !r.fait
   const voirResultat = enChrono && !lecture && !r.fait ? fractFini || !vide(r.resultat) : !avecMinuteur || amrapFini || alerte || !vide(r.resultat)
@@ -905,7 +908,17 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
       {/* Fractionné : le chrono enchaîne effort et repos, exercice par exercice, tour par tour (Marie, 27 novembre 2026) */}
       {!lecture && enChrono && !r.fait && !fractFini && <MinuteurFractionne bloc={bloc} surEtape={setActif} fini={() => { setActif(null); if (avecCharges || champsResultat(bloc).length) setFractFini(true); else blocFait() }} />}
       <div className="ec-st-resultat">
-        {voirResultat && champsResultat(bloc).map((c) => (
+        {voirResultat && champsResultat(bloc).map((c) => c.choix ? (
+          <div key={c.cle} className="ec-st-top">
+            <p className="ec-st-feuille__lab" id={`res-${bloc.id}-${c.cle}-lab`}>{c.label}</p>
+            <div id={`res-${bloc.id}-${c.cle}`} tabIndex={-1} className={`ec-st-top__choix${alerte ? ' est-a-remplir' : ''}`} role="radiogroup" aria-labelledby={`res-${bloc.id}-${c.cle}-lab`}>
+              {c.choix.map((v) => (
+                <button key={v} type="button" role="radio" aria-checked={String(r[c.cle] ?? '') === v} disabled={lecture}
+                  onClick={() => { effacerAlerte?.(); actions.blocValeurs(bloc.id, { [c.cle]: v }) }}>{v === 'tous' ? 'Tous finis' : `Tour ${v}`}</button>
+              ))}
+            </div>
+          </div>
+        ) : (
           <label key={c.cle}>
             <span>{c.label}</span>
             <input id={`res-${bloc.id}-${c.cle}`} className={`ec-st-champ${alerte && c.cle === 'resultat' ? ' est-a-remplir' : ''}`} type="text" inputMode={c.mode ?? 'numeric'} autoComplete="off" value={r[c.cle] ?? ''} readOnly={lecture}
@@ -914,8 +927,8 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
           </label>
         ))}
       </div>
-      {alerte && <p className="ec-st-alerte" role="alert">Notez le nombre de tours complets.</p>}
-      {fractFini && !r.fait && (avecCharges || champsResultat(bloc).length > 0) && <p className="ec-st-minuteur__fini" role="status"><b>Terminé !</b> {[champsResultat(bloc)[0]?.label.toLowerCase(), avecCharges && 'charges'].filter(Boolean).length ? `Notez vos ${[champsResultat(bloc)[0]?.label.toLowerCase(), avecCharges && 'charges'].filter(Boolean).join(' et vos ')}.` : ''}</p>}
+      {alerte && <p className="ec-st-alerte" role="alert">{champsResultat(bloc)[0]?.choix ? 'Choisissez le tour où vous n’avez pas fini avant le top, ou « Tous finis ».' : 'Notez le nombre de tours complets.'}</p>}
+      {fractFini && !r.fait && (avecCharges || champsResultat(bloc).length > 0) && <p className="ec-st-minuteur__fini" role="status"><b>Terminé !</b> {champsResultat(bloc)[0]?.choix ? (avecCharges ? 'Répondez à la question et notez vos charges.' : 'Répondez à la question ci-dessous.') : [champsResultat(bloc)[0]?.label.toLowerCase(), avecCharges && 'charges'].filter(Boolean).length ? `Notez vos ${[champsResultat(bloc)[0]?.label.toLowerCase(), avecCharges && 'charges'].filter(Boolean).join(' et vos ')}.` : ''}</p>}
       {lecture && (r.rpe || r.note) && <p className="ec-st-relu">{r.rpe && <span>RPE {texteRpe(r.rpe)}</span>}{r.note && <span>{r.note}</span>}</p>}
       {!lecture && r.fait && (
         <div className="ec-st-pastilles">

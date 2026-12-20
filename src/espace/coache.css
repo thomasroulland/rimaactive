@@ -2727,3 +2727,11 @@ button.ec-sg__n { cursor: pointer; }
 .ec-apercu .ec-tuto__corps:has(.ec-apercu__actions) { padding-bottom: 0; }
 .ec-apercu__actions .ec-tuto__ok { margin-top: 0; text-decoration: none; }
 .ec-apercu__fermer { width: 100%; justify-content: center; }
+
+/* EMOM « Toutes les » (20 décembre 2026) : la question de fin, des boutons à toucher */
+.ec-st-top { grid-column: 1 / -1; }
+.ec-st-top__choix { display: flex; flex-wrap: wrap; gap: 8px; border-radius: 12px; }
+.ec-st-top__choix button { min-height: 44px; padding: 0 16px; border: 1px solid #DCD9D2; border-radius: 999px; background: #fff; font: 700 var(--t-bouton)/1 var(--font-sans); color: var(--ec-encre); cursor: pointer; }
+.ec-st-top__choix button[aria-checked="true"] { background: var(--ec-encre); border-color: var(--ec-encre); color: #fff; }
+.ec-st-top__choix.est-a-remplir { outline: 2px solid var(--ec-vermillon, #FF4A1C); outline-offset: 4px; }
+.ec-st-top .ec-st-feuille__lab { margin: 0 0 12px; font: 700 var(--t-texte)/1.35 var(--font-sans); text-transform: none; letter-spacing: 0; color: var(--ec-encre); }

@@ -28,8 +28,15 @@ export default function BlocResultat({ bloc, resultat, lecture, changer }) {
         {champs.map((c) => (
           <div key={c.cle}>
             <label className="ec-etiquette" htmlFor={`${id}-${c.cle}`}>{c.label}</label>
-            <input id={`${id}-${c.cle}`} className="ec-champ ec-champ--serre" type="text" inputMode="numeric" autoComplete="off"
-              value={r[c.cle] ?? ''} placeholder={lecture ? '' : c.aide} readOnly={lecture} onChange={(e) => changer(c.cle, e.target.value)} />
+            {c.choix ? (
+              <select id={`${id}-${c.cle}`} className="ec-champ" value={r[c.cle] ?? ''} disabled={lecture} onChange={(e) => changer(c.cle, e.target.value)}>
+                <option value="">–</option>
+                {c.choix.map((v) => <option key={v} value={v}>{v === 'tous' ? 'Tous finis' : `Tour ${v}`}</option>)}
+              </select>
+            ) : (
+              <input id={`${id}-${c.cle}`} className="ec-champ ec-champ--serre" type="text" inputMode="numeric" autoComplete="off"
+                value={r[c.cle] ?? ''} placeholder={lecture ? '' : c.aide} readOnly={lecture} onChange={(e) => changer(c.cle, e.target.value)} />
+            )}
           </div>
         ))}
         <div>
