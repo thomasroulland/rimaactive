@@ -4,7 +4,11 @@ import { ajoutJours, listeSeances, semaineCourante } from './calculs.js'
 const JOURS_FR = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 const MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
 
-export const CHAMPS_MESURES = ['poids', 'taille', 'hanches', 'poitrine', 'bras', 'cuisse']
+// bras et cuisse droite / gauche (Marie, 21 décembre 2026) ; `bras` et `cuisse` restent pour les anciennes mesures
+export const CHAMPS_MESURES = ['poids', 'taille', 'hanches', 'poitrine', 'brasDroit', 'brasGauche', 'cuisseDroite', 'cuisseGauche']
+const CHAMPS_TOUS = ['poids', 'taille', 'hanches', 'poitrine', 'brasDroit', 'brasGauche', 'cuisseDroite', 'cuisseGauche', 'bras', 'cuisse']
+const NOMS = { brasDroit: 'bras droit', brasGauche: 'bras gauche', cuisseDroite: 'cuisse droite', cuisseGauche: 'cuisse gauche' }
+const MAX_MESURE = 300
 
 export function avancement(programme, faites) {
   const liste = listeSeances(programme)
@@ -81,6 +85,7 @@ export function bonjour(prenom, date) {
 
 export const ERREUR_MESURE_VIDE = 'Remplissez au moins une mesure.'
 export const ERREUR_MESURE_TEXTE = 'Indiquez des nombres, par exemple 72,5.'
+export const ERREUR_MESURE_GRANDE = 'Une mesure dépasse 300 : vérifiez-la (par exemple 59).'
 
 export function nettoyerMesures(saisie) {
   const s = saisie ?? {}
@@ -93,6 +98,7 @@ export function nettoyerMesures(saisie) {
     if (texte === '') { mesure[champ] = null; continue }
     if (!/^\d+([.,]\d+)?$/.test(texte)) return { ok: false, erreur: ERREUR_MESURE_TEXTE }
     mesure[champ] = Number(texte.replace(',', '.'))
+    if (mesure[champ] > MAX_MESURE) return { ok: false, erreur: ERREUR_MESURE_GRANDE }
     nb += 1
   }
   if (nb === 0) return { ok: false, erreur: ERREUR_MESURE_VIDE }
@@ -111,18 +117,18 @@ export function dateComplete(iso) {
   return `${j} ${MOIS_FR[m - 1]} ${a}`
 }
 
-const UNITES = { poids: ' kg', taille: ' cm', hanches: ' cm', poitrine: ' cm', bras: ' cm', cuisse: ' cm' }
+const unite = (champ) => (champ === 'poids' ? ' kg' : ' cm')
 const FR = (n) => String(n).replace('.', ',')
 
 // « Depuis le début : poids −2,5 kg · taille −1 cm » ; il faut au moins deux valeurs d'une même mesure.
 export function evolutionMesures(mesures) {
   const tri = [...(mesures ?? [])].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
   const parties = []
-  for (const champ of CHAMPS_MESURES) {
+  for (const champ of CHAMPS_TOUS) {
     const vals = tri.map((m) => m[champ]).filter((v) => typeof v === 'number')
     if (vals.length < 2) continue
     const d = Math.round((vals[vals.length - 1] - vals[0]) * 10) / 10
-    parties.push(`${champ} ${d > 0 ? '+' : d < 0 ? '\u2212' : ''}${FR(Math.abs(d))}${UNITES[champ]}`)
+    parties.push(`${NOMS[champ] ?? champ} ${d > 0 ? '+' : d < 0 ? '\u2212' : ''}${FR(Math.abs(d))}${unite(champ)}`)
   }
   return parties.length ? `Depuis le début : ${parties.join(' · ')}` : 'Ajoutez une deuxième mesure pour voir votre évolution.'
 }
@@ -169,7 +175,19 @@ export function bilanSeance(type, sf) {
 
 // Onglet « Mesures et photos » du coach : pour chaque mesure, la dernière valeur,
 // l'écart avec la mesure précédente et l'écart avec la première (le départ).
-export const LIGNES_MESURES = [['poids', 'Poids', 'kg'], ['taille', 'Taille', 'cm'], ['hanches', 'Hanches', 'cm'], ['poitrine', 'Poitrine', 'cm'], ['bras', 'Bras', 'cm'], ['cuisse', 'Cuisse', 'cm']]
+export const LIGNES_MESURES = [['poids', 'Poids', 'kg'], ['taille', 'Taille', 'cm'], ['hanches', 'Hanches', 'cm'], ['poitrine', 'Poitrine', 'cm'],
+  ['brasDroit', 'Bras droit', 'cm'], ['brasGauche', 'Bras gauche', 'cm'], ['cuisseDroite', 'Cuisse droite', 'cm'], ['cuisseGauche', 'Cuisse gauche', 'cm'],
+  ['bras', 'Bras (avant le 21 décembre)', 'cm'], ['cuisse', 'Cuisse (avant le 21 décembre)', 'cm']]
+// Colonnes des tableaux de mesures (coaché et coach) : bras et cuisse en « droite / gauche »
+export const COLONNES_MESURES = [['poids', 'Poids', 'kg'], ['taille', 'Taille', 'cm'], ['hanches', 'Hanches', 'cm'], ['poitrine', 'Poitrine', 'cm'], ['bras', 'Bras D / G', 'cm'], ['cuisse', 'Cuisse D / G', 'cm']]
+const COTES = { bras: ['brasDroit', 'brasGauche'], cuisse: ['cuisseDroite', 'cuisseGauche'] }
+// « 59 / 57 », « 59 / – » ; ancienne mesure sans côté : « 35 » ; rien : « – »
+export function celluleMesure(m, champ) {
+  const n = (v) => (typeof v === 'number' ? FR(v) : '–')
+  const c = COTES[champ]
+  if (c && c.some((k) => typeof m?.[k] === 'number')) return `${n(m[c[0]])} / ${n(m[c[1]])}`
+  return n(m?.[champ])
+}
 export function comparerMesures(mesures) {
   const tri = [...(mesures ?? [])].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
   const ecart = (a, b) => (a && b ? Math.round((a.valeur - b.valeur) * 10) / 10 : null)

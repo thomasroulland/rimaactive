@@ -46,7 +46,7 @@ export function dernierRappel(r, aujourdhui) {
   return null
 }
 
-const MENSURATIONS = ['taille', 'hanches', 'poitrine', 'bras', 'cuisse']
+const MENSURATIONS = ['taille', 'hanches', 'poitrine', 'bras', 'cuisse', 'brasDroit', 'brasGauche', 'cuisseDroite', 'cuisseGauche']
 // Dates des dernières pesée, mensurations et photos notées
 export function derniersAjouts(mesures, photos) {
   const max = (l) => l.reduce((m, d) => (d && d > m ? d : m), '')

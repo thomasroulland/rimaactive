@@ -96,11 +96,11 @@ describe('nettoyerMesures', () => {
     expect(r.ok).toBe(true)
     expect(r.mesure.poids).toBe(72.5)
     expect(r.mesure.taille).toBeNull()
-    expect(Object.keys(r.mesure)).toEqual(['poids', 'taille', 'hanches', 'poitrine', 'bras', 'cuisse'])
+    expect(Object.keys(r.mesure)).toEqual(['poids', 'taille', 'hanches', 'poitrine', 'brasDroit', 'brasGauche', 'cuisseDroite', 'cuisseGauche'])
   })
   it('point, nombres et espaces', () => {
-    const r = nettoyerMesures({ poids: ' 72.5 ', taille: 80, cuisse: '55' })
-    expect(r.mesure).toMatchObject({ poids: 72.5, taille: 80, cuisse: 55, bras: null })
+    const r = nettoyerMesures({ poids: ' 72.5 ', taille: 80, cuisseDroite: '55' })
+    expect(r.mesure).toMatchObject({ poids: 72.5, taille: 80, cuisseDroite: 55, brasDroit: null })
   })
   it('date conservée', () => {
     expect(nettoyerMesures({ date: '2026-11-12', poids: '70' }).mesure.date).toBe('2026-11-12')
