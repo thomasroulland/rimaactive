@@ -42,6 +42,13 @@ export default function MesMesures({ uid }) {
     supprimerMesure(uid, m.id).catch((err) => setMessage({ texte: messageErreur(err?.code), erreur: true }))
   }
 
+  const caseMesure = ([champ, libelle]) => (
+    <div key={champ}>
+      <label className="ec-etiquette" htmlFor={`${id}-${champ}`}>{libelle}</label>
+      <input id={`${id}-${champ}`} className="ec-champ" type="text" inputMode="decimal" value={saisie[champ]} onChange={changer(champ)} />
+    </div>
+  )
+
   return (
     <>
       <p className="ec-petit ec-sous-titre">Privés : visibles uniquement par vous et Marie. Prenez vos mesures le matin, au même endroit, avec un mètre ruban.</p>
@@ -53,12 +60,11 @@ export default function MesMesures({ uid }) {
             <label className="ec-etiquette" htmlFor={`${id}-date`}>Date</label>
             <input id={`${id}-date`} className="ec-champ" type="date" value={saisie.date} onChange={changer('date')} />
           </div>
-          {CHAMPS.map(([champ, libelle]) => (
-            <div key={champ}>
-              <label className="ec-etiquette" htmlFor={`${id}-${champ}`}>{libelle}</label>
-              <input id={`${id}-${champ}`} className="ec-champ" type="text" inputMode="decimal" value={saisie[champ]} onChange={changer(champ)} />
-            </div>
-          ))}
+          {CHAMPS.slice(0, 4).map(caseMesure)}
+        </div>
+        {/* droite et gauche toujours sur la même ligne (Marie, 21 décembre 2026) */}
+        <div className="ec-mesures-paires">
+          {CHAMPS.slice(4).map(caseMesure)}
         </div>
         <button type="submit" className="ec-bouton ec-bouton--seul">Enregistrer mes mesures</button>
         {message.texte && <p className={message.erreur ? 'ec-petit ec-erreur-texte' : 'ec-petit'} role={message.erreur ? 'alert' : 'status'}>{message.texte}</p>}
@@ -68,7 +74,7 @@ export default function MesMesures({ uid }) {
       {liste.length > 0 && (
         <>
           <div className="ec-tableau-enveloppe">
-            <table className="ec-tableau">
+            <table className="ec-tableau ec-tableau--mesures">
               <thead>
                 <tr>
                   <th scope="col">Date</th>{COLONNES_MESURES.map(([c, l]) => <th key={c} scope="col">{l}</th>)}

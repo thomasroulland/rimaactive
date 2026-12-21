@@ -367,6 +367,8 @@ a.ec-histo__carte { cursor: pointer; }
 /* mesures */
 .ec-mesures-champs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
 .ec-mesures-champs > div { min-width: 0; }
+.ec-mesures-paires { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 420px; }
+.ec-mesures-paires > div { min-width: 0; }
 .ec-tableau-enveloppe { overflow-x: auto; background: var(--blanc); border-radius: 16px; }
 .ec-tableau { width: 100%; min-width: 520px; border-collapse: collapse; font: 400 var(--t-petit)/22px var(--font-sans); }
 .ec-tableau th { position: relative; padding: 12px 8px; text-align: left; color: var(--ec-gris); font-size: var(--t-petit); font-weight: 600; }
@@ -2735,3 +2737,4 @@ button.ec-sg__n { cursor: pointer; }
 .ec-st-top__choix button[aria-checked="true"] { background: var(--ec-encre); border-color: var(--ec-encre); color: #fff; }
 .ec-st-top__choix.est-a-remplir { outline: 2px solid var(--ec-vermillon, #FF4A1C); outline-offset: 4px; }
 .ec-st-top .ec-st-feuille__lab { margin: 0 0 12px; font: 700 var(--t-texte)/1.35 var(--font-sans); text-transform: none; letter-spacing: 0; color: var(--ec-encre); }
+.ec-tableau--mesures th, .ec-tableau--mesures td { white-space: nowrap; }
