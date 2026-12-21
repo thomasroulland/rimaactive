@@ -6,7 +6,7 @@ import {
 } from '../depots.js'
 import SeanceFaiteCoach from './SeanceFaiteCoach.jsx'
 import { ajoutJours, aujourdhuiIso, listeSeances, noteeLe, lundiDe, regularite, tonnage, tonnages } from '../donnees/calculs.js'
-import { comparerMesures, dateComplete, dateSeance, LIGNES_MESURES } from '../donnees/progression.js'
+import { celluleMesure, COLONNES_MESURES, comparerMesures, dateComplete, dateSeance } from '../donnees/progression.js'
 import { exercicesDe } from '../donnees/seances.js'
 import { effortParSemaine } from '../donnees/alertes.js'
 import { nouveauDepuis, semaineCoache } from '../donnees/semaineCoache.js'
@@ -742,8 +742,8 @@ function MesuresComparees({ mesures }) {
           <details className="mesures-historique">
             <summary>Voir toutes les mesures ({mesures.length})</summary>
             <div className="mesures-coache__defile"><table className="mesures-coache__table">
-              <thead><tr><th scope="col">Date</th>{LIGNES_MESURES.map(([c, l, u]) => <th key={c} scope="col">{l} <small>({u})</small></th>)}</tr></thead>
-              <tbody>{mesures.map((m) => <tr key={m.id}><td>{dateComplete(m.date)}</td>{LIGNES_MESURES.map(([c]) => <td key={c}>{typeof m[c] === 'number' ? frNombre(m[c]) : '–'}</td>)}</tr>)}</tbody>
+              <thead><tr><th scope="col">Date</th>{COLONNES_MESURES.map(([c, l, u]) => <th key={c} scope="col">{l} <small>({u})</small></th>)}</tr></thead>
+              <tbody>{mesures.map((m) => <tr key={m.id}><td>{dateComplete(m.date)}</td>{COLONNES_MESURES.map(([c]) => <td key={c}>{celluleMesure(m, c)}</td>)}</tr>)}</tbody>
             </table></div>
           </details>
         </>

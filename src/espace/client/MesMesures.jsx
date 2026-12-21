@@ -1,17 +1,17 @@
 import { useEffect, useId, useState } from 'react'
 import { aujourdhuiIso } from '../donnees/calculs.js'
-import { dateComplete, evolutionMesures, nettoyerMesures } from '../donnees/progression.js'
-import { fr } from '../donnees/seances.js'
+import { celluleMesure, COLONNES_MESURES, dateComplete, evolutionMesures, nettoyerMesures } from '../donnees/progression.js'
 import { ajouterMesure, ecouterMesMesures, supprimerMesure } from '../depots.js'
 import { messageErreur } from '../erreurs.js'
 import { SqTableau } from './Squelette.jsx'
 
+// bras et cuisse droite / gauche, côte à côte (Marie, 21 décembre 2026)
 const CHAMPS = [
   ['poids', 'Poids (kg)'], ['taille', 'Tour de taille (cm)'], ['hanches', 'Tour de hanches (cm)'],
-  ['poitrine', 'Tour de poitrine (cm)'], ['bras', 'Tour de bras (cm)'], ['cuisse', 'Tour de cuisse (cm)'],
+  ['poitrine', 'Tour de poitrine (cm)'], ['brasDroit', 'Bras droit (cm)'], ['brasGauche', 'Bras gauche (cm)'],
+  ['cuisseDroite', 'Cuisse droite (cm)'], ['cuisseGauche', 'Cuisse gauche (cm)'],
 ]
-const vide = () => ({ date: aujourdhuiIso(), poids: '', taille: '', hanches: '', poitrine: '', bras: '', cuisse: '' })
-const valeur = (v, unite = '') => (typeof v === 'number' ? `${fr(v)}${unite}` : '–')
+const vide = () => ({ date: aujourdhuiIso(), ...Object.fromEntries(CHAMPS.map(([c]) => [c, ''])) })
 
 // Rubrique « Mon poids et mes mensurations » : formulaire, évolution depuis le début, historique avec suppression.
 export default function MesMesures({ uid }) {
@@ -71,8 +71,7 @@ export default function MesMesures({ uid }) {
             <table className="ec-tableau">
               <thead>
                 <tr>
-                  <th scope="col">Date</th><th scope="col">Poids</th><th scope="col">Taille</th><th scope="col">Hanches</th>
-                  <th scope="col">Poitrine</th><th scope="col">Bras</th><th scope="col">Cuisse</th>
+                  <th scope="col">Date</th>{COLONNES_MESURES.map(([c, l]) => <th key={c} scope="col">{l}</th>)}
                   <th scope="col"><span className="ec-invisible">Actions</span></th>
                 </tr>
               </thead>
@@ -80,15 +79,14 @@ export default function MesMesures({ uid }) {
                 {liste.map((m) => (
                   <tr key={m.id}>
                     <td className="ec-tableau__date">{dateComplete(m.date)}</td>
-                    <td>{valeur(m.poids, ' kg')}</td><td>{valeur(m.taille)}</td><td>{valeur(m.hanches)}</td>
-                    <td>{valeur(m.poitrine)}</td><td>{valeur(m.bras)}</td><td>{valeur(m.cuisse)}</td>
+                    {COLONNES_MESURES.map(([c]) => <td key={c}>{celluleMesure(m, c)}{c === 'poids' && typeof m.poids === 'number' ? ' kg' : ''}</td>)}
                     <td><button type="button" className={`ec-lien ec-lien--petit${aSupprimer === m.id ? " ec-lien--danger" : ""}`} onClick={() => supprimer(m)}>{aSupprimer === m.id ? 'Confirmer' : 'Supprimer'}</button></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="ec-petit">Poids en kg, tours en cm.</p>
+          <p className="ec-petit">Poids en kg, tours en cm. D / G : droite / gauche.</p>
         </>
       )}
     </>

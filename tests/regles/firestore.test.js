@@ -250,6 +250,9 @@ describe('nouvelles informations du coaché', () => {
   it('mesures : créer, lire, supprimer ; pas de mise à jour ; pas celles des autres', async () => {
     await assertSucceeds(setDoc(doc(A, 'utilisateurs/A/mesures/m1'), { date: '2026-11-17', poids: 72.5, creeLe: serverTimestamp() }))
     await assertSucceeds(getDoc(doc(A, 'utilisateurs/A/mesures/m1')))
+    // bras et cuisse droite / gauche (21 décembre 2026)
+    await assertSucceeds(setDoc(doc(A, 'utilisateurs/A/mesures/m3'), { date: '2026-12-21', brasDroit: 59, brasGauche: 57, cuisseDroite: null, cuisseGauche: 55, creeLe: serverTimestamp() }))
+    await assertFails(setDoc(doc(A, 'utilisateurs/A/mesures/m4'), { date: '2026-12-21', brasDroit: '59', creeLe: serverTimestamp() }))
     await assertFails(getDoc(doc(B, 'utilisateurs/A/mesures/m1')))
     await assertFails(setDoc(doc(B, 'utilisateurs/A/mesures/m2'), { date: '2026-11-17', creeLe: serverTimestamp() }))
     await assertSucceeds(getDoc(doc(coach, 'utilisateurs/A/mesures/m1')))
