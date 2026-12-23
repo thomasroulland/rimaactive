@@ -1397,7 +1397,8 @@ img.photo-attente { opacity: 1; }
 .gp-echauf__txt h2 { margin: 0; font-size: var(--t-texte); font-weight: 700; }
 .gp-echauf__txt p { margin: 2px 0 0; font-size: var(--t-petit); color: var(--gris-chaud); }
 .gp-echauf__btn { flex: none; }
-@media (max-width: 560px) { .gp-echauf { flex-wrap: wrap; } .gp-echauf__btn { width: 100%; justify-content: center; } }
+.gp-echauf__actions { flex: none; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@media (max-width: 560px) { .gp-echauf { flex-wrap: wrap; } .gp-echauf__actions { width: 100%; } .gp-echauf__actions > * { flex: 1 1 0; } .gp-echauf__btn { width: 100%; justify-content: center; } }
 .gp { display: grid; gap: 14px; align-items: start; overflow-x: auto; padding: 4px 2px 14px; scroll-snap-type: x proximity; }
 .gp-col { min-width: 0; padding: 10px; border-radius: 20px; background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .85); display: grid; gap: 8px; scroll-snap-align: start; transition: background .2s ease, outline-color .2s ease; outline: 2px dashed transparent; outline-offset: -2px; }
 .gp-col.est-depot { background: rgba(242, 194, 48, .2); outline-color: #e0b200; }

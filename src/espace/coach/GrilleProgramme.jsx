@@ -21,10 +21,13 @@ const visibles = (w) => w.seances.map((x, i) => ({ x, i })).filter(({ x }) => !e
 const placeReelle = (w, k) => { const v = visibles(w); return k < v.length ? v[k].i : w.seances.length }
 
 // Encadré « Échauffement » du programme : un seul, à faire avant chaque séance, visible tout le programme par le coaché
-function EncadreEchauffement({ prog, lien, creer, attente }) {
+// Échauffement et modèles (Marie, 23 décembre 2026) : depuis que l'échauffement est sorti de la grille, on le
+// met en modèle et on reprend un modèle d'échauffement ici même, sans glisser.
+function EncadreEchauffement({ prog, lien, creer, attente, modeles, choisirModele, versModele }) {
   const e = echauffementDe(prog)
   const w = e ? prog.semaines.findIndex((x) => x.seances.some((y) => y.id === e.id)) : -1
   const nb = e ? nbExos(e) : 0
+  const modelesEchauf = (modeles ?? []).filter((m) => m.seance?.type === 'echauffement')
   return (
     <section className="gp-echauf" aria-labelledby="gp-echauf-titre">
       <span className="gp-echauf__picto" aria-hidden="true"><Flamme taille={22} /></span>
@@ -34,9 +37,24 @@ function EncadreEchauffement({ prog, lien, creer, attente }) {
           ? <>{e.titre || 'Sans titre'} · {nb} exercice{nb > 1 ? 's' : ''}</>
           : 'À faire avant chaque séance. La personne le retrouve dans son onglet Échauffement.'}</p>
       </div>
-      {e
-        ? <Link className="bouton bouton--secondaire gp-echauf__btn" to={lien(w, e.id)}>Modifier</Link>
-        : <button type="button" className="bouton bouton--secondaire gp-echauf__btn" disabled={attente} onClick={creer}>Créer l’échauffement</button>}
+      <div className="gp-echauf__actions">
+        {modeles && (
+          <MenuFlottant classe="prog-modele gp-echauf__menu" classeBouton="prog-modele__bouton" libelle="Modèles d’échauffement" bouton="Modèles ▾" largeur={280} aria="Modèles d’échauffement">
+            {(fermer) => (
+              <>
+                {e && versModele && <button type="button" onClick={() => { fermer(); versModele(w, prog.semaines[w].seances.findIndex((y) => y.id === e.id)) }}>Enregistrer comme modèle</button>}
+                <p className="gp-menu__titre">{e ? 'Remplacer par un modèle' : 'Partir d’un modèle'}</p>
+                {modelesEchauf.length
+                  ? modelesEchauf.map((m) => <button key={m.id} type="button" disabled={attente} onClick={() => { fermer(); choisirModele(m.id) }}>{m.nom || 'Sans nom'}</button>)
+                  : <p className="gp-menu__vide">Aucun modèle d’échauffement pour l’instant.</p>}
+              </>
+            )}
+          </MenuFlottant>
+        )}
+        {e
+          ? <Link className="bouton bouton--secondaire gp-echauf__btn" to={lien(w, e.id)}>Modifier</Link>
+          : <button type="button" className="bouton bouton--secondaire gp-echauf__btn" disabled={attente} onClick={creer}>Créer l’échauffement</button>}
+      </div>
     </section>
   )
 }
@@ -138,7 +156,8 @@ export default function GrilleProgramme({ prog, verrous, types, lien, actions, a
 
   return (
     <>
-    <EncadreEchauffement prog={prog} lien={lien} attente={attente} creer={() => actions.ajouterSeance(0, 'echauffement')} />
+    <EncadreEchauffement prog={prog} lien={lien} attente={attente} creer={() => actions.ajouterSeance(0, 'echauffement')}
+      modeles={modeles} choisirModele={(id) => actions.ajouterModele(0, id, 0)} versModele={actions.versModele} />
     <div className={`gp-zone${modeles ? ' gp-zone--modeles' : ''}${modeleGlisse ? ' est-glisse-modele' : ''}`}>
       {modeles && (
         <PanneauModeles modeles={modeles} types={types} semaines={semaines} courante={courante}
