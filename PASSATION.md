@@ -813,4 +813,5 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 ## Accueil : écrans « Tableau de bord » et « Mon programme » à jour (23 décembre 2026, accord écrit : « Publie »)
 - Images téléphone et ordinateur remplacées par les captures de Marie (bloc 2, semaine 1 sur 4, RPE), barre de l'iPhone retirée,
   mêmes formats qu'avant (540 × 1169 et 1200 × 650). « Ma séance » et « Ma progression » inchangées.
+- 21 décembre 2026 (publié) : Google Images ne montre plus que les deux portraits de Marie (`portrait-contact`, `portrait-marie`). Retirés : photos d'illustration (`/assets/service-…`), captures de l'appli (`.webp`), squat en noir et blanc (`connexion-squat-entier`, `apercu-partage.jpg`) : en-tête `X-Robots-Tag: noindex, noimageindex` (`vercel.json`) et `Googlebot-Image` dans `public/robots.txt`. Les images restent sur le site ; l'aperçu de partage (WhatsApp…) ne change pas. Nouvelle image à cacher : l'ajouter aux deux fichiers.
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.

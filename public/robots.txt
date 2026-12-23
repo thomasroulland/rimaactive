@@ -6,4 +6,16 @@ Allow: /espace$
 Disallow: /espace/
 Disallow: /api/
 
+# Images (21 décembre 2026) : seuls les portraits de Marie peuvent aller dans Google Images ; pas les photos
+# d'illustration (/assets/service-…), ni les captures de l'appli (.webp), ni le squat en noir et blanc
+# (aperçu de partage : WhatsApp, Facebook… le montrent toujours, ils ne suivent pas cette règle)
+User-agent: Googlebot-Image
+Allow: /
+Disallow: /assets/service-
+Disallow: /assets/*.webp$
+Disallow: /assets/connexion-squat-entier-
+Disallow: /apercu-partage.jpg
+Disallow: /espace/
+Disallow: /api/
+
 Sitemap: https://www.rimaactive.fr/sitemap.xml
