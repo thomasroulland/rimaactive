@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { ecouterMesMesures, ecouterMesPhotos } from '../depots.js'
 import { aujourdhuiIso } from '../donnees/calculs.js'
 import { calculerNouveautes, depuis, elementCloche, etatInitial, garderLu, marquerVu } from '../donnees/nouveautes.js'
-import { derniersAjouts, rappelsAFaire, texteRappels } from '../donnees/rappels.js'
+import { dernierRappel, derniersAjouts, rappelsAFaire, texteRappels } from '../donnees/rappels.js'
 import { suivreVersion, versionPrete } from '../../components/miseAJour.js'
 
 // Cloche des notifications du coaché (maquette validée par Marie, 11 décembre 2026), dans la barre noire à gauche du compte.
@@ -54,6 +54,7 @@ export default function Cloche({ uid, profil, programmes, seances }) {
   useEffect(() => (actif ? ecouterMesMesures(uid, setMesures, () => setMesures([])) : undefined), [uid, actif])
   useEffect(() => (actif ? ecouterMesPhotos(uid, setPhotos, () => setPhotos([])) : undefined), [uid, actif])
   const aujourdhui = aujourdhuiIso()
+  // la clé du rappel suit sa date prévue : retiré avec la croix, il ne revient pas les jours suivants (Marie, 23 décembre 2026)
   const aFaire = actif && mesures && photos ? rappelsAFaire(profil.rappels, aujourdhui, derniersAjouts(mesures, photos)) : []
 
   // sans les commentaires de séance : Marie les fait en dehors de l'appli pour l'instant (11 décembre 2026)
@@ -61,7 +62,7 @@ export default function Cloche({ uid, profil, programmes, seances }) {
   const elements = [
     ...(versionPrete() ? [{ cle: 'version', genre: 'version', quoi: 'Nouvelle version de l’application', detail: 'Les dernières nouveautés sont prêtes.', lu: false, quand: Infinity }] : []),
     ...(aFaire.length ? [{
-      cle: `rappel:${aujourdhui}`, genre: 'rappel', quoi: `À faire aujourd’hui : ${texteRappels(aFaire).toLowerCase()}`, detail: 'Pour suivre vos progrès avec Marie',
+      cle: `rappel:${aFaire.map((t) => dernierRappel(profil.rappels[t], aujourdhui)).sort().pop()}`, genre: 'rappel', quoi: `À faire aujourd’hui : ${texteRappels(aFaire).toLowerCase()}`, detail: 'Pour suivre vos progrès avec Marie',
       lien: `/espace/progression?onglet=${aFaire.includes('pesee') || aFaire.includes('mensurations') ? 'mesures' : 'photos'}`, libelle: 'Noter maintenant', lu: !!rappelsLus[aujourdhui], quand: Date.parse(`${aujourdhui}T06:00:00`),
     }] : []),
     ...nouvelles,
