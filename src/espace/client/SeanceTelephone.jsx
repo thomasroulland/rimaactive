@@ -150,7 +150,7 @@ function ListeExos({ els, codes, voirConsignes, actif = null, kg = null }) {
       {els.map((el, k) => {
         const { prescription, reperes, commentaire } = infosExo(el)
         return (
-          <li key={el.id} className={`ec-sl__exo${actif === k ? ' est-actif' : ''}`} aria-current={actif === k ? 'step' : undefined}>
+          <li key={el.id} className={`ec-sl__exo${actif === k || actif === 'tous' ? ' est-actif' : ''}`} aria-current={actif === k || actif === 'tous' ? 'step' : undefined}>
             {!seul && <span className={`ec-sl__code est-rang${k % 3}`}>{codes[k]}</span>}
             <span className="ec-sl__txt">
               <b>{el.nom}</b>
@@ -635,7 +635,8 @@ function MinuteurFractionne({ bloc, surEtape, fini }) {
     if (i >= etapes.length) { alerter(); setFin(null); setIndice(etapes.length); surEtape(null); fini(); return }
     bip(); setIndice(i); setPause(null); setFin(Date.now() + etapes[i].secondes * 1000)
     // pendant le repos, aucun exercice en couleur : seulement pendant l'effort (Marie, 16 décembre 2026)
-    surEtape(etapes[i].type === 'effort' ? etapes[i].exo : null)
+    // EMOM « Toutes les » : tous les exercices du tour sont surlignés (Marie, 23 décembre 2026)
+    surEtape(etapes[i].type === 'effort' ? (toutes ? 'tous' : etapes[i].exo) : null)
   }
   useEffect(() => {
     if (!fin) return undefined
@@ -738,28 +739,22 @@ function ToursChrono({ bloc, resultat, actions, voirConsignes, ouvrir, lecture, 
   }
   const ecoule = pause ?? (debut ? Date.now() - debut : 0)
   const affiche = etape?.mode === 'compte' ? Math.max(0, etape.secondes - ecoule / 1000) : ecoule / 1000
-  const cible = el ? [String(el.reps ?? '').trim() && texteDuree(el.reps, el)].filter(Boolean).join('') : ''
+  const [tete, ...entre] = resumeFormat(bloc).split(' - ')
+  const compte = etape?.mode === 'compte'
+  // le cercle : la part de temps qui reste (compte à rebours) ou la minute qui tourne (chrono qui monte)
+  const frac = compte ? Math.max(0, Math.min(1, affiche / etape.secondes)) : debut || pause !== null ? (affiche % 60) / 60 || 0.0001 : 0
 
   return (
-    <section className="ec-st-carte ec-tours" aria-label={resumeFormat(bloc)}>
-      <div className="ec-st-noir"><span>{resumeFormat(bloc)}</span></div>
-      <ul className="ec-st-exos">
-        {els.map((e, k) => (
-          <li key={e.id} className={el && etape.exo === k ? 'est-actif' : ''}>
-            <button type="button" onClick={() => voirConsignes(e)} aria-label={`${e.nom} : voir les photos et consignes`}>
-              <span className="ec-st-code">{bloc.lettre}{k + 1}</span>
-              <span className="ec-st-exos__nom"><b>{e.nom}</b>{materielDe(e) && <small>{materielDe(e)}</small>}</span>
-              <em>{String(e.reps ?? '').trim() ? texteDuree(e.reps, e) : ''}{e.mesure === 'duree' ? '' : ' · chrono'}</em>
-            </button>
-          </li>
-        ))}
-      </ul>
+    <section className="ec-st-circuit ec-tours" aria-label={resumeFormat(bloc)}>
+      {/* même présentation que l'AMRAP, l'EMOM et le Fractionné (Marie, 23 décembre 2026) */}
+      <p className="ec-st-format"><b>{tete}</b>{entre.length > 0 && <span>{entre.join(' - ')}</span>}</p>
+      <ListeExos els={els} codes={els.map((_, k) => `${bloc.lettre}${k + 1}`)} voirConsignes={voirConsignes} actif={el ? etape.exo : null} />
       {!lecture && etape && (etape.type === 'repos'
         ? <ChronoRepos key={indice} titre={`Repos avant le tour ${etape.tour}`} prevu={etape.secondes} auto finir={() => aller(indice + 1, false)} />
         : (
-          <div className={`ec-tours__direct${debut ? ' est-lance' : ''}`}>
-            <p className="ec-tours__sur">Tour {etape.tour} sur {n}</p>
-            <p className="ec-tours__nom">{el.nom}{cible && ` ${cible}`}</p>
+          <div className={`ec-st-repos ec-st-minuteur ec-st-fract ec-tours__direct${debut ? ' est-effort est-lance' : ''}`}>
+            <p className="ec-st-fract__tour">Tour {etape.tour} sur {n}</p>
+            <p className="sr-only" aria-live="polite">{el.nom}</p>
             {saisie ? (
               <form className="ec-tours__saisie" onSubmit={(ev) => {
                 ev.preventDefault()
@@ -784,7 +779,13 @@ function ToursChrono({ bloc, resultat, actions, voirConsignes, ouvrir, lecture, 
               </form>
             ) : (
               <>
-                <p className="ec-tours__temps" aria-live="off">{hms(affiche)}</p>
+                <div className="ec-st-repos__cadran">
+                  <DessinCadran frac={frac} fin />
+                  <div className="ec-st-repos__temps" aria-live="off">
+                    <b>{hms(affiche)}</b>
+                    <small>{pause !== null ? 'en pause' : compte ? (debut ? 'avant la fin' : `pendant ${mmss(etape.secondes)}`) : 'chronométré'}</small>
+                  </div>
+                </div>
                 <div className="ec-st-repos__boutons">
                   {!debut && pause === null
                     ? (
@@ -843,7 +844,8 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
   // Fractionné : en gris sous le titre, le repos entre les tours, comme « Un maximum de tours : » de l'AMRAP (Marie, 27 novembre 2026)
   const titre = fract ? resumeFormat({ ...bloc, reposTour: '' }) : resumeFormat(bloc)
   const phrase = fract ? (texteRepos(bloc.reposTour) && `${texteRepos(bloc.reposTour)} de repos entre chaque tour`)
-    : bloc.format === 'emom' && toursEmom(bloc) !== null ? `${toursEmom(bloc)} tours : tous les exercices, puis repos jusqu’au top` : PHRASES[bloc.format]
+    // EMOM « Toutes les » : l'ordre des exercices écrit en clair (Marie, 23 décembre 2026)
+    : bloc.format === 'emom' && toursEmom(bloc) !== null ? `À chaque top : ${els.map((_, k) => `${bloc.lettre}${k + 1}`).join(' puis ')}, puis repos jusqu’au top suivant` : PHRASES[bloc.format]
   // AMRAP avec un minuteur : « Tours complets » se note à la fin du chrono, pas pendant (Marie, 27 novembre 2026)
   const avecMinuteur = !lecture && bloc.format === 'amrap' && minutes > 0 && !r.fait
   const voirResultat = enChrono && !lecture && !r.fait ? fractFini || !vide(r.resultat) : !avecMinuteur || amrapFini || alerte || !vide(r.resultat)
@@ -851,6 +853,8 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
   const voirCharges = lecture || r.fait || (bloc.format === 'amrap' || enChrono ? voirResultat : true)
   const commeSeries = bloc.format !== 'continu' && bloc.format !== 'intervalles'
   const codes = els.map((_, k) => `${bloc.lettre}${k + 1}`)
+  // fin du chrono : les cases encore vides à remplir en jaune, pour voir où écrire (Marie, 23 décembre 2026)
+  const aNoter = (v) => (!lecture && !r.fait && voirResultat && vide(v) ? ' est-a-noter' : '')
   return (
     <section className={commeSeries ? 'ec-st-circuit' : 'ec-st-carte ec-st-carte--activite'} aria-label={resumeFormat(bloc)}>
       {commeSeries ? (
@@ -862,7 +866,7 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
           <ListeExos els={els} codes={codes} voirConsignes={voirConsignes} actif={actif}
             kg={voirCharges && avecCharges ? (el) => avecChargeSeule(bloc, el) && (
               <label className="ec-st-kg">
-                <input className="ec-st-champ" type="text" inputMode="decimal" autoComplete="off" aria-label={`${el.nom} : charge en kg${chargeParMainEl(el) ? ' par main' : ''}`}
+                <input className={`ec-st-champ${aNoter(lignes(el)[0]?.charge)}`} type="text" inputMode="decimal" autoComplete="off" aria-label={`${el.nom} : charge en kg${chargeParMainEl(el) ? ' par main' : ''}`}
                   value={lignes(el)[0]?.charge ?? ''} placeholder={lecture ? '' : fr(el.charge ?? '')} readOnly={lecture}
                   onFocus={(ev) => ev.target.select()} onChange={(ev) => actions.chargeSeule(el.id, ev.target.value)} />
                 <span aria-hidden="true">{chargeParMainEl(el) ? 'kg/main' : 'kg'}</span>
@@ -921,7 +925,7 @@ function Chrono({ bloc, resultat, lignes, actions, voirConsignes, ouvrir, lectur
         ) : (
           <label key={c.cle}>
             <span>{c.label}</span>
-            <input id={`res-${bloc.id}-${c.cle}`} className={`ec-st-champ${alerte && c.cle === 'resultat' ? ' est-a-remplir' : ''}`} type="text" inputMode={c.mode ?? 'numeric'} autoComplete="off" value={r[c.cle] ?? ''} readOnly={lecture}
+            <input id={`res-${bloc.id}-${c.cle}`} className={`ec-st-champ${alerte && c.cle === 'resultat' ? ' est-a-remplir' : aNoter(r[c.cle])}`} type="text" inputMode={c.mode ?? 'numeric'} autoComplete="off" value={r[c.cle] ?? ''} readOnly={lecture}
               placeholder={c.cle === 'allure' && allureVitesse(r.distance, r.temps).allure !== '–' ? allureVitesse(r.distance, r.temps).allure.replace(' /km', '') : c.aide}
               onFocus={(ev) => ev.target.select()} onChange={(ev) => { effacerAlerte?.(); actions.blocValeurs(bloc.id, { [c.cle]: ev.target.value }) }} />
           </label>
