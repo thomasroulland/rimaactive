@@ -824,4 +824,8 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - Tours chronométrés (`ToursChrono`) : même présentation que les autres circuits (encart noir « 3 TOURS » + repos, `ListeExos`,
   chrono en cercle sur carte blanche ; le cercle fait un tour par minute quand le chrono monte).
 - EMOM « Toutes les » : encart noir « À chaque top : A1 puis A2, puis repos jusqu'au top suivant » ; aucun exercice surligné (Marie).
+## Cloche : retirer une notification (23 décembre 2026, accord écrit : « Publie »)
+- `Cloche.jsx` : une croix sur chaque notification (sauf « Nouvelle version », qui part avec « Mettre à jour ») ; retirées gardées
+  sur l'appareil (`rimaactive-notifs-retirees-<uid>`, 100 dernières). Le rappel a pour clé sa date prévue : retiré, il ne revient pas
+  les 2 jours suivants de sa fenêtre. Il n'y a plus d'encart de rappel sur l'accueil de l'espace (tout est dans la cloche).
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
