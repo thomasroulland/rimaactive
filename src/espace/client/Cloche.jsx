@@ -36,6 +36,9 @@ export default function Cloche({ uid, profil, programmes, seances }) {
   const [vu, setVu] = useState(() => lire(cle) ?? etatInitial({ programmes, seances }))
   useEffect(() => { if (!lire(cle)) ecrire(cle, vu) }, [cle]) // eslint-disable-line react-hooks/exhaustive-deps
   const [rappelsLus, setRappelsLus] = useState(() => lire(cleRappels) ?? {})
+  // notifications retirées par la personne, avec la croix (Marie, 23 décembre 2026) ; la mise à jour de l'appli ne se retire pas
+  const cleRetirees = `rimaactive-notifs-retirees-${uid}`
+  const [retirees, setRetirees] = useState(() => lire(cleRetirees) ?? {})
   const [, rafraichir] = useState(0)
   useEffect(() => suivreVersion(() => rafraichir((n) => n + 1)), [])
   const [ouvert, setOuvert] = useState(false)
@@ -63,13 +66,19 @@ export default function Cloche({ uid, profil, programmes, seances }) {
     }] : []),
     ...nouvelles,
     ...(vu.historique ?? []).filter((h) => !nouvelles.some((n) => n.cle === h.cle)).map((h) => ({ ...h, lu: true })),
-  ].sort((a, b) => Number(a.lu) - Number(b.lu) || b.quand - a.quand).slice(0, 15)
+  ].filter((e) => e.genre === 'version' || !retirees[e.cle]).sort((a, b) => Number(a.lu) - Number(b.lu) || b.quand - a.quand).slice(0, 15)
   const nonLues = elements.filter((e) => !e.lu).length
 
   const changer = (v) => { ecrire(cle, v); setVu(v) }
   const marquer = (e) => {
     if (e.genre === 'rappel') { const r = { ...rappelsLus, [aujourdhui]: true }; ecrire(cleRappels, r); setRappelsLus(r); return }
     if (e.brut) changer(garderLu(marquerVu(vu, e.brut), e))
+  }
+  const retirer = (e) => {
+    if (!e.lu) marquer(e)
+    // on garde les 100 dernières retirées
+    const r = Object.fromEntries([...Object.entries(retirees), [e.cle, Date.now()]].sort((a, b) => b[1] - a[1]).slice(0, 100))
+    ecrire(cleRetirees, r); setRetirees(r)
   }
   const toutLire = () => {
     let v = vu
@@ -128,11 +137,18 @@ export default function Cloche({ uid, profil, programmes, seances }) {
                         ? <button type="button" className="ec-bouton ec-cloche__maj" onClick={() => versionPrete()?.()}>Mettre à jour</button>
                         : e.lien && <Link className="ec-cloche__lien" to={e.lien} onClick={() => { if (!e.lu) marquer(e); setOuvert(false) }}>{e.libelle}</Link>}
                     </div>
-                    <span className="ec-cloche__quand">
-                      {e.genre !== 'version' && e.genre !== 'rappel' && depuis(e.quand)}
-                      {e.genre === 'rappel' && 'aujourd’hui'}
-                      {!e.lu && <i aria-label="non lue" />}
-                    </span>
+                    <div className="ec-cloche__droite">
+                      <span className="ec-cloche__quand">
+                        {e.genre !== 'version' && e.genre !== 'rappel' && depuis(e.quand)}
+                        {e.genre === 'rappel' && 'aujourd’hui'}
+                        {!e.lu && <i aria-label="non lue" />}
+                      </span>
+                      {e.genre !== 'version' && (
+                        <button type="button" className="ec-cloche__retirer" aria-label={`Retirer la notification : ${e.quoi}`} title="Retirer" onClick={() => retirer(e)}>
+                          <svg viewBox="0 0 256 256" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="20" strokeLinecap="round" aria-hidden="true"><path d="M200 56 56 200M56 56l144 144" /></svg>
+                        </button>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>

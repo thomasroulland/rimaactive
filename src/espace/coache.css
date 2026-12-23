@@ -2585,6 +2585,12 @@ button.ec-sg__n { cursor: pointer; }
 .ec-cloche__maj { margin-top: 6px; }
 .ec-cloche__quand { flex: none; display: flex; align-items: center; gap: 6px; font-size: var(--t-petit); line-height: 18px; color: #57534e; }
 .ec-cloche__quand i { width: 8px; height: 8px; border-radius: 50%; background: #ff4a1c; }
+.ec-cloche__droite { flex: none; display: grid; justify-items: end; gap: 4px; }
+/* la croix : 36 px visibles, 44 px au doigt (marges négatives) */
+.ec-cloche__retirer { width: 36px; height: 36px; margin: -4px -6px -4px 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #57534e; cursor: pointer; position: relative; }
+.ec-cloche__retirer::after { content: ''; position: absolute; inset: -4px; }
+.ec-cloche__retirer:hover { background: #f4f3ef; color: #161514; }
+.ec-cloche__retirer:focus-visible { outline: 2px solid #161514; outline-offset: 2px; }
 .ec-cloche__tout:focus-visible, .ec-cloche__lien:focus-visible { outline: 2px solid #161514; outline-offset: 2px; border-radius: 4px; }
 @media (prefers-reduced-motion: no-preference) {
   .ec-cloche__panneau { animation: ec-cloche-ouvre .22s cubic-bezier(.22, 1, .36, 1) both; transform-origin: top right; }
