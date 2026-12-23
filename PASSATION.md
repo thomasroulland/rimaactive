@@ -819,4 +819,9 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
   proposé nulle part (c'est un Fractionné 20 s / 10 s × 8) ; en HIIT et SIT, remplacé par Fractionné. Les anciens blocs TABATA restent lisibles.
 - Échauffement du programme (`GrilleProgramme.jsx`) : bouton « Modèles ▾ » dans l'encadré : « Enregistrer comme modèle » et
   « Remplacer par un modèle » (modèles de type échauffement). Il avait disparu quand l'échauffement est sorti de la grille.
+## Circuits sur téléphone (23 décembre 2026, accord écrit : « Publie »)
+- Fin du chrono (AMRAP, Fractionné, EMOM) : les cases encore vides (kg, tours complets) en jaune (`est-a-noter`), normales une fois remplies.
+- Tours chronométrés (`ToursChrono`) : même présentation que les autres circuits (encart noir « 3 TOURS » + repos, `ListeExos`,
+  chrono en cercle sur carte blanche ; le cercle fait un tour par minute quand le chrono monte).
+- EMOM « Toutes les » : encart noir « À chaque top : A1 puis A2, puis repos jusqu'au top suivant » ; aucun exercice surligné (Marie).
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
