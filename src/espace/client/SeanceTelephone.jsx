@@ -150,7 +150,7 @@ function ListeExos({ els, codes, voirConsignes, actif = null, kg = null }) {
       {els.map((el, k) => {
         const { prescription, reperes, commentaire } = infosExo(el)
         return (
-          <li key={el.id} className={`ec-sl__exo${actif === k || actif === 'tous' ? ' est-actif' : ''}`} aria-current={actif === k || actif === 'tous' ? 'step' : undefined}>
+          <li key={el.id} className={`ec-sl__exo${actif === k ? ' est-actif' : ''}`} aria-current={actif === k ? 'step' : undefined}>
             {!seul && <span className={`ec-sl__code est-rang${k % 3}`}>{codes[k]}</span>}
             <span className="ec-sl__txt">
               <b>{el.nom}</b>
@@ -635,8 +635,8 @@ function MinuteurFractionne({ bloc, surEtape, fini }) {
     if (i >= etapes.length) { alerter(); setFin(null); setIndice(etapes.length); surEtape(null); fini(); return }
     bip(); setIndice(i); setPause(null); setFin(Date.now() + etapes[i].secondes * 1000)
     // pendant le repos, aucun exercice en couleur : seulement pendant l'effort (Marie, 16 décembre 2026)
-    // EMOM « Toutes les » : tous les exercices du tour sont surlignés (Marie, 23 décembre 2026)
-    surEtape(etapes[i].type === 'effort' ? (toutes ? 'tous' : etapes[i].exo) : null)
+    // EMOM « Toutes les » : aucun exercice surligné, l'encart noir dit de les enchaîner (Marie, 23 décembre 2026)
+    surEtape(etapes[i].type === 'effort' ? etapes[i].exo : null)
   }
   useEffect(() => {
     if (!fin) return undefined
