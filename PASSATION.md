@@ -814,4 +814,9 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - Images téléphone et ordinateur remplacées par les captures de Marie (bloc 2, semaine 1 sur 4, RPE), barre de l'iPhone retirée,
   mêmes formats qu'avant (540 × 1169 et 1200 × 650). « Ma séance » et « Ma progression » inchangées.
 - 21 décembre 2026 (publié) : Google Images ne montre plus que les deux portraits de Marie (`portrait-contact`, `portrait-marie`). Retirés : photos d'illustration (`/assets/service-…`), captures de l'appli (`.webp`), squat en noir et blanc (`connexion-squat-entier`, `apercu-partage.jpg`) : en-tête `X-Robots-Tag: noindex, noimageindex` (`vercel.json`) et `Googlebot-Image` dans `public/robots.txt`. Les images restent sur le site ; l'aperçu de partage (WhatsApp…) ne change pas. Nouvelle image à cacher : l'ajouter aux deux fichiers.
+## Finisher en Renforcement, TABATA retiré, modèles d'échauffement (23 décembre 2026, accord écrit : « Oui publie »)
+- Formats (`reglages.js`) : Renforcement propose aussi AMRAP, Fractionné et Tours chronométrés (finisher) ; TABATA n'est plus
+  proposé nulle part (c'est un Fractionné 20 s / 10 s × 8) ; en HIIT et SIT, remplacé par Fractionné. Les anciens blocs TABATA restent lisibles.
+- Échauffement du programme (`GrilleProgramme.jsx`) : bouton « Modèles ▾ » dans l'encadré : « Enregistrer comme modèle » et
+  « Remplacer par un modèle » (modèles de type échauffement). Il avait disparu quand l'échauffement est sorti de la grille.
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
