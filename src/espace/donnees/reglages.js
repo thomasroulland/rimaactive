@@ -30,17 +30,20 @@ const ANCIENS_TYPES = { contraste: 'Contraste', course: 'Endurance fondamentale'
 
 // Formats de bloc proposés selon le type de séance (Marie, 23 novembre 2026). Un ancien type garde tous les formats.
 export const FORMATS_PAR_TYPE = {
-  force: ['series', 'superset', 'emom'],
-  circuit: ['amrap', 'emom', 'tabata', 'fractionne', 'tours'], // « Tours chronométrés » retiré le 15 décembre, remis le 20 décembre 2026 (Marie : 3 × (500 m course + 6' SkiErg), 3' de repos)
+  // finisher en circuit dans une séance de Renforcement (Marie, 23 décembre 2026)
+  force: ['series', 'superset', 'emom', 'amrap', 'fractionne', 'tours'],
+  circuit: ['amrap', 'emom', 'fractionne', 'tours'], // « Tours chronométrés » retiré le 15 décembre, remis le 20 décembre 2026 (Marie : 3 × (500 m course + 6' SkiErg), 3' de repos)
   liss: ['continu'],
   tempo: ['continu'],
   echauffement: ['series', 'superset'],
-  hiit: ['tabata', 'intervalles', 'emom'],
-  sit: ['tabata', 'intervalles', 'emom'],
+  // TABATA retiré partout (Marie, 23 décembre 2026) : c'est un Fractionné à 20 s / 10 s, elle règle la durée elle-même.
+  // Les blocs TABATA déjà créés restent lisibles et modifiables.
+  hiit: ['fractionne', 'intervalles', 'emom'],
+  sit: ['fractionne', 'intervalles', 'emom'],
   seuil: ['intervalles'],
   liit: ['intervalles'],
 }
-export const TOUS_LES_FORMATS = ['series', 'superset', 'emom', 'amrap', 'tabata', 'fractionne', 'hiit', 'continu', 'intervalles']
+export const TOUS_LES_FORMATS = ['series', 'superset', 'emom', 'amrap', 'fractionne', 'hiit', 'continu', 'intervalles']
 export function formatsDuType(type) {
   if (FORMATS_PAR_TYPE[type]) return FORMATS_PAR_TYPE[type]
   const f = FAMILLES.find((x) => x.id === type) // type pas encore choisi : les formats de toute la famille
