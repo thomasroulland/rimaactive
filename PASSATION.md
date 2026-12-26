@@ -828,4 +828,9 @@ doit mener directement dans l'espace. Le lien Firebase « Réinitialisation du m
 - `Cloche.jsx` : une croix sur chaque notification (sauf « Nouvelle version », qui part avec « Mettre à jour ») ; retirées gardées
   sur l'appareil (`rimaactive-notifs-retirees-<uid>`, 100 dernières). Le rappel a pour clé sa date prévue : retiré, il ne revient pas
   les 2 jours suivants de sa fenêtre. Il n'y a plus d'encart de rappel sur l'accueil de l'espace (tout est dans la cloche).
+## Tours chronométrés : exercices enchaînés (26 décembre 2026, accord écrit : « Publie »)
+- `tours.js` (`groupesTours`, `tempsGroupe`) : les exercices chronométrés (distance, répétitions) qui se suivent forment un groupe,
+  un seul chrono par tour, « Fini » à la fin du tour ; temps gardé sur le premier exercice du groupe (anciens résultats additionnés).
+  Un exercice en durée garde son compte à rebours (WOD de Julie inchangé). Téléphone : aucun exercice en rouge, « Enchaînez A1 à A5,
+  puis « Fini » » ; bilan coach : colonne « Temps du tour » ; « Mes circuits » : somme des groupes. Seuls les Tours sont concernés.
 - Reste en attente de Marie : captures de l'espace coach, avis sur « Ma progression » en 4 onglets.
