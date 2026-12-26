@@ -2310,6 +2310,7 @@ button.ec-s2-quitter { padding: 0; cursor: pointer; font: inherit; }
 /* Tours chronométrés comme les autres circuits (Marie, 23 décembre 2026) : carte blanche, cercle, boutons des circuits */
 .ec-tours__direct p { margin: 0; }
 .ec-tours__direct .ec-st-pas { min-width: 120px; }
+.ec-tours__aide { font: 600 var(--t-petit)/1.4 var(--font-sans); color: var(--ec-gris, #6b665f); text-align: center; }
 .ec-tours__saisie { width: 100%; display: grid; gap: 10px; margin-top: 6px; }
 .ec-tours__saisie label { font: 700 var(--t-texte)/20px var(--font-sans); }
 .ec-tours__saisie .ec-st-champ { width: 100%; height: 56px; font-size: var(--t-chiffre); text-align: center; }

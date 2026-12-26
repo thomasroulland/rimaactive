@@ -748,13 +748,15 @@ function ToursChrono({ bloc, resultat, actions, voirConsignes, ouvrir, lecture, 
     <section className="ec-st-circuit ec-tours" aria-label={resumeFormat(bloc)}>
       {/* même présentation que l'AMRAP, l'EMOM et le Fractionné (Marie, 23 décembre 2026) */}
       <p className="ec-st-format"><b>{tete}</b>{entre.length > 0 && <span>{entre.join(' - ')}</span>}</p>
-      <ListeExos els={els} codes={els.map((_, k) => `${bloc.lettre}${k + 1}`)} voirConsignes={voirConsignes} actif={el ? etape.exo : null} />
+      <ListeExos els={els} codes={els.map((_, k) => `${bloc.lettre}${k + 1}`)} voirConsignes={voirConsignes} actif={el && !etape.exos ? etape.exo : null} />
       {!lecture && etape && (etape.type === 'repos'
         ? <ChronoRepos key={indice} titre={`Repos avant le tour ${etape.tour}`} prevu={etape.secondes} auto finir={() => aller(indice + 1, false)} />
         : (
           <div className={`ec-st-repos ec-st-minuteur ec-st-fract ec-tours__direct${debut ? ' est-effort est-lance' : ''}`}>
             <p className="ec-st-fract__tour">Tour {etape.tour} sur {n}</p>
-            <p className="sr-only" aria-live="polite">{el.nom}</p>
+            {/* exercices enchaînés : un seul chrono pour le tour, aucun exercice en rouge (Marie, 26 décembre 2026) */}
+            {etape.exos && <p className="ec-tours__aide">Enchaînez {etape.exos.length > 2 ? `${bloc.lettre}${etape.exos[0] + 1} à ${bloc.lettre}${etape.exos[etape.exos.length - 1] + 1}` : etape.exos.map((i) => `${bloc.lettre}${i + 1}`).join(' et ')}, puis « Fini »</p>}
+            <p className="sr-only" aria-live="polite">{etape.exos ? `Tour ${etape.tour} : enchaînez les exercices` : el.nom}</p>
             {saisie ? (
               <form className="ec-tours__saisie" onSubmit={(ev) => {
                 ev.preventDefault()
@@ -765,8 +767,12 @@ function ToursChrono({ bloc, resultat, actions, voirConsignes, ouvrir, lecture, 
                   <>
                     <label htmlFor={`tours-${bloc.id}`}>Combien de temps ?</label>
                     <input id={`tours-${bloc.id}`} className="ec-st-champ" type="text" autoComplete="off" autoFocus placeholder="min:s" value={valeur} onChange={(ev) => setValeur(ev.target.value)} />
-                    <label htmlFor={`tours-${bloc.id}-n`}>{questionTours(el)}</label>
-                    <input id={`tours-${bloc.id}-n`} className="ec-st-champ" type="text" inputMode="decimal" autoComplete="off" value={nombre} onChange={(ev) => setNombre(ev.target.value)} />
+                    {!etape.exos && (
+                      <>
+                        <label htmlFor={`tours-${bloc.id}-n`}>{questionTours(el)}</label>
+                        <input id={`tours-${bloc.id}-n`} className="ec-st-champ" type="text" inputMode="decimal" autoComplete="off" value={nombre} onChange={(ev) => setNombre(ev.target.value)} />
+                      </>
+                    )}
                   </>
                 ) : (
                   <>
@@ -792,7 +798,7 @@ function ToursChrono({ bloc, resultat, actions, voirConsignes, ouvrir, lecture, 
                       <>
                         <button type="button" className="ec-st-pas ec-st-demarrer" onClick={() => { preparerSon(); aller(indice) }}>Démarrer ▶</button>
                         {/* fait en différé : on note son résultat sans le chrono (Marie, 4 décembre 2026) */}
-                        <button type="button" className="ec-st-pas" onClick={() => { setValeur(''); setNombre(String(el.reps ?? '').replace(/[^\d,.]/g, '')); setSaisie(etape.mode === 'chrono' ? 'temps' : 'main') }}>Sans chrono</button>
+                        <button type="button" className="ec-st-pas" onClick={() => { setValeur(''); setNombre(etape.exos ? '' : String(el.reps ?? '').replace(/[^\d,.]/g, '')); setSaisie(etape.mode === 'chrono' ? 'temps' : 'main') }}>Sans chrono</button>
                       </>
                     )
                     : (

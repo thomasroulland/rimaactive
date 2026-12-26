@@ -3,7 +3,7 @@ import { nomBloc } from '../donnees/programme.js'
 import { enDuree, estEnSeries, resumeFormat, fr, parCote, texteDuree, texteRepos } from '../donnees/seances.js'
 import { frNombre } from '../donnees/resume.js'
 import PhotoStockee from './PhotoStockee.jsx'
-import { tableauTours } from '../donnees/tours.js'
+import { groupesTours, tableauTours } from '../donnees/tours.js'
 
 // Séance faite, vue du coach (maquette de Thomas, 16 novembre 2026) : la même page que la création de séance, en lecture seule.
 // À gauche le bilan (séries, effort, ressenti, commentaire pour le coaché) ; à droite les blocs, une ligne par exercice avec
@@ -61,7 +61,11 @@ export function TableauTours({ bloc, resultat }) {
   const els = bloc.elements ?? []
   return (
     <table className="sf-tours">
-      <thead><tr><th scope="col">Tour</th>{els.map((el) => <th key={el.id} scope="col">{el.nom}{String(el.reps ?? '').trim() ? ` · ${texteDuree(el.reps, el)}` : ''}</th>)}</tr></thead>
+      {/* exercices enchaînés : une seule colonne « Temps du tour » (Marie, 26 décembre 2026) */}
+      <thead><tr><th scope="col">Tour</th>{groupesTours(bloc).map(({ exos }) => {
+        const el = els[exos[0]]
+        return <th key={el.id} scope="col">{exos.length > 1 ? 'Temps du tour' : `${el.nom}${String(el.reps ?? '').trim() ? ` · ${texteDuree(el.reps, el)}` : ''}`}</th>
+      })}</tr></thead>
       <tbody>{lignes.map((l) => <tr key={l.tour}><th scope="row">{l.tour}</th>{l.valeurs.map((v, i) => <td key={i}>{v || '—'}</td>)}</tr>)}</tbody>
     </table>
   )

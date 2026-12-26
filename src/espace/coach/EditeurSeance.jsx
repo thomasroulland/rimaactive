@@ -246,7 +246,7 @@ export default function EditeurSeance({ seance, numero, semaine, verrou, attente
                       <Champ id={`bloc-${b.id}-tours`} label="Tours" mode="numeric" valeur={b.tours} changer={(v) => majBloc(bi, 'tours', v)} />
                       <Champ id={`bloc-${b.id}-repostour`} label="Repos entre les tours" valeur={b.reposTour} changer={(v) => majBloc(bi, 'reposTour', v)} indice="00:00" />
                       <Champ id={`bloc-${b.id}-reposfin`} label="Repos après le bloc" valeur={b.reposFin} changer={(v) => majBloc(bi, 'reposFin', v)} indice="00:00" />
-                      <p className="espace-aide es2-tours__aide">Une distance ou des répétitions (ex. 500 m) : chronométré. Un temps (ex. 6 min) : compte à rebours, puis la personne note ce que dit « Se mesure en ».</p>
+                      <p className="espace-aide es2-tours__aide">Une distance ou des répétitions (ex. 500 m) : chronométré ; plusieurs à la suite s’enchaînent avec un seul chrono par tour. Un temps (ex. 6 min) : compte à rebours, puis la personne note ce que dit « Se mesure en ».</p>
                     </div>
                   )}
                   {(b.format === 'emom' || b.format === 'amrap' || enIntervalles(b.format)) && (

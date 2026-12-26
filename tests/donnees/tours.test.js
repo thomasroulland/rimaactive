@@ -39,3 +39,33 @@ describe('enregistrement des tours', () => {
     expect(c.blocs.b.autre).toBeUndefined()
   })
 })
+
+// Exercices enchaînés (Marie, 26 décembre 2026) : les exercices en distance ou répétitions qui se suivent n'ont qu'un chrono par tour
+describe('exercices enchaînés dans un tour', () => {
+  const circuit = { id: 'k', format: 'tours', tours: '3', reposTour: '01:00', elements: [
+    { id: 'a1', nom: 'Fentes', reps: '5' }, { id: 'a2', nom: 'Pompes', reps: '6-8' }, { id: 'a3', nom: 'Sumo', reps: '12' }] }
+  it('un seul chrono par tour, qui regroupe les exercices', async () => {
+    const { etapesTours, groupesTours } = await import('../../src/espace/donnees/tours.js')
+    expect(groupesTours(circuit)).toEqual([{ exos: [0, 1, 2], mode: 'chrono' }])
+    const e = etapesTours(circuit)
+    expect(e).toHaveLength(5) // 3 tours + 2 repos
+    expect(e[0]).toEqual({ type: 'exo', tour: 1, exo: 0, exos: [0, 1, 2], mode: 'chrono' })
+    expect(e[1]).toEqual({ type: 'repos', tour: 2, secondes: 60 })
+  })
+  it('le temps du tour est gardé sur le premier exercice ; tableau, reprise et tours faits', async () => {
+    const { tableauTours, etapeAReprendre, toursFaits, cleTour } = await import('../../src/espace/donnees/tours.js')
+    const r = { [cleTour(1, 'a1')]: '185' }
+    expect(tableauTours(circuit, r)[0]).toEqual({ tour: 1, valeurs: ['3:05'] })
+    expect(etapeAReprendre(circuit, r)).toBe(2)
+    expect(toursFaits(circuit, r)).toBe(1)
+  })
+  it('un exercice en durée garde son compte à rebours entre deux groupes', async () => {
+    const { groupesTours } = await import('../../src/espace/donnees/tours.js')
+    const b = { elements: [{ id: 'c', mesure: 'distance', reps: '500' }, { id: 'r', reps: '10' }, { id: 's', mesure: 'duree', reps: '6 min' }, { id: 'p', reps: '10' }] }
+    expect(groupesTours(b)).toEqual([{ exos: [0, 1], mode: 'chrono' }, { exos: [2], mode: 'compte' }, { exos: [3], mode: 'chrono' }])
+  })
+  it('anciens résultats notés exercice par exercice : le temps du tour en est la somme', async () => {
+    const { tableauTours } = await import('../../src/espace/donnees/tours.js')
+    expect(tableauTours(circuit, { t1_a1: '60', t1_a2: '50', t1_a3: '75' })[0].valeurs).toEqual(['3:05'])
+  })
+})

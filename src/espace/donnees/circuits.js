@@ -3,7 +3,7 @@
 // séance (titre) avec les mêmes exercices. Résultat comparé : tours complets (AMRAP), temps total (Tours), charges, RPE.
 import { nomBloc } from './programme.js'
 import { resumeFormat, toursEmom } from './seances.js'
-import { cleTour, modeExo, nbTours } from './tours.js'
+import { groupesTours, nbTours, tempsGroupe } from './tours.js'
 
 export const FORMATS_CIRCUIT = ['amrap', 'emom', 'tabata', 'hiit', 'fractionne', 'tours']
 
@@ -17,14 +17,15 @@ export function cleCircuit(seance, bloc) {
   return `seance:${normal(seance?.titre)}|${(bloc?.elements ?? []).map((e) => normal(e.nom)).join('+')}`
 }
 
-// Temps total d'un bloc « Tours » (secondes), seulement si chaque exercice chronométré a son temps
+// Temps total d'un bloc « Tours » (secondes), seulement si chaque groupe chronométré a son temps à chaque tour
+// (les exercices enchaînés n'ont qu'un temps par tour, Marie, 26 décembre 2026)
 function tempsTours(bloc, r) {
-  const els = (bloc.elements ?? []).filter((el) => modeExo(el) === 'chrono')
-  if (!els.length) return null
+  const groupes = groupesTours(bloc).filter((g) => g.mode === 'chrono')
+  if (!groupes.length) return null
   let total = 0
   for (let t = 1; t <= nbTours(bloc); t++) {
-    for (const el of els) {
-      const v = Number(String(r?.[cleTour(t, el.id)] ?? '').trim())
+    for (const g of groupes) {
+      const v = Number(tempsGroupe(bloc, r, t, g.exos))
       if (!(v > 0)) return null
       total += v
     }
